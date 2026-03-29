@@ -146,6 +146,8 @@ class Display:
         x = 4 * int(self.entry[1]) - 2
 
         for move in self.path:
+            # podemos testar para ver se o caminho é valido
+            # se o espaço [y][x] está vazio, mas supostamente está certo
             if move == 'N':
                 self.grid[y - 1][x] = '↑'
                 self.grid[y - 2][x] = '↑'
@@ -168,7 +170,9 @@ class Display:
                 x -= 4
         # podemos tirar algumas das setas, as unicas necesárias são
         # y + 1, y - 1, x + 2, x - 2
-        self.entry_exit()
+        if y == 2 * int(self.exit[0]) - 1 and x == 4 * int(self.exit[1]) - 2:
+            print("GOOD!")
+            self.grid[y][x] = 'S'
         return self.grid
 
     def render(self) -> None:
@@ -177,20 +181,28 @@ class Display:
             print(''.join(row))
 
 
-def create_predefined_maze() -> List[List[int]]:
-    return [[15, 15, 15],
-            [15, 15, 15],
-            [15, 15, 15]]
+def create_predefined_maze(t: int) -> List[List[int]]:
+    if t == 1:
+        return [[15, 15, 15],
+                [15, 15, 15],
+                [15, 15, 15]]
+    elif t == 2:
+        return [[13, 3, 15],
+                [9, 6, 15],
+                [12, 5, 7]]
+    else:
+        return [[15]]
 
 
 def main() -> None:
-    maze = create_predefined_maze()
-    """AsciiMazeRenderer_v1(maze).render()
+    maze = create_predefined_maze(1)
+    AsciiMazeRenderer_v1(maze).render()
     print()
     AsciiMazeRenderer_v2(maze).render()
     print()
-    AsciiMazeRenderer_v3(maze).render()"""
-    Display(maze, "1,1", "3,3", "ESWSEE").render()
+    AsciiMazeRenderer_v3(maze).render()
+    print()
+    Display(create_predefined_maze(2), "1,1", "3,3", "ESWSEE").render()
 
 if __name__ == '__main__':
     main()
