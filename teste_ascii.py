@@ -1,5 +1,6 @@
 from typing import List
 
+# podemos trocar
 NORTH = 1
 EAST = 2
 SOUTH = 4
@@ -13,32 +14,24 @@ class AsciiMazeRenderer_v1:
 
     def build_grid(self) -> List[List[str]]:
         h = self.height + 1
-        w = 3 * self.width + 1
-        # w = 4 * self.width + 1 se quisermos usar 3 espaços
-        # com w = 4 * self.width + 1 também não fica mal e dá para colocar entrada no meio
+        w = self.width + 1
 
         grid = [[' ' for _ in range(w)] for _ in range(h)]
 
         for i in range(self.height):
             for j in range(self.width):
                 cell = self.maze[i][j]
-                y = i + 1
-                x = 3 * j + 2
-                # x = 4 * j + 2 se quisermos usar 3 espaços
+                y = i
+                x = j
 
                 if cell & NORTH:
-                    grid[y - 1][x - 1] = '_'
                     grid[y - 1][x] = '_'
-                    # grid[y - 1][x + 1] = '_' se quisermos usar 3 espaços
                 if cell & SOUTH:
-                    grid[y][x - 1] = '_'
                     grid[y][x] = '_'
-                    # grid[y][x + 1] = '_' se quisermos usar 3 espaços
                 if cell & WEST:
-                    grid[y][x - 2] = '|'
+                    grid[y][x - 1] = '|'
                 if cell & EAST:
                     grid[y][x + 1] = '|'
-                    # grid[y][x + 2] = '|' se quisermos usar 3 espaços
         return grid
 
     def render(self) -> None:
@@ -144,25 +137,34 @@ class Display:
     def display_path(self) -> List[List[str]]:
         y = 2 * int(self.entry[0]) - 1
         x = 4 * int(self.entry[1]) - 2
+        good = 0
 
         for move in self.path:
             # podemos testar para ver se o caminho é valido
             # se o espaço [y][x] está vazio, mas supostamente está certo
             if move == 'N':
+                if self.grid[y - 1][x] != ' ':
+                    good += 1
                 self.grid[y - 1][x] = '↑'
                 self.grid[y - 2][x] = '↑'
                 y -= 2
             if move == 'S':
+                if self.grid[y + 1][x] != ' ':
+                    good += 1
                 self.grid[y + 1][x] = '↓'
                 self.grid[y + 2][x] = '↓'
                 y += 2
             if move == 'E':
+                if self.grid[y][x + 2] != ' ':
+                    good += 1
                 self.grid[y][x + 1] = '→'
                 self.grid[y][x + 2] = '→'
                 self.grid[y][x + 3] = '→'
                 self.grid[y][x + 4] = '→'
                 x += 4
             if move == 'W':
+                if self.grid[y][x - 2] != ' ':
+                    good += 1
                 self.grid[y][x - 1] = '←'
                 self.grid[y][x - 2] = '←'
                 self.grid[y][x - 3] = '←'
@@ -170,9 +172,12 @@ class Display:
                 x -= 4
         # podemos tirar algumas das setas, as unicas necesárias são
         # y + 1, y - 1, x + 2, x - 2
-        if y == 2 * int(self.exit[0]) - 1 and x == 4 * int(self.exit[1]) - 2:
-            print("GOOD!")
+        if y != 2 * int(self.exit[0]) - 1 or x != 4 * int(self.exit[1]) - 2:
+            good += 1
+        else:
             self.grid[y][x] = 'S'
+        if good == 0:
+            print("GOOD!")
         return self.grid
 
     def render(self) -> None:
@@ -194,15 +199,34 @@ def create_predefined_maze(t: int) -> List[List[int]]:
         return [[15]]
 
 
+def read_output_maze(file) -> None:
+    maze = []
+    file = open(file)
+    lines = file.readlines()
+    hexa = '0123456789ABCDEF'
+    i = 0
+    for line in lines[0:-4]:
+        maze.append([])
+        for l in line[0:-1]:
+            l = hexa.find(l)
+            if l == -1:
+                print('ERROR')
+            maze[i].append(l)
+        i += 1
+    Display(maze, lines[-3], lines[-2], lines[-1]).render()
+
+
 def main() -> None:
     maze = create_predefined_maze(1)
     AsciiMazeRenderer_v1(maze).render()
     print()
     AsciiMazeRenderer_v2(maze).render()
     print()
+    """
     AsciiMazeRenderer_v3(maze).render()
     print()
-    Display(create_predefined_maze(2), "1,1", "3,3", "ESWSEE").render()
+    read_output_maze("output_maze.txt")
+    Display(create_predefined_maze(2), "1,1", "3,3", "ESWSEE").render()"""
 
 if __name__ == '__main__':
     main()
