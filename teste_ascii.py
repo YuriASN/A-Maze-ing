@@ -218,15 +218,14 @@ def read_output_maze(file) -> None:
 
 def main() -> None:
     maze = create_predefined_maze(1)
-    AsciiMazeRenderer_v1(maze).render()
+    #AsciiMazeRenderer_v1(maze).render()
     print()
     AsciiMazeRenderer_v2(maze).render()
     print()
-    """
     AsciiMazeRenderer_v3(maze).render()
     print()
     read_output_maze("output_maze.txt")
-    Display(create_predefined_maze(2), "1,1", "3,3", "ESWSEE").render()"""
+    Display(create_predefined_maze(2), "1,1", "3,3", "ESWSEE").render()
 
 if __name__ == '__main__':
     main()
