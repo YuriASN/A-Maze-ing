@@ -1,10 +1,13 @@
+from typing import Any, List, Dict, Optional, Union
+# Dict[str, Union[str, int, float]]
+
 class ReadConfig:
     
     def __init__(self, file) -> None:
         self.file = file
         self.pairs = self.key_values()
 
-    def key_values(self) -> dict[str, str]:
+    def key_values(self) -> Dict[str, Any]:
         pairs = {}
         self.file = open(self.file)
         lines = self.file.readlines()
@@ -73,7 +76,7 @@ class ReadConfig:
         print(msg)
         return True
     
-    def return_configs(self):
+    def return_configs(self) -> Dict[str, Any]:
         if self.validate_pairs():
             return self.pairs
      
