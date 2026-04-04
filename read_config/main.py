@@ -1,6 +1,6 @@
 import read_input
 from print_ascii import Display
-from algoritms import Algorithm
+from algoritms import AlgorithmPrim
 
 class Maze:
     """Initialize the maze."""
@@ -21,25 +21,25 @@ class Maze:
         """Create the 42 pattern incide the maze."""
         w = self.width // 2
         h = self.height // 2
-        self.maze[h - 2][w - 3] = 15
-        self.maze[h - 1][w - 3] = 15
-        self.maze[h][w - 3] = 15
-        self.maze[h][w - 2] = 15
-        self.maze[h][w - 1] = 15
-        self.maze[h + 1][w - 1] = 15
-        self.maze[h + 2][w - 1] = 15
+        self.maze[h - 2][w - 3] = 15 + 16
+        self.maze[h - 1][w - 3] = 15 + 16
+        self.maze[h][w - 3] = 15 + 16
+        self.maze[h][w - 2] = 15 + 16
+        self.maze[h][w - 1] = 15 + 16
+        self.maze[h + 1][w - 1] = 15 + 16
+        self.maze[h + 2][w - 1] = 15 + 16
         
-        self.maze[h - 2][w + 1] = 15
-        self.maze[h - 2][w + 2] = 15
-        self.maze[h - 2][w + 3] = 15
-        self.maze[h - 1][w + 3] = 15
-        self.maze[h][w + 3] = 15
-        self.maze[h][w + 2] = 15
-        self.maze[h][w + 1] = 15
-        self.maze[h + 1][w + 1] = 15
-        self.maze[h + 2][w + 1] = 15
-        self.maze[h + 2][w + 2] = 15
-        self.maze[h + 2][w + 3] = 15
+        self.maze[h - 2][w + 1] = 15 + 16
+        self.maze[h - 2][w + 2] = 15 + 16
+        self.maze[h - 2][w + 3] = 15 + 16
+        self.maze[h - 1][w + 3] = 15 + 16
+        self.maze[h][w + 3] = 15 + 16
+        self.maze[h][w + 2] = 15 + 16
+        self.maze[h][w + 1] = 15 + 16
+        self.maze[h + 1][w + 1] = 15 + 16
+        self.maze[h + 2][w + 1] = 15 + 16
+        self.maze[h + 2][w + 2] = 15 + 16
+        self.maze[h + 2][w + 3] = 15 + 16
 
 
 if __name__ == "__main__":
@@ -49,9 +49,6 @@ if __name__ == "__main__":
     if pairs != None:
         maze = Maze(pairs['WIDTH'], pairs['HEIGHT'])
         maze.create_42()
-        for row in maze.maze:
-            print(row)
         Display(maze.maze, pairs['ENTRY'], pairs['EXIT'], '').render()
-        t = Algorithm(maze.maze, pairs['ENTRY'], pairs['EXIT']).first_path()
+        t = AlgorithmPrim(maze.maze, pairs['ENTRY'], pairs['EXIT']).first_path()
         Display(maze.maze, pairs['ENTRY'], pairs['EXIT'], '').render()
-
