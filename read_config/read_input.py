@@ -2,6 +2,7 @@ from typing import Any, List, Dict, Optional, Union
 # Dict[str, Union[str, int, float]]
 
 class ReadConfig:
+    """Read the Config file."""
     
     def __init__(self, file) -> None:
         self.file = open(file)
@@ -10,6 +11,8 @@ class ReadConfig:
         self.pairs = self.key_values()
 
     def key_values(self) -> Dict[str, Any]:
+        """Asign all the keys to the respective value and returns an dictionary.
+        Ignores the lines started with '#'."""
         pairs = {}
         for l in self.lines:
             if l[0] != '#':
@@ -20,6 +23,9 @@ class ReadConfig:
         return pairs
     
     def validate_pairs(self) -> bool:
+        """Validade and transform the values if they are correct.
+        If not returns error messages.
+        Falta usar Exceptions!"""
         msg = '' # posso acrescentar indice para numerar erros
         keys = ['WIDTH', 'HEIGHT', 'ENTRY', 'EXIT', 'OUTPUT_FILE', 'PERFECT']
         for k in keys:
@@ -76,6 +82,7 @@ class ReadConfig:
         return True
     
     def return_configs(self) -> Optional[Dict[str, Any]]:
+        """If the validate is true return the configs in a dictionary"""
         if self.validate_pairs():
             return self.pairs
         return None

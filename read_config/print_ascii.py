@@ -8,7 +8,7 @@ WEST = 8
 
 
 class AsciiMazeRenderer_v3:
-    def __init__(self, maze: List[List[str]]) -> None:
+    def __init__(self, maze: List[List[int]]) -> None:
         self.maze = maze
         self.height = len(maze)
         self.width = len(maze[0]) if self.height > 0 else 0
@@ -17,7 +17,6 @@ class AsciiMazeRenderer_v3:
         h = 2 * self.height + 1
         w = 4 * self.width + 1
 
-        hexa = '0123456789ABCDEF'
         grid = [[' ' for _ in range(w)] for _ in range(h)]
 
         for i in range(h):
@@ -28,7 +27,6 @@ class AsciiMazeRenderer_v3:
         for i in range(self.height):
             for j in range(self.width):
                 cell = self.maze[i][j]
-                cell = hexa.find(cell)
                 y = 2 * i + 1
                 x = 4 * j + 2
 
@@ -52,7 +50,7 @@ class AsciiMazeRenderer_v3:
 
 
 class Display:
-    def __init__(self, maze: List[List[str]], entry: tuple, exit: tuple, path: str) -> None:
+    def __init__(self, maze: List[List[int]], entry: tuple, exit: tuple, path: str) -> None:
         self.grid = AsciiMazeRenderer_v3(maze).build_grid()
         self.entry = entry
         self.exit = exit
