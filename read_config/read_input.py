@@ -4,15 +4,14 @@ from typing import Any, List, Dict, Optional, Union
 class ReadConfig:
     
     def __init__(self, file) -> None:
-        self.file = file
+        self.file = open(file)
+        self.lines = self.file.readlines()
+        self.file.close()
         self.pairs = self.key_values()
 
     def key_values(self) -> Dict[str, Any]:
         pairs = {}
-        self.file = open(self.file)
-        lines = self.file.readlines()
-        self.file.close()
-        for l in lines:
+        for l in self.lines:
             if l[0] != '#':
                 l = l.split('=')
                 pairs[l[0]] = l[1][:-1]
@@ -50,10 +49,11 @@ class ReadConfig:
             except Exception as e:
                 msg += 'Some\n'
                 print("ANOTHER ERROR 1", e)
-            if self.pairs[k][0] < 0 or self.pairs[k][0] > self.pairs['WIDTH']:
+            if self.pairs[k][0] <= 0 or self.pairs[k][0] > self.pairs['WIDTH']:
                 msg += f"Please put valid coordinates for {k}: 0 < {self.pairs[k][0]} < WIDTH!\n"
-            if self.pairs[k][1] < 0 or self.pairs[k][1] > self.pairs['HEIGHT']:
+            if self.pairs[k][1] <= 0 or self.pairs[k][1] > self.pairs['HEIGHT']:
                 msg += f"Please put valid coordinates for {k}: 0 < {self.pairs[k][1]} < HEIGHT!\n"
+            # testar, talvez possa ser == 0 ou == limite
         if self.pairs['ENTRY'] == self.pairs['EXIT']:
             msg += "The entry and exit must not be on top!"
         if msg != '':
@@ -73,12 +73,12 @@ class ReadConfig:
             return False
         else:
             msg += 'ALL GOOD!!!'
-        print(msg)
         return True
     
-    def return_configs(self) -> Dict[str, Any]:
+    def return_configs(self) -> Optional[Dict[str, Any]]:
         if self.validate_pairs():
             return self.pairs
+        return None
      
 
 if __name__ == "__main__":
