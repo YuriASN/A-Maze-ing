@@ -1,0 +1,10 @@
+WIDTH=20
+HEIGHT=20
+ENTRY=0,16
+EXIT=19,16
+OUTPUT_FILE=maze.txt
+PERFECT=True
+# some nerd renvd
+#SEED=123
+# ALGORITHM = both, wilson, recursive, random
+# DISPLAY = normal, passo a passo

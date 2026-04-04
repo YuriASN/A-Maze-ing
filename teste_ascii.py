@@ -203,6 +203,7 @@ def read_output_maze(file) -> None:
     maze = []
     file = open(file)
     lines = file.readlines()
+    file.close()
     hexa = '0123456789ABCDEF'
     i = 0
     for line in lines[0:-4]:
