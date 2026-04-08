@@ -13,6 +13,7 @@ class AlgorithmPrim:
         a = True
         dir = []
         i = 0
+        random.seed(27)
         while a:
             i += 1
             dir.append(random.randint(0, 3))

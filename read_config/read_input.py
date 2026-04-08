@@ -1,4 +1,4 @@
-from typing import Any, List, Dict, Optional, Union
+from typing import Any, Dict, Optional
 # Dict[str, Union[str, int, float]]
 
 class ReadConfig:
