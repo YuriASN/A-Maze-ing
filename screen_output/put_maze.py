@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 
-from .window import Window
-
+from window import Window
 
 NORTH = 1
 EAST = 2
@@ -12,69 +11,90 @@ WEST = 8
 def put_maze(maze: list[list[int]], window: Window) -> None:
     """Put on the map coordinates the maze wall by wall"""
 
-    def put_west(window: Window, x: int, y: int) -> None:
-        """Put the west wall (8x32) on the map coordinates"""
+    def put_north(win: Window, col: int, row: int) -> None:
+        """Put the north wall on the map coordinates"""
+        win.mlx.mlx_put_image_to_window(
+            win.ptr,
+            win.window,
+            win.walls.north.img,
+            col * win._blocksize,
+            row * win._blocksize
+        )
 
-        for i in range(24, 32):
-            for j in range(32):
-                window.mlx.mlx_pixel_put(
-                    window.init,
-                    window.window,
-                    (x * 32) + i,
-                    (y * 32) + j,
-                    window.color
-                    )
+    def put_south(win: Window, col: int, row: int) -> None:
+        """Put the south wall on the map coordinates"""
+        win.mlx.mlx_put_image_to_window(
+            win.ptr,
+            win.window,
+            win.walls.south.img,
+            col * win._blocksize,
+            row * win._blocksize
+        )
 
-    def put_east(window: Window, x: int, y: int) -> None:
-        """Put the east wall (8x32) on the map coordinates"""
+    def put_east(win: Window, col: int, row: int) -> None:
+        """Put the east wall on the map coordinates"""
+        win.mlx.mlx_put_image_to_window(
+            win.ptr,
+            win.window,
+            win.walls.east.img,
+            col * win._blocksize,
+            row * win._blocksize
+        )
 
-        for i in range(8):
-            for j in range(32):
-                window.mlx.mlx_pixel_put(
-                    window.init,
-                    window.window,
-                    (x * 32) + i,
-                    (y * 32) + j,
-                    window.color
-                    )
+    def put_west(win: Window, col: int, row: int) -> None:
+        """Put the west wall on the map coordinates"""
+        win.mlx.mlx_put_image_to_window(
+            win.ptr,
+            win.window,
+            win.walls.west.img,
+            col * win._blocksize,
+            row * win._blocksize
+        )
 
-    def put_south(window: Window, x: int, y: int) -> None:
-        """Put the south wall (32x8) on the map coordinates"""
-
-        for i in range(32):
-            for j in range(24, 32):
-                window.mlx.mlx_pixel_put(
-                    window.init,
-                    window.window,
-                    (x * 32) + i,
-                    (y * 32) + j,
-                    window.color
-                    )
-
-    def put_north(window: Window, x: int, y: int) -> None:
-        """Put the north wall (32x8) on the map coordinates"""
-
-        for i in range(32):
-            for j in range(8):
-                window.mlx.mlx_pixel_put(
-                    window.init,
-                    window.window,
-                    (x * 32) + i,
-                    (y * 32) + j,
-                    window.color
-                    )
-
-    x = 0
+    row = 0
     for line in maze:
-        y = 0
+        col = 0
         for cell in line:
             if cell & NORTH:
-                put_north(window, x, y)
+                put_north(window, col, row)
             if cell & SOUTH:
-                put_south(window, x, y)
+                put_south(window, col, row)
             if cell & EAST:
-                put_east(window, x, y)
+                put_east(window, col, row)
             if cell & WEST:
-                put_west(window, x, y)
-            y += 1
-        x += 1
+                put_west(window, col, row)
+            col += 1
+        row += 1
+
+
+def test() -> None:
+
+    def read_output_maze(file) -> list[list[int]]:
+        maze = []
+        file = open(file)
+        lines = file.readlines()
+        file.close()
+        hexa = '0123456789ABCDEF'
+        i = 0
+        for line in lines[0:-4]:
+            maze.append([])
+            for char in line[0:-1]:
+                char = hexa.find(char)
+                if char == -1:
+                    print('ERROR')
+                maze[i].append(char)
+            i += 1
+        return maze
+
+    from window import key_handler
+    maze = read_output_maze("output_maze.txt")
+    win = Window(len(maze[0]), len(maze), "Test Window")
+    print(maze)
+    put_maze(maze, win)
+    win.mlx.mlx_key_hook(win.window, key_handler, win)
+    win.mlx.mlx_hook(win.window, 33, 0, win.close_window, None)
+    win.mlx.mlx_loop(win.ptr)
+
+
+if __name__ == "__main__":
+    test()
