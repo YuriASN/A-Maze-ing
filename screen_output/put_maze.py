@@ -7,8 +7,7 @@ EAST = 2
 SOUTH = 4
 WEST = 8
 
-
-def put_maze(maze: list[list[int]], window: Window) -> None:
+def put_maze(maze: list[list[int]], win: Window) -> None:
     """Put on the map coordinates the maze wall by wall"""
 
     def put_north(win: Window, col: int, row: int) -> None:
@@ -17,8 +16,8 @@ def put_maze(maze: list[list[int]], window: Window) -> None:
             win.ptr,
             win.window,
             win.walls.north.img,
-            col * win._blocksize,
-            row * win._blocksize
+            col * win._block_size,
+            row * win._block_size
         )
 
     def put_south(win: Window, col: int, row: int) -> None:
@@ -27,8 +26,8 @@ def put_maze(maze: list[list[int]], window: Window) -> None:
             win.ptr,
             win.window,
             win.walls.south.img,
-            col * win._blocksize,
-            row * win._blocksize
+            col * win._block_size,
+            row * win._block_size
         )
 
     def put_east(win: Window, col: int, row: int) -> None:
@@ -37,8 +36,8 @@ def put_maze(maze: list[list[int]], window: Window) -> None:
             win.ptr,
             win.window,
             win.walls.east.img,
-            col * win._blocksize,
-            row * win._blocksize
+            col * win._block_size,
+            row * win._block_size
         )
 
     def put_west(win: Window, col: int, row: int) -> None:
@@ -47,24 +46,26 @@ def put_maze(maze: list[list[int]], window: Window) -> None:
             win.ptr,
             win.window,
             win.walls.west.img,
-            col * win._blocksize,
-            row * win._blocksize
+            col * win._block_size,
+            row * win._block_size
         )
 
+    win.mlx.mlx_clear_window(win.ptr, win.window)
     row = 0
     for line in maze:
         col = 0
         for cell in line:
             if cell & NORTH:
-                put_north(window, col, row)
+                put_north(win, col, row)
             if cell & SOUTH:
-                put_south(window, col, row)
+                put_south(win, col, row)
             if cell & EAST:
-                put_east(window, col, row)
+                put_east(win, col, row)
             if cell & WEST:
-                put_west(window, col, row)
+                put_west(win, col, row)
             col += 1
         row += 1
+    win.put_key_info()
 
 
 def test() -> None:
@@ -120,7 +121,7 @@ def test() -> None:
 
     maze = read_output_maze("output_maze.txt")
     win = Window(len(maze[0]), len(maze), "Test Window", maze)
-    print(maze)
+    win.put_key_info()
     put_maze(maze, win)
     win.mlx.mlx_key_hook(win.window, key_handler, win)
     win.mlx.mlx_hook(win.window, 33, 0, win.close_window, None)

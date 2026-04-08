@@ -28,9 +28,9 @@ class Window():
         The block size is by default 32x32."""
         # Need to get screen size and work with it ??
         self._name = name
-        self._blocksize = block_size
-        self._width = width * self._blocksize
-        self._height = height * self._blocksize
+        self._block_size = block_size
+        self._width = width * self._block_size
+        self._height = (height + 1) * self._block_size
         self._color = WHITE
         self._show_path = False
         self.mlx = Mlx()
@@ -42,8 +42,15 @@ class Window():
             self._name
         )
         self.mlx.mlx_clear_window(self.ptr, self.window)
-        self.walls = Walls(self._blocksize, self._color, self)
+        self.walls = Walls(self._block_size, self._color, self)
         self.maze = maze  # Might change that to keep on the main class
+
+    def put_key_info(self) -> None:
+        self.mlx.mlx_string_put(self.ptr, self.window,
+                                self._block_size // 6,
+                                self._height - (self._block_size // 6 * 5),
+                                WHITE,
+                                "1: Regen; 2: Path; 3: Color; 4: Quit")
 
     def close_window(self, mule: any) -> None:
         """Properly close the window avoiding memory leaks.

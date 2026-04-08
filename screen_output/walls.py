@@ -60,7 +60,7 @@ def set_color(image: ImgData, color: int, wall: str) -> None:
 
     r, g, b, a = get_color_data(color, image.endian)
     if wall == "N":
-        for y in range(image.height // 4):
+        for y in range(image.height // 6):
             for x in range(image.width):
                 i = y * image.sl + x * 4
                 image.data[i + 0] = r
@@ -68,7 +68,7 @@ def set_color(image: ImgData, color: int, wall: str) -> None:
                 image.data[i + 2] = b
                 image.data[i + 3] = a
     elif wall == "S":
-        for y in range(image.height // 4 * 3, image.height):
+        for y in range(image.height // 6 * 5, image.height):
             for x in range(image.width):
                 i = y * image.sl + x * 4
                 image.data[i + 0] = r
@@ -77,7 +77,7 @@ def set_color(image: ImgData, color: int, wall: str) -> None:
                 image.data[i + 3] = a
     elif wall == "E":
         for y in range(image.height):
-            for x in range(image.width // 4 * 3, image.width):
+            for x in range(image.width // 6 * 5, image.width):
                 i = y * image.sl + x * 4
                 image.data[i + 0] = r
                 image.data[i + 1] = g
@@ -85,7 +85,7 @@ def set_color(image: ImgData, color: int, wall: str) -> None:
                 image.data[i + 3] = a
     elif wall == "W":
         for y in range(image.height):
-            for x in range(image.width // 4):
+            for x in range(image.width // 6):
                 i = y * image.sl + x * 4
                 image.data[i + 0] = r
                 image.data[i + 1] = g
