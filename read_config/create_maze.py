@@ -15,8 +15,7 @@ class Maze:
             self.maze[0][i] |= 1
             self.maze[self.height - 1][i] |= 4
 
-        
-    
+
     def create_42(self) -> None:
         """Create the 42 pattern incide the maze."""
         w = self.width // 2
