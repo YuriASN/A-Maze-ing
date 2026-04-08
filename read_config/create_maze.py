@@ -44,10 +44,14 @@ class Maze:
 if __name__ == "__main__":
     # Estou a usar números de 0 a 15, depois tenho de converter em base_16
     pairs = read_input.ReadConfig("config.txt").return_configs()
-    print(pairs)
     if pairs != None:
         maze = Maze(pairs['WIDTH'], pairs['HEIGHT'])
         maze.create_42()
-        Display(maze.maze, pairs['ENTRY'], pairs['EXIT'], '').render()
-        t = AlgorithmPrim(maze.maze, pairs['ENTRY'], pairs['EXIT']).first_path()
-        Display(maze.maze, pairs['ENTRY'], pairs['EXIT'], '').render()
+        #Display(maze.maze, pairs['ENTRY'], pairs['EXIT'], '').render()
+        t = AlgorithmPrim(maze.maze, pairs['ENTRY'], pairs['EXIT'])
+        t.first_path()
+        if t.path:
+            Display(maze.maze, pairs['ENTRY'], pairs['EXIT'], t.path).render()
+            print(t.path)
+        else:
+            Display(maze.maze, pairs['ENTRY'], pairs['EXIT'], '').render()

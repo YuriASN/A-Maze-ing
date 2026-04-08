@@ -5,6 +5,30 @@ class AlgorithmPrim:
         self.grid = grid
         self.entry = entry
         self.exit = exit
+        self.path = None
+
+    def cell_is_available(self, y: int, x: int, dir: list[int]) -> bool:
+        moves = [(-1, 0), (0, 1), (1, 0), (0, -1)]
+        dy, dx = moves[dir[-1]]
+        if len(dir) > 1 and dir[-1] == ((dir[-2] + 2) % 4):
+            return False
+        if self.grid[y][x] & 1 << dir[-1] != 0:
+            return False
+        if self.grid[y + dy][x + dx] & 1 << ((dir[-1] + 2) % 4) != 0:
+            return False
+        return True
+
+    def save_path(self, dir: list[int]) -> None:
+        self.path = ""
+        for i in dir:
+            if 2**i == 1:
+                self.path += 'N'
+            if 2**i == 2:
+                self.path += 'E'
+            if 2**i == 4:
+                self.path += 'S'
+            if 2**i == 8:
+                self.path += 'W'
     
     def first_path(self):
         moves = [(-1, 0), (0, 1), (1, 0), (0, -1)]
@@ -13,16 +37,13 @@ class AlgorithmPrim:
         a = True
         dir = []
         i = 0
-        random.seed(27)
+        # 6 chega ao fim
+        random.seed(60)
         while a:
             i += 1
             dir.append(random.randint(0, 3))
             dy, dx = moves[dir[-1]]
-            if len(dir) > 1 and dir[-1] == ((dir[-2] + 2) % 4):
-                dir.pop()
-            elif self.grid[y][x] & 1 << dir[-1] != 0 or self.grid[y + dy][x + dx] & 1 << ((dir[-1] + 2) % 4) != 0:
-                dir.pop()
-            elif self.grid[y][x] & 1 << dir[-1] == 0 and self.grid[y + dy][x + dx] & 1 << ((dir[-1] + 2) % 4) == 0:
+            if self.cell_is_available(y, x, dir):
                 if len(dir) > 1:
                     walls = 1 << ((dir[-2] + 2) %4) | 1 << dir[-1]
                 else:
@@ -30,10 +51,14 @@ class AlgorithmPrim:
                 self.grid[y][x] |= 15 ^ walls
                 y += dy
                 x += dx
-            if i > 30:
+            else:
+                dir.pop()
+            if i > 55:
                 a = False
             if tuple((y + 1,x + 1)) == self.exit:
-                print(y + 1, x + 1, self.exit)
+                walls = 1 << ((dir[-1] + 2) %4)
+                self.grid[y][x] |= 15 ^ walls
+                self.save_path(dir)
                 a = False
                 print("CHEGOU!!!")
         print(dir)
