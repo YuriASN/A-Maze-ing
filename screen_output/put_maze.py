@@ -69,6 +69,38 @@ def put_maze(maze: list[list[int]], window: Window) -> None:
 
 def test() -> None:
 
+    # Key codes
+    ESC = 65307
+    ONE = 49
+    NUM_ONE = 65436
+    TWO = 50
+    NUM_TWO = 65433
+    THREE = 51
+    NUM_THREE = 65435
+    FOUR = 52
+    NUM_FOUR = 65430
+
+    def key_handler(key_num: int, win: Window) -> None:
+        """Handles the key press done on the program"""
+        if key_num == ESC or key_num == FOUR or key_num == NUM_FOUR:
+            print(f"Quiting in key_handler with key: {key_num}")  # debugg
+            win.close_window(None)
+        elif key_num == ONE or key_num == NUM_ONE:
+            print(f"Generating new maze with key: {key_num}")  # debugg
+        elif key_num == TWO or key_num == NUM_TWO:
+            if win._show_path is True:
+                print(f"Hiding path with key: {key_num}")  # debugg
+            else:
+                print(f"Showing path with key: {key_num}")  # debugg
+            win.path()
+            # call path_handler
+        elif key_num == THREE or key_num == NUM_THREE:
+            print(f"Changing maze colors with key: {key_num}")
+            win.change_color()
+            put_maze(maze, win)
+        else:
+            print(f"Key {key_num} has no action attributed")
+
     def read_output_maze(file) -> list[list[int]]:
         maze = []
         file = open(file)
@@ -86,9 +118,8 @@ def test() -> None:
             i += 1
         return maze
 
-    from window import key_handler
     maze = read_output_maze("output_maze.txt")
-    win = Window(len(maze[0]), len(maze), "Test Window")
+    win = Window(len(maze[0]), len(maze), "Test Window", maze)
     print(maze)
     put_maze(maze, win)
     win.mlx.mlx_key_hook(win.window, key_handler, win)

@@ -15,26 +15,8 @@ class ImgData:
         self.bpp = 0  # bits per pixel
         self.endian = 0
 
-    def get_data(self, image: any, mlx: Mlx, size: int) -> None:
-        """Pass the data for image to the class"""
-        if image is None:
-            raise Exception("Can't create image")
-        try:
-            self.img = image
-            self.data, self.bpp, self.sl, self.endian = \
-                mlx.mlx_get_data_addr(image)
-            self.total_bytes = len(self.data)
-            self.width = size
-            self.height = size
-        except Exception as err:
-            raise err
-
-
-def set_color(image: ImgData, color: int, wall: str) -> None:
-    """Set the lines of the wall images accordingly to it's direction.
-    The rest of the image is transparent"""
-
-    def set_transparency(image: ImgData) -> None:
+    @staticmethod
+    def set_transparency(image: "ImgData") -> None:
         """Sets the alpha data of the pixel (tranparency) to zero,
         leaving transparency at 100%"""
         try:
@@ -45,6 +27,26 @@ def set_color(image: ImgData, color: int, wall: str) -> None:
         except Exception as err:
             raise Exception(f"Couldn't set tranparency: {err}")
 
+    def initiate_data(self, image: any, mlx: Mlx, size: int) -> None:
+        """Pass the data for image to the class"""
+        if image is None:
+            raise Exception("Can't create image")
+        try:
+            self.img = image
+            self.data, self.bpp, self.sl, self.endian = \
+                mlx.mlx_get_data_addr(image)
+            self.total_bytes = len(self.data)
+            self.width = size
+            self.height = size
+            self.set_transparency(self)
+        except Exception as err:
+            raise err
+
+
+def set_color(image: ImgData, color: int, wall: str) -> None:
+    """Set the lines of the wall images accordingly to it's direction.
+    The rest of the image is transparent"""
+
     def get_color_data(color: int, endian: int) -> list[int, int, int, int]:
         """Returns the color as RGBA data"""
 
@@ -54,9 +56,8 @@ def set_color(image: ImgData, color: int, wall: str) -> None:
         a = color & 0xFF
         if (endian == 1):
             return [r, g, b, a]
-        return [a, b, g, r]
+        return [b, g, r, a]
 
-    set_transparency(image)
     r, g, b, a = get_color_data(color, image.endian)
     if wall == "N":
         for y in range(image.height // 4):
@@ -101,23 +102,23 @@ class Walls():
         self.east = ImgData()
         self.west = ImgData()
         try:
-            self.north.get_data(win.mlx.mlx_new_image(win.ptr, size,
-                                size), win.mlx, size)
-            self.south.get_data(win.mlx.mlx_new_image(win.ptr, size,
-                                size), win.mlx, size)
-            self.east.get_data(win.mlx.mlx_new_image(win.ptr, size,
-                               size), win.mlx, size)
-            self.west.get_data(win.mlx.mlx_new_image(win.ptr, size,
-                               size), win.mlx, size)
+            self.north.initiate_data(win.mlx.mlx_new_image(win.ptr, size,
+                                     size), win.mlx, size)
+            self.south.initiate_data(win.mlx.mlx_new_image(win.ptr, size,
+                                     size), win.mlx, size)
+            self.east.initiate_data(win.mlx.mlx_new_image(win.ptr, size,
+                                    size), win.mlx, size)
+            self.west.initiate_data(win.mlx.mlx_new_image(win.ptr, size,
+                                    size), win.mlx, size)
         except Exception as err:
-            print(f"Couldn't get_data: {err}")
+            print(f"Couldn't initiate walls's data: {err}")
         try:
             set_color(self.north, color, "N")
             set_color(self.south, color, "S")
             set_color(self.east, color, "E")
             set_color(self.west, color, "W")
         except Exception as err:
-            print(f"Initiating wall's images: {err}")
+            print(f"Coloring wall's images: {err}")
 
     def color_update(self, color: int) -> None:
         try:
@@ -129,11 +130,12 @@ class Walls():
             print(f"Couldn't update wall's color: {err}")
 
     def destroy(self, win: any) -> None:  # how to import window to change type any
-        if self.north is not None:
+        """Destroy all walls if existing."""
+        if self.north is not None and self.north.img is not None:
             win.mlx.mlx_destroy_image(win.ptr, self.north.img)
-        if self.south is not None:
+        if self.south is not None and self.south.img is not None:
             win.mlx.mlx_destroy_image(win.ptr, self.south.img)
-        if self.east is not None:
+        if self.east is not None and self.east.img is not None:
             win.mlx.mlx_destroy_image(win.ptr, self.east.img)
-        if self.west is not None:
+        if self.west is not None and self.west.img is not None:
             win.mlx.mlx_destroy_image(win.ptr, self.west.img)
