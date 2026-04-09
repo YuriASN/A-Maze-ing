@@ -16,8 +16,8 @@ def put_maze(maze: list[list[int]], win: Window) -> None:
             win.ptr,
             win.window,
             win.walls.north.img,
-            col * win._block_size,
-            row * win._block_size
+            col * win._block_size + (win._block_size // 2),
+            row * win._block_size + (win._block_size // 2)
         )
 
     def put_south(win: Window, col: int, row: int) -> None:
@@ -26,8 +26,8 @@ def put_maze(maze: list[list[int]], win: Window) -> None:
             win.ptr,
             win.window,
             win.walls.south.img,
-            col * win._block_size,
-            row * win._block_size
+            col * win._block_size + (win._block_size // 2),
+            row * win._block_size + (win._block_size // 2)
         )
 
     def put_east(win: Window, col: int, row: int) -> None:
@@ -36,8 +36,8 @@ def put_maze(maze: list[list[int]], win: Window) -> None:
             win.ptr,
             win.window,
             win.walls.east.img,
-            col * win._block_size,
-            row * win._block_size
+            col * win._block_size + (win._block_size // 2),
+            row * win._block_size + (win._block_size // 2)
         )
 
     def put_west(win: Window, col: int, row: int) -> None:
@@ -46,8 +46,8 @@ def put_maze(maze: list[list[int]], win: Window) -> None:
             win.ptr,
             win.window,
             win.walls.west.img,
-            col * win._block_size,
-            row * win._block_size
+            col * win._block_size + (win._block_size // 2),
+            row * win._block_size + (win._block_size // 2)
         )
 
     win.mlx.mlx_clear_window(win.ptr, win.window)
@@ -69,6 +69,8 @@ def put_maze(maze: list[list[int]], win: Window) -> None:
 
 
 def test() -> None:
+    from create_maze import Maze
+    import read_input
 
     # Key codes
     ESC = 65307
@@ -118,8 +120,12 @@ def test() -> None:
                 maze[i].append(char)
             i += 1
         return maze
-
-    maze = read_output_maze("output_maze.txt")
+    pairs = read_input.ReadConfig("config.txt").return_configs()
+    print(pairs)
+    if pairs is not None:
+        maze_data = Maze(pairs['WIDTH'], pairs['HEIGHT'])
+        maze_data.create_42()
+    maze = maze_data.maze
     win = Window(len(maze[0]), len(maze), "Test Window", maze)
     win.put_key_info()
     put_maze(maze, win)
