@@ -3,6 +3,7 @@
 from create_maze import Maze
 from mlx import Mlx
 from walls import Walls
+from images_creation import Images
 
 # Key codes
 ESC = 65307
@@ -17,11 +18,8 @@ NUM_FOUR = 65430
 
 # Colors R, G, B, A
 LIME: int = 0x00ff00ff
-RED: int = 0xff0000ff
-BLUE: int = 0x0000ffff
-YELLOW: int = 0xffff00ff
 WHITE: int = 0xffffffff
-TRASNPARENT: int = 0x00000000
+TRANSPARENT: int = 0x00000000
 
 # Coordinates for walls
 NORTH = 1
@@ -56,6 +54,8 @@ class Window():
         self.mlx.mlx_clear_window(self.ptr, self.window)
         self.walls = Walls(self._block_size + self._wall_thickness,
                            self._color, self)
+        self.images = Images(self, self._block_size + self._wall_thickness,
+                             self._wall_thickness)
 
     def put_key_info(self) -> None:
         """Put the buttons info on the bottom of the screen"""
@@ -65,35 +65,19 @@ class Window():
                                 WHITE,
                                 "1: Regen; 2: Path; 3: Color; 4: Quit")
 
-    def put_values(self, x: int, y: int, color: int) -> None:
-        """
-        Put values inside of the walls. As entry, exit and path
-
-        Args:
-            x: Collum coordinate on the maze to put the value
-            y: Line coordinate on the maze to put the value
-
-        Returns:
-            None
-        """
-
-        for row in range(self._wall_thickness, self._block_size):
-            for col in range(self._wall_thickness, self._block_size):
-                self.mlx.mlx_pixel_put(
-                    self.ptr,
-                    self.window,
-                    col + (x * self._block_size) + self._margin,
-                    row + (y * self._block_size) + self._margin,
-                    color
-                )
-
     def put_entry_exit(self) -> None:
         """Use the maze_data to put the entry and exit on the screen"""
 
-        entry = self.maze_data.entry
-        exit = self.maze_data.exit
-        self.put_values(entry[0], entry[1], WHITE)
-        self.put_values(exit[0], exit[1], WHITE)
+        entry_x = self.maze_data.entry[0] * self._block_size + self._margin
+        entry_y = self.maze_data.entry[1] * self._block_size + self._margin
+        exit_x = self.maze_data.exit[0] * self._block_size + self._margin
+        exit_y = self.maze_data.exit[1] * self._block_size + self._margin
+        self.mlx.mlx_put_image_to_window(self.ptr, self.window,
+                                         self.images.entry.img,
+                                         entry_x, entry_y)
+        self.mlx.mlx_put_image_to_window(self.ptr, self.window,
+                                         self.images.exit.img,
+                                         exit_x, exit_y)
 
     def path_handler(self) -> None:
         """Shows/Hide the path from entry to exit"""
