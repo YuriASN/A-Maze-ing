@@ -1,4 +1,5 @@
 from typing import List
+import time
 
 # podemos trocar
 NORTH = 1
@@ -7,15 +8,20 @@ SOUTH = 4
 WEST = 8
 
 
-class AsciiMazeRenderer_v3:
-    def __init__(self, maze: List[List[int]]) -> None:
+class Display:
+    def __init__(self, maze: List[List[int]], entry: tuple,
+                 exit: tuple, path: str) -> None:
         self.maze = maze
-        self.height = len(maze)
-        self.width = len(maze[0]) if self.height > 0 else 0
+        self.grid = self.build_grid()
+        self.entry = entry
+        self.exit = exit
+        self.path = path
 
     def build_grid(self) -> List[List[str]]:
-        h = 2 * self.height + 1
-        w = 4 * self.width + 1
+        height = len(self.maze)
+        width = len(self.maze[0]) if height > 0 else 0
+        h = 2 * height + 1
+        w = 4 * width + 1
 
         grid = [[' ' for _ in range(w)] for _ in range(h)]
 
@@ -24,8 +30,8 @@ class AsciiMazeRenderer_v3:
                 if i % 2 == 0 and j % 4 == 0:
                     grid[i][j] = '+'
 
-        for i in range(self.height):
-            for j in range(self.width):
+        for i in range(height):
+            for j in range(width):
                 cell = self.maze[i][j]
                 y = 2 * i + 1
                 x = 4 * j + 2
@@ -44,35 +50,20 @@ class AsciiMazeRenderer_v3:
                     grid[y][x + 2] = '|'
         return grid
 
-    def render(self) -> None:
-        for row in self.build_grid():
-            print(''.join(row))
-
-
-class Display:
-    def __init__(self, maze: List[List[int]], entry: tuple, exit: tuple, path: str) -> None:
-        self.grid = AsciiMazeRenderer_v3(maze).build_grid()
-        self.entry = entry
-        self.exit = exit
-        self.path = path
-
     def entry_exit(self) -> List[List[str]]:
-        y = 2 * int(self.entry[0]) - 1
-        x = 4 * int(self.entry[1]) - 2
+        y = 2 * int(self.entry[0]) + 1
+        x = 4 * int(self.entry[1]) + 2
         self.grid[y][x] = 'E'
-        y = 2 * int(self.exit[0]) - 1
-        x = 4 * int(self.exit[1]) - 2
+        y = 2 * int(self.exit[0]) + 1
+        x = 4 * int(self.exit[1]) + 2
         self.grid[y][x] = 'S'
         return self.grid
 
-    def display_path(self) -> List[List[str]]:
-        y = 2 * int(self.entry[0]) - 1
-        x = 4 * int(self.entry[1]) - 2
+    def display_path(self, now: bool = False) -> List[List[str]]:
+        y = 2 * int(self.entry[0]) + 1
+        x = 4 * int(self.entry[1]) + 2
         good = 0
-
         for move in self.path:
-            # podemos testar para ver se o caminho é valido
-            # se o espaço [y][x] está vazio, mas supostamente está certo
             if move == 'N':
                 if self.grid[y - 1][x] != ' ':
                     good += 1
@@ -101,15 +92,20 @@ class Display:
                 self.grid[y][x - 3] = '←'
                 self.grid[y][x - 4] = '←'
                 x -= 4
-        if y != 2 * int(self.exit[0]) - 1 or x != 4 * int(self.exit[1]) - 2:
-            good += 1
-        else:
-            self.grid[y][x] = 'S'
+            if now:
+                time.sleep(0.5)
+                for row in self.grid:
+                    print(''.join(row))
         if good == 0:
             print("GOOD!")
+            self.entry_exit()
         return self.grid
 
-    def render(self) -> None:
+    def render(self, now: bool = False) -> None:
         self.entry_exit()
-        for row in self.display_path():
+        for row in self.display_path(now):
             print(''.join(row))
+        if now:
+            self.entry_exit()
+            for row in self.grid:
+                print(''.join(row))
