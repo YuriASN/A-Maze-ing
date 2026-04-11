@@ -42,8 +42,11 @@ class ReadConfig:
     def check_42(self) -> list[str]:
         """Check if entry or exit falls in the 42 pattern."""
         inside = []
-        w = self.pairs['WIDTH'] // 2 - 1
-        h = self.pairs['HEIGHT'] // 2 - 1
+        i = 0
+        if self.pairs['WIDTH'] == 8 and self.pairs['HEIGHT'] == 6:
+            i = 1
+        w = self.pairs['WIDTH'] // 2 - i
+        h = self.pairs['HEIGHT'] // 2 - i
 
         cells_42 = [(h - 2, w - 3), (h - 1, w - 3), (h, w - 3), (h, w - 2),
                     (h, w - 1), (h + 1, w - 1), (h + 2, w - 1), (h - 2, w + 1),
