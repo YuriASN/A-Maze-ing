@@ -34,7 +34,7 @@ def run_ascii(pairs):
             print("3 - Path show step by step")
             print("4 - Rotate maze colors")
             print("5 or else - Quit")
-            choice = input("Choice? (1-4): ")
+            choice = input("Choice? (1-5): ")
             if choice == "1":
                 display = False
             elif choice == "2":
