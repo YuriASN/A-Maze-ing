@@ -97,15 +97,15 @@ class Display:
                 for row in self.grid:
                     print(''.join(row))
         if good == 0:
-            print("GOOD!")
+            # print("GOOD!")
             self.entry_exit()
         return self.grid
 
-    def render(self, now: bool = False) -> None:
+    def render(self, now: bool = False, colour: str = "\033[0m") -> None:
         self.entry_exit()
         for row in self.display_path(now):
-            print(''.join(row))
+            print(colour .join(row))
         if now:
             self.entry_exit()
             for row in self.grid:
-                print(''.join(row))
+                print(colour .join(row))

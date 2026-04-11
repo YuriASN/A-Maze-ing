@@ -39,6 +39,23 @@ class ReadConfig:
                                     + f"'{p}' is not a valid key")
         return pairs
 
+    def check_42(self) -> list[str]:
+        """Check if entry or exit falls in the 42 pattern."""
+        inside = []
+        w = self.pairs['WIDTH'] // 2 - 1
+        h = self.pairs['HEIGHT'] // 2 - 1
+
+        cells_42 = [(h - 2, w - 3), (h - 1, w - 3), (h, w - 3), (h, w - 2),
+                    (h, w - 1), (h + 1, w - 1), (h + 2, w - 1), (h - 2, w + 1),
+                    (h - 2, w + 2), (h - 2, w + 3), (h - 1, w + 3), (h, w + 3),
+                    (h, w + 2), (h, w + 1), (h + 1, w + 1), (h + 2, w + 1),
+                    (h + 2, w + 2), (h + 2, w + 3)]
+        if self.pairs['ENTRY'] in cells_42:
+            inside.append('ENTRY')
+        if self.pairs['EXIT'] in cells_42:
+            inside.append('EXIT')
+        return inside
+
     def validate_and_assign_pairs(self) -> bool:
         """Validade and transform the values if they are correct."""
         # assim ou ponho a dar todos os erros existentes??
@@ -46,10 +63,10 @@ class ReadConfig:
         for k in ['WIDTH', 'HEIGHT']:
             try:
                 self.pairs[k] = int(self.pairs[k])
-                if k == 'WIDTH' and self.pairs[k] < 7:
-                    raise Exception('The WIDTH must be at least 7.')
-                if k == 'HEIGHT' and self.pairs[k] < 5:
-                    raise Exception('The HEIGHT must be at least 5.')
+                if k == 'WIDTH' and self.pairs[k] < 8:
+                    raise Exception('The WIDTH must be at least 8.')
+                if k == 'HEIGHT' and self.pairs[k] < 6:
+                    raise Exception('The HEIGHT must be at least 6.')
             except ValueError:
                 raise Exception(f"Please define a number for {k}")
         for k in ['ENTRY', 'EXIT']:
@@ -68,6 +85,8 @@ class ReadConfig:
             # por valor em vez de WIDTH / HEIGHT
         if self.pairs['ENTRY'] == self.pairs['EXIT']:
             raise Exception("The entry and exit must not be the same!")
+        if self.check_42() != []:
+            raise Exception(f"The {self.check_42()} falls inside 42 pattern")
         if self.pairs['PERFECT'] in ['True', 'False']:
             if self.pairs['PERFECT'] == 'True':
                 self.pairs['PERFECT'] = True
@@ -82,6 +101,8 @@ class ReadConfig:
                 int(self.pairs['SEED'])
             except ValueError:
                 raise Exception('Value for SEED must be an integer!')
+        if self.pairs['DISPLAY'] not in ['ascii', 'mlx']:
+            raise Exception("Display must be 'ascii' or 'mlx'")
         return True
 
     def return_configs(self) -> Dict[str, Any]:
