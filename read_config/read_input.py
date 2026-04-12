@@ -2,7 +2,14 @@ from typing import Any, Dict
 
 
 class ReadConfig:
-    """Read the Config file."""
+    """Read the configurations file, validates the input giving helpfull
+    error messages, and return a dictionary with all the keys assigned to
+    the values in a good format.
+    HEIGTH, WIDTH as an int.
+    ENTRY AND EXIT as tupples.
+    PERFECT as a boolean.
+    SEED as an int or if empty as "".
+    DISPLAY and OUTPUT_FILE as str."""
 
     def __init__(self, file) -> None:
         self.file = open(file)
@@ -27,6 +34,8 @@ class ReadConfig:
             pairs['SEED'] = ""
         if "DISPLAY" not in pairs:
             pairs['DISPLAY'] = "ascii"
+        if "ALGORITHM" not in pairs:
+            pairs['ALGORITHM'] = 'both'
         keys = ['WIDTH', 'HEIGHT', 'ENTRY', 'EXIT', 'OUTPUT_FILE', 'PERFECT']
         for k in keys:
             if k not in pairs:
@@ -34,7 +43,7 @@ class ReadConfig:
                                 + "- try in capitalize")
         if len(pairs) > 8:
             for p in pairs:
-                if p not in keys and p not in ['SEED', 'DISPLAY']:
+                if p not in keys and p not in ['SEED', 'DISPLAY', 'ALGORITHM']:
                     raise Exception("ERROR: to many keys! - "
                                     + f"'{p}' is not a valid key")
         return pairs
@@ -106,6 +115,8 @@ class ReadConfig:
                 raise Exception('Value for SEED must be an integer!')
         if self.pairs['DISPLAY'] not in ['ascii', 'mlx']:
             raise Exception("Display must be 'ascii' or 'mlx'")
+        if self.pairs['ALGORITHM'] not in ['both', 'recursive']:
+            raise Exception("ALGORITHM must be 'both' or 'recursive'")
         return True
 
     def return_configs(self) -> Dict[str, Any]:

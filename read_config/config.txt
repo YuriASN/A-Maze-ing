@@ -1,10 +1,11 @@
-WIDTH=13
-HEIGHT=13
+WIDTH=9
+HEIGHT=9
 ENTRY=0,0
-EXIT=12,12
+EXIT=8,8
 OUTPUT_FILE=maze.txt
 PERFECT=True
 #some nerd renvd
-SEED=123
-# ALGORITHM = both, wilson, recursive, random
+#SEED=123
+ALGORITHM=recursive
+# ALGORITHM = both or recursive
 DISPLAY=ascii

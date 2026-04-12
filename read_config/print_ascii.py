@@ -9,6 +9,7 @@ WEST = 8
 
 
 class Display:
+    """Transforms the numbers in the maze in a good output apresentacion for visualization."""
     def __init__(self, maze: List[List[int]], entry: tuple,
                  exit: tuple, path: str) -> None:
         self.maze = maze
@@ -18,6 +19,7 @@ class Display:
         self.path = path
 
     def build_grid(self) -> List[List[str]]:
+        """Build the grid of the maze."""
         height = len(self.maze)
         width = len(self.maze[0]) if height > 0 else 0
         h = 2 * height + 1
@@ -50,16 +52,22 @@ class Display:
                     grid[y][x + 2] = '|'
         return grid
 
-    def entry_exit(self) -> List[List[str]]:
+    def entry_exit_position(self, position: tuple = (-1, -1)) -> List[List[str]]:
+        """Add the entry "E" and the exit "S" to the grid maze."""
         y = 2 * int(self.entry[0]) + 1
         x = 4 * int(self.entry[1]) + 2
         self.grid[y][x] = 'E'
         y = 2 * int(self.exit[0]) + 1
         x = 4 * int(self.exit[1]) + 2
         self.grid[y][x] = 'S'
+        if position != (-1, -1):
+            y = 2 * int(position[0]) + 1
+            x = 4 * int(position[1]) + 2
+            self.grid[y][x] = 'P'
         return self.grid
 
     def display_path(self, now: bool = False) -> List[List[str]]:
+        """Adds the path to the grid maze."""
         y = 2 * int(self.entry[0]) + 1
         x = 4 * int(self.entry[1]) + 2
         good = 0
@@ -93,19 +101,21 @@ class Display:
                 self.grid[y][x - 4] = '←'
                 x -= 4
             if now:
-                time.sleep(0.5)
+                time.sleep(0.25)
                 for row in self.grid:
                     print(''.join(row))
         if good == 0:
             # print("GOOD!")
-            self.entry_exit()
+            self.entry_exit_position()
         return self.grid
 
-    def render(self, now: bool = False, colour: str = "\033[0m") -> None:
-        self.entry_exit()
+    def render(self, now: bool = False, colour: str = "\033[0m", position: tuple = (-1, -1)) -> None:
+        """Dislay everything in the terminal."""
+        self.entry_exit_position(position)
         for row in self.display_path(now):
+            # time.sleep(0.10)
             print(colour .join(row))
         if now:
-            self.entry_exit()
+            self.entry_exit_position(position)
             for row in self.grid:
                 print(colour .join(row))

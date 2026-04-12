@@ -1,5 +1,5 @@
 class Maze:
-    """Initialize the maze."""
+    """Initialize the empty maze with the 42 pattern inside."""
     def __init__(self, width: int, height: int) -> None:
         self.width = width
         self.height = height
@@ -12,7 +12,7 @@ class Maze:
             self.maze[self.height - 1][i] += 4
 
     def create_42(self) -> None:
-        """Create the 42 pattern incide the maze."""
+        """Create the 42 pattern inside the maze."""
         i = 0
         if self.width == 8 and self.height == 6:
             i = 1

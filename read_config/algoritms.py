@@ -1,5 +1,6 @@
 import random
-
+from print_ascii import Display
+import time
 
 class AlgorithmPrim:
     def __init__(self, grid: list[list[int]], entry: tuple,
@@ -34,7 +35,7 @@ class AlgorithmPrim:
             if 2**i == 8:
                 self.path += 'W'
 
-    def first_path(self) -> list[list[int]]:
+    def first_path(self, animated: bool = False) -> list[list[int]]:
         moves = [(-1, 0), (0, 1), (1, 0), (0, -1)]
         y = self.entry[0]
         x = self.entry[1]
@@ -60,6 +61,10 @@ class AlgorithmPrim:
                 x = self.entry[1]
                 try_grid = [row[:] for row in self.grid]
                 dir = []
+            if animated:
+                time.sleep(0.25)
+                Display(try_grid, self.entry, self.exit,
+                        self.path).render(position = (y, x))
         walls = 1 << ((dir[-1] + 2) % 4)
         try_grid[y][x] |= 15 ^ walls + 16
         self.save_path(dir)
@@ -72,7 +77,7 @@ class AlgorithmPrim:
 
 class AlgorithmRecursive:
     def __init__(self, grid: list[list[int]], entry: tuple, exit: tuple,
-                 seed: str, path: list[int]) -> None:
+                 seed: str, path: list[int] = []) -> None:
         self.grid = grid
         self.entry = entry
         self.exit = exit
@@ -116,7 +121,19 @@ class AlgorithmRecursive:
             return True
         return False
 
-    def create_all_maze(self) -> list[list[int]]:
+    def save_path(self, dir: list[int]) -> None:
+        self.path_save = ""
+        for i in dir:
+            if 2**i == 1:
+                self.path_save += 'N'
+            if 2**i == 2:
+                self.path_save += 'E'
+            if 2**i == 4:
+                self.path_save += 'S'
+            if 2**i == 8:
+                self.path_save += 'W'
+
+    def create_all_maze(self, animated: bool = False) -> list[list[int]]:
         moves = [(-1, 0), (0, 1), (1, 0), (0, -1)]
         y = self.entry[0]
         x = self.entry[1]
@@ -125,6 +142,12 @@ class AlgorithmRecursive:
         if self.seed != "":
             random.seed(int(self.seed))
         while not self.check_maze(try_grid):
+            if not try_grid[y][x] & 16:
+                try_grid[y][x] += 16
+            if self.path == []:
+                if tuple((y, x)) == self.exit:
+                    self.path = dir
+                    self.save_path(dir)
             directions = self.dir_available(y, x, try_grid)
             if directions == []:
                 directions = self.break_wall(y, x, try_grid)
@@ -142,7 +165,6 @@ class AlgorithmRecursive:
                     try_grid[y][x] |= 15 ^ walls
                 y += dy
                 x += dx
-                try_grid[y][x] += 16
             elif len(dir) > 0:
                 dy, dx = moves[dir.pop()]
                 y -= dy
@@ -151,6 +173,10 @@ class AlgorithmRecursive:
                 dy, dx = moves[self.path.pop(0)]
                 y += dy
                 x += dx
+            if animated:
+                time.sleep(0.25)
+                Display(try_grid, self.entry, self.exit,
+                        "").render(position = (y, x))
         for i in range(len(try_grid)):
             for j in range(len(try_grid[i])):
                 self.grid[i][j] = try_grid[i][j]
