@@ -83,6 +83,8 @@ class AlgorithmRecursive:
         self.exit = exit
         self.path = path
         self.seed = seed
+        if path != []:
+            self.save_path(path)
 
     def dir_available(self, y: int, x: int,
                       grid: list[list[int]]) -> list[int]:

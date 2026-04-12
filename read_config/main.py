@@ -2,6 +2,7 @@ from read_input import ReadConfig
 from print_ascii import Display
 from create_maze import Maze
 from algoritms import AlgorithmPrim, AlgorithmRecursive
+from valid_output import OutputFile
 
 class Initialize():
     def __init__(self) -> None:
@@ -92,6 +93,9 @@ class Initialize():
                 self.run_ascii(algorithm)
             if self.pairs['DISPLAY'] == 'mlx':
                 pass
+        output = OutputFile(self.pairs)
+        output.open_and_write(self.maze.maze, self.path)
+        
 
 
 if __name__ == "__main__":
