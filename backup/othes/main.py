@@ -1,7 +1,7 @@
-from read_input import ReadConfig
-from print_ascii import Display
-from create_maze import Maze
-from algoritms import AlgorithmPrim, AlgorithmRecursive
+from backup.othes.read_input import ReadConfig
+from backup.othes.print_ascii import Display
+from backup.othes.create_maze import Maze
+from backup.othes.algoritms import AlgorithmPrim, AlgorithmRecursive
 
 if __name__ == "__main__":
     try:

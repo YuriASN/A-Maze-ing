@@ -1,6 +1,6 @@
-from read_input import ReadConfig
-from print_ascii import Display
-from algoritms import AlgorithmPrim, AlgorithmRecursive
+from backup.othes.read_input import ReadConfig
+from backup.othes.print_ascii import Display
+from backup.othes.algoritms import AlgorithmPrim, AlgorithmRecursive
 
 
 class Maze:
