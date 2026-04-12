@@ -26,10 +26,10 @@ class Maze:
     def create_42(self) -> None:
         """Create the 42 pattern inside the maze."""
         i = 0
-        if self.width == 8 and self.height == 6:
+        if self.width == 8:
             i = 1
         w = self.width // 2 - i
-        h = self.height // 2 - i
+        h = self.height // 2
         self.add_walls(h - 2, w - 3)
         self.add_walls(h - 1, w - 3)
         self.add_walls(h, w - 3)

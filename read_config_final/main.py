@@ -4,6 +4,7 @@ from create_maze import Maze
 from algoritms import AlgorithmPrim, AlgorithmRecursive
 from valid_output import OutputFile
 
+
 class Initialize():
     def __init__(self) -> None:
         self.pairs = {}
@@ -15,7 +16,7 @@ class Initialize():
         except Exception as e:
             self.pairs = {}
             print(e)
-        return  not self.pairs == {}
+        return not self.pairs == {}
 
     def empty_maze(self) -> None:
         self.maze = Maze(self.pairs['WIDTH'], self.pairs['HEIGHT'])
@@ -23,11 +24,12 @@ class Initialize():
 
     def prim_algorithm(self, animation: bool = False) -> None:
         self.prim = AlgorithmPrim(self.maze.maze, self.pairs['ENTRY'],
-                                self.pairs['EXIT'], self.pairs['SEED'])
+                                  self.pairs['EXIT'], self.pairs['SEED'])
         self.prim.first_path(animation)
         self.path = self.prim.path
 
-    def recursive_algorithm(self, algorithm: str, animation: bool = False) -> None:
+    def recursive_algorithm(self, algorithm: str,
+                            animation: bool = False) -> None:
         if algorithm == 'both':
             r = AlgorithmRecursive(self.maze.maze, self.pairs['ENTRY'],
                                    self.pairs['EXIT'], self.pairs['SEED'],
@@ -95,29 +97,7 @@ class Initialize():
                 pass
             output = OutputFile(self.pairs)
             output.open_and_write(self.maze.maze, self.path)
-        
 
 
 if __name__ == "__main__":
     m = Initialize().choose_and_run()
-
-
-"""
-if __name__ == "__main__":
-    try:
-        pairs = ReadConfig("config.txt").return_configs()
-    except Exception as e:
-        pairs = {}
-        print(e)
-    if pairs != {}:
-        maze = Maze(pairs['WIDTH'], pairs['HEIGHT'])
-        maze.create_42()
-        prim = AlgorithmPrim(maze.maze, pairs['ENTRY'],
-                                pairs['EXIT'], pairs['SEED'])
-        prim.first_path()
-        r = AlgorithmRecursive(maze.maze, pairs['ENTRY'],
-                                pairs['EXIT'], pairs['SEED'])
-        r.create_all_maze(animated = True)
-        Display(maze.maze, pairs['ENTRY'], pairs['EXIT'],
-                    r.path_save).render()
-"""

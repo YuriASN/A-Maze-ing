@@ -1,6 +1,7 @@
 import random
-from print_ascii import Display
 import time
+from print_ascii import Display
+
 
 class AlgorithmPrim:
     def __init__(self, grid: list[list[int]], entry: tuple,
@@ -76,7 +77,7 @@ class AlgorithmPrim:
             if animated:
                 time.sleep(0.25)
                 Display(try_grid, self.entry, self.exit,
-                        self.path).render(position = (y, x))
+                        self.path).render(position=(y, x))
         walls = 1 << ((dir[-1] + 2) % 4)
         try_grid[y][x] |= 15 ^ walls + 16
         self.save_path(dir)
@@ -198,7 +199,7 @@ class AlgorithmRecursive:
                 dir.append(random.choice(directions))
                 dy, dx = moves[dir[-1]]
                 if directions != self.dir_available(y, x, try_grid):
-                    self.add_remove_walls(try_grid, y, x, dir, add = False)
+                    self.add_remove_walls(try_grid, y, x, dir, add=False)
                 else:
                     self.add_remove_walls(try_grid, y, x, dir)
                 y += dy
@@ -214,7 +215,7 @@ class AlgorithmRecursive:
             if animated:
                 time.sleep(0.25)
                 Display(try_grid, self.entry, self.exit,
-                        "").render(position = (y, x))
+                        "").render(position=(y, x))
         for i in range(len(try_grid)):
             for j in range(len(try_grid[i])):
                 self.grid[i][j] = try_grid[i][j]

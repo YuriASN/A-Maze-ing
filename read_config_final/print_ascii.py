@@ -9,7 +9,8 @@ WEST = 8
 
 
 class Display:
-    """Transforms the numbers in the maze in a good output apresentacion for visualization."""
+    """Transforms the numbers in the maze in a good
+    output apresentacion for visualization."""
     def __init__(self, maze: List[List[int]], entry: tuple,
                  exit: tuple, path: str) -> None:
         self.maze = maze
@@ -52,7 +53,8 @@ class Display:
                     grid[y][x + 2] = '|'
         return grid
 
-    def entry_exit_position(self, position: tuple = (-1, -1)) -> List[List[str]]:
+    def entry_exit_position(self,
+                            position: tuple = (-1, -1)) -> List[List[str]]:
         """Add the entry "E" and the exit "S" to the grid maze."""
         y = 2 * int(self.entry[0]) + 1
         x = 4 * int(self.entry[1]) + 2
@@ -109,7 +111,8 @@ class Display:
             self.entry_exit_position()
         return self.grid
 
-    def render(self, now: bool = False, colour: str = "\033[0m", position: tuple = (-1, -1)) -> None:
+    def render(self, now: bool = False, colour: str = "\033[0m",
+               position: tuple = (-1, -1)) -> None:
         """Dislay everything in the terminal."""
         self.entry_exit_position(position)
         for row in self.display_path(now):
