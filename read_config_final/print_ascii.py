@@ -107,8 +107,9 @@ class Display:
                 for row in self.grid:
                     print(''.join(row))
         if good == 0:
+            pass
             # print("GOOD!")
-            self.entry_exit_position()
+            # self.entry_exit_position()
         return self.grid
 
     def render(self, now: bool = False, colour: str = "\033[0m",
@@ -119,6 +120,6 @@ class Display:
             # time.sleep(0.10)
             print(colour .join(row))
         if now:
-            self.entry_exit_position(position)
+            # self.entry_exit_position(position)
             for row in self.grid:
                 print(colour .join(row))

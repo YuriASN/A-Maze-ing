@@ -70,7 +70,7 @@ class Initialize():
                 print("4 - Path show step by step")
                 print("5 - Rotate maze colors")
                 print("6 or else - Quit")
-                choice = input("Choice? (1-5): ")
+                choice = input("Choice? (1-6): ")
                 if choice == "1":
                     display = False
                 elif choice == "2":

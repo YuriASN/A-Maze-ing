@@ -36,8 +36,10 @@ class AlgorithmPrim:
                 self.path += 'W'
 
     def add_walls(self, try_grid: list[list[int]], y: int, x: int,
-                  dir: list[int]) -> None:
-        if len(dir) > 1:
+                  dir: list[int], last: bool = False) -> None:
+        if last:
+            walls = 1 << ((dir[-1] + 2) % 4)
+        elif len(dir) > 1:
             walls = 1 << ((dir[-2] + 2) % 4) | 1 << dir[-1]
         else:
             walls = 1 << dir[-1]
@@ -50,7 +52,10 @@ class AlgorithmPrim:
             try_grid[y + 1][x] |= 1
         if walls & 8 and x > 0:
             try_grid[y][x - 1] |= 2
-        try_grid[y][x] |= walls
+        if last:
+            try_grid[y][x] |= walls + 16
+        else:
+            try_grid[y][x] |= walls
 
     def first_path(self, animated: bool = False) -> list[list[int]]:
         moves = [(-1, 0), (0, 1), (1, 0), (0, -1)]
@@ -78,8 +83,9 @@ class AlgorithmPrim:
                 time.sleep(0.25)
                 Display(try_grid, self.entry, self.exit,
                         self.path).render(position=(y, x))
-        walls = 1 << ((dir[-1] + 2) % 4)
-        try_grid[y][x] |= 15 ^ walls + 16
+        self.add_walls(try_grid, y, x, dir, True)
+        #walls = 1 << ((dir[-1] + 2) % 4)
+        #try_grid[y][x] |= 15 ^ walls + 16
         self.save_path(dir)
         self.dir = dir
         for i in range(len(try_grid)):
