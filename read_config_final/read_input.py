@@ -52,10 +52,13 @@ class ReadConfig:
         """Check if entry or exit falls in the 42 pattern."""
         inside = []
         i = 0
+        j = 0
         if self.pairs['WIDTH'] == 8:
             i = 1
+        if self.pairs['HEIGHT'] == 6:
+            j = 1
         w = self.pairs['WIDTH'] // 2 - i
-        h = self.pairs['HEIGHT'] // 2
+        h = self.pairs['HEIGHT'] // 2 - j
 
         cells_42 = [(h - 2, w - 3), (h - 1, w - 3), (h, w - 3), (h, w - 2),
                     (h, w - 1), (h + 1, w - 1), (h + 2, w - 1), (h - 2, w + 1),
