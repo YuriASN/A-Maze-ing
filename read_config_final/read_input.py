@@ -87,16 +87,16 @@ class ReadConfig:
         for k in ['ENTRY', 'EXIT']:
             try:
                 self.pairs[k] = self.pairs[k].split(',')
-                self.pairs[k] = tuple([int(self.pairs[k][0]),
-                                       int(self.pairs[k][1])])
+                self.pairs[k] = tuple([int(self.pairs[k][1]),
+                                       int(self.pairs[k][0])])
             except ValueError:
                 raise Exception(f"Please define valid numbers for {k}")
-            if not (0 <= self.pairs[k][0] < self.pairs['HEIGHT']):
+            if not (0 <= self.pairs[k][1] < self.pairs['HEIGHT']):
                 raise Exception(f"Please put valid coordinates for {k}: "
-                                + f"0 <= {self.pairs[k][0]} < HEIGHT!")
-            if not (0 <= self.pairs[k][1] < self.pairs['WIDTH']):
+                                + f"0 <= {self.pairs[k][1]} < HEIGHT!")
+            if not (0 <= self.pairs[k][0] < self.pairs['WIDTH']):
                 raise Exception(f"Please put valid coordinates for {k}: "
-                                + f"0 <= {self.pairs[k][1]} < WIDTH!")
+                                + f"0 <= {self.pairs[k][0]} < WIDTH!")
             # por valor em vez de WIDTH / HEIGHT
         if self.pairs['ENTRY'] == self.pairs['EXIT']:
             raise Exception("The entry and exit must not be the same!")

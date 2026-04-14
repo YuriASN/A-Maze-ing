@@ -12,6 +12,7 @@ class Maze:
             self.maze[self.height - 1][i] += 4
 
     def add_walls(self, y: int, x: int) -> None:
+        """Adds the exterior walls of the maze."""
         walls = 15
         if walls & 1 and y > 0:
             self.maze[y - 1][x] |= 4

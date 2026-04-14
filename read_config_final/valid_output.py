@@ -7,6 +7,7 @@ class OutputFile:
         self.file_name = pairs['OUTPUT_FILE']
 
     def open_and_write(self, maze: list[list[int]], path: str):
+        """Create the empty file and writes everything."""
         self.file = open(self.file_name, "w")
         hexa = '0123456789ABCDEF'
         for row in maze:

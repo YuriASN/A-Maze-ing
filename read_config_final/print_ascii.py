@@ -55,7 +55,8 @@ class Display:
 
     def entry_exit_position(self,
                             position: tuple = (-1, -1)) -> List[List[str]]:
-        """Add the entry "E" and the exit "S" to the grid maze."""
+        """Add the entry "E", the exit "S"
+        and the player "P" to the grid maze."""
         y = 2 * int(self.entry[0]) + 1
         x = 4 * int(self.entry[1]) + 2
         self.grid[y][x] = 'E'
@@ -69,7 +70,8 @@ class Display:
         return self.grid
 
     def display_path(self, now: bool = False) -> List[List[str]]:
-        """Adds the path to the grid maze."""
+        """Adds the path to the grid maze.
+        Either once or step by step."""
         y = 2 * int(self.entry[0]) + 1
         x = 4 * int(self.entry[1]) + 2
         good = 0
@@ -106,10 +108,7 @@ class Display:
                 time.sleep(0.25)
                 for row in self.grid:
                     print(''.join(row))
-        if good == 0:
-            pass
-            # print("GOOD!")
-            # self.entry_exit_position()
+        self.entry_exit_position()
         return self.grid
 
     def render(self, now: bool = False, colour: str = "\033[0m",
@@ -117,9 +116,7 @@ class Display:
         """Dislay everything in the terminal."""
         self.entry_exit_position(position)
         for row in self.display_path(now):
-            # time.sleep(0.10)
             print(colour .join(row))
         if now:
-            # self.entry_exit_position(position)
             for row in self.grid:
                 print(colour .join(row))

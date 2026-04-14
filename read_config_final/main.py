@@ -3,16 +3,21 @@ from print_ascii import Display
 from create_maze import Maze
 from algoritms import AlgorithmPrim, AlgorithmRecursive
 from valid_output import OutputFile
+import sys
 
 
 class Initialize():
     def __init__(self) -> None:
         self.pairs = {}
-        self.path = ""
+        self.path_str = ""
+        self.path = []
 
     def check_pairs(self) -> bool:
+        if len(sys.argv) != 2:
+            raise Exception("Please input a valid format: "
+                            + "python3 a_maze_ing.py config_file")
         try:
-            self.pairs = ReadConfig("config.txt").return_configs()
+            self.pairs = ReadConfig(sys.argv[1]).return_configs()
         except Exception as e:
             self.pairs = {}
             print(e)
@@ -26,19 +31,15 @@ class Initialize():
         self.prim = AlgorithmPrim(self.maze.maze, self.pairs['ENTRY'],
                                   self.pairs['EXIT'], self.pairs['SEED'])
         self.prim.first_path(animation)
+        self.path_str = self.prim.path_str
         self.path = self.prim.path
 
-    def recursive_algorithm(self, algorithm: str,
-                            animation: bool = False) -> None:
-        if algorithm == 'both':
-            r = AlgorithmRecursive(self.maze.maze, self.pairs['ENTRY'],
+    def recursive_algorithm(self, animation: bool = False) -> None:
+        r = AlgorithmRecursive(self.maze.maze, self.pairs['ENTRY'],
                                    self.pairs['EXIT'], self.pairs['SEED'],
-                                   self.prim.dir)
-        else:
-            r = AlgorithmRecursive(self.maze.maze, self.pairs['ENTRY'],
-                                   self.pairs['EXIT'], self.pairs['SEED'])
+                                   self.path)
         r.create_all_maze(animation)
-        self.path = r.path_save
+        self.path_str = r.path_str
 
     def run_ascii(self, algorithm) -> None:
         run = True
@@ -51,16 +52,18 @@ class Initialize():
             self.empty_maze()
             if algorithm == 'both':
                 self.prim_algorithm(animation)
-            self.recursive_algorithm(algorithm, animation)
+            self.recursive_algorithm(animation)
             display = True
             while run and display:
                 if path:
                     Display(self.maze.maze, self.pairs['ENTRY'],
                             self.pairs['EXIT'],
-                            self.path).render(show, colours[i])
+                            self.path_str).render(show, colours[i])
                 else:
                     Display(self.maze.maze, self.pairs['ENTRY'],
                             self.pairs['EXIT'], '').render(show, colours[i])
+                output = OutputFile(self.pairs)
+                output.open_and_write(self.maze.maze, self.path_str)
                 show = False
                 animation = False
                 print("\n=== A-Maze-ing ===")
@@ -95,9 +98,10 @@ class Initialize():
                 self.run_ascii(algorithm)
             if self.pairs['DISPLAY'] == 'mlx':
                 pass
-            output = OutputFile(self.pairs)
-            output.open_and_write(self.maze.maze, self.path)
 
 
 if __name__ == "__main__":
-    m = Initialize().choose_and_run()
+    try:
+        m = Initialize().choose_and_run()
+    except Exception as e:
+        print(e)
