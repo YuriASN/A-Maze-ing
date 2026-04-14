@@ -14,10 +14,9 @@ class Images():
     def __init__(self, win: any, width: int, wall_size: int) -> None: #how to import window here to change the any
         """
         Creates square images for Entry and Exit, and a horizontal and
-        vertical single pixel line for Path.
+        vertical single pixel line width long for Path.
         Entry and Exit uses the full_width of the image, but writing only on
         the center of it using wall_size as a refference for the center.
-        #Path needs to figure out in order not to leave the blank spaces on the place that was supposed to be the wall#
         """
 
         self.entry = ImgData()
