@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-from ..read_config_final.main import Initialize
-from ..read_config_final.create_maze import Maze
+from main import Initialize
 from mlx import Mlx
 from walls import Walls
 from images_creation import Images
@@ -38,13 +37,17 @@ class Window():
         self.mlx = Mlx()
         self._name = name
         program.empty_maze()
+        self.prog.empty_maze()
+        if self.prog.pairs["ALGORITHM"] == 'both':
+            self.prog.prim_algorithm()
+        self.prog.recursive_algorithm()
         # get screen size and calculates the best block_size in case the window is too big for the screen.
         # check_block_size(block_size) has to be positive, and multiple of 4. If not, already fixes it
         self._block_size = block_size
         self._margin = self._block_size // 2
         self._wall_thickness = self._block_size // 6
-        self._width = (program.maze.width + 1) * self._block_size
-        self._height = (program.maze.height + 2) * self._block_size
+        self._width = (program.pairs["WIDTH"] + 1) * self._block_size
+        self._height = (program.pairs["HEIGHT"] + 2) * self._block_size
         self._color = WHITE
         self._show_path = False
         self.ptr = self.mlx.mlx_init()
@@ -68,20 +71,6 @@ class Window():
                                 WHITE,
                                 "1: Regen; 2: Path; 3: Color; 4: Quit")
 
-    def put_entry_exit(self) -> None:
-        """Use the pairs data to put the entry and exit on the screen"""
-
-        entry_x = self.prog.pairs["ENTRY"][0] * self._block_size + self._margin
-        entry_y = self.prog.pairs["ENTRY"][1] * self._block_size + self._margin
-        exit_x = self.prog.pairs["EXIT"][0] * self._block_size + self._margin
-        exit_y = self.prog.pairs["EXIT"][1] * self._block_size + self._margin
-        self.mlx.mlx_put_image_to_window(self.ptr, self.window,
-                                         self.images.entry.img,
-                                         entry_x, entry_y)
-        self.mlx.mlx_put_image_to_window(self.ptr, self.window,
-                                         self.images.exit.img,
-                                         exit_x, exit_y)
-
     def path_handler(self) -> None:
         """
         Handles the show/hide path command
@@ -91,6 +80,7 @@ class Window():
         if self._show_path is True:
             self._show_path = False
             self.mlx.mlx_clear_window(self.ptr, self.window)
+            self.put_key_info()
             put_maze(self)
         else:
             self._show_path = True
@@ -124,6 +114,10 @@ class Window():
             self.mlx.mlx_clear_window(self.ptr, self.window)
             self._show_path = False
             self.put_key_info()
+            self.prog.empty_maze()
+            if self.prog.pairs["ALGORITHM"] == 'both':
+                self.prog.prim_algorithm()
+            self.prog.recursive_algorithm()
             put_maze(self)
         elif key_num == TWO or key_num == NUM_TWO:
             if self._show_path is True:
