@@ -11,7 +11,7 @@ class ReadConfig:
     SEED as an int or if empty as "".
     DISPLAY and OUTPUT_FILE as str."""
 
-    def __init__(self, file) -> None:
+    def __init__(self, file: str) -> None:
         self.file = open(file)
         self.lines = self.file.readlines()
         self.file.close()
@@ -23,13 +23,13 @@ class ReadConfig:
         Ignores the lines started with '#'.
         All lines must end with \n"""
         pairs = {}
-        for line in self.lines:
-            if line[0] != '#':
-                line = line.split('=')
+        for lines in self.lines:
+            if lines[0] != '#':
+                line = lines.split('=')
                 try:
-                    pairs[line[0]] = line[1][:-1]
+                    pairs[line[0]] = line[1].rstrip('\n')
                 except IndexError:
-                    pairs[line[0][:-1]] = None
+                    raise Exception("The line must be KEY=VALUE")
         if "SEED" not in pairs:
             pairs['SEED'] = ""
         if "DISPLAY" not in pairs:
@@ -73,8 +73,6 @@ class ReadConfig:
 
     def validate_and_assign_pairs(self) -> bool:
         """Validade and transform the values if they are correct."""
-        # assim ou ponho a dar todos os erros existentes??
-
         for k in ['WIDTH', 'HEIGHT']:
             try:
                 self.pairs[k] = int(self.pairs[k])
@@ -97,7 +95,6 @@ class ReadConfig:
             if not (0 <= self.pairs[k][0] < self.pairs['WIDTH']):
                 raise Exception(f"Please put valid coordinates for {k}: "
                                 + f"0 <= {self.pairs[k][0]} < WIDTH!")
-            # por valor em vez de WIDTH / HEIGHT
         if self.pairs['ENTRY'] == self.pairs['EXIT']:
             raise Exception("The entry and exit must not be the same!")
         if self.check_42() != []:

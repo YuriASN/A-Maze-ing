@@ -1,3 +1,4 @@
+from typing import Any, Dict
 from read_input import ReadConfig
 from print_ascii import Display
 from create_maze import Maze
@@ -6,11 +7,11 @@ from valid_output import OutputFile
 import sys
 
 
-class Initialize():
+class MazeGenerator():
     def __init__(self) -> None:
-        self.pairs = {}
+        self.pairs: Dict[str, Any] = {}
         self.path_str = ""
-        self.path = []
+        self.path: list[int] = []
 
     def check_pairs(self) -> bool:
         if len(sys.argv) != 2:
@@ -36,12 +37,12 @@ class Initialize():
 
     def recursive_algorithm(self, animation: bool = False) -> None:
         r = AlgorithmRecursive(self.maze.maze, self.pairs['ENTRY'],
-                                   self.pairs['EXIT'], self.pairs['SEED'],
-                                   self.path)
+                               self.pairs['EXIT'], self.pairs['SEED'],
+                               self.path)
         r.create_all_maze(animation)
         self.path_str = r.path_str
 
-    def run_ascii(self, algorithm) -> None:
+    def run_ascii(self, algorithm: str) -> None:
         run = True
         animation = False
         colours = ["\033[0m", "\033[32m", "\033[31m"]
@@ -102,6 +103,6 @@ class Initialize():
 
 if __name__ == "__main__":
     try:
-        m = Initialize().choose_and_run()
+        MazeGenerator().choose_and_run()
     except Exception as e:
         print(e)
