@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-from ..read_config_final.main import Initialize
+from ..read_config_final.a_maze_ing import Initialize
 from ..read_config_final.create_maze import Maze
 from mlx import Mlx
 from walls import Walls

@@ -4,8 +4,9 @@ from print_ascii import Display
 
 
 class Algorithm:
-    def __init__(self, grid: list[list[int]], entry: tuple, exit: tuple,
-                 seed: str, path: list[int] = []) -> None:
+    def __init__(self, grid: list[list[int]], entry: tuple[int, int],
+                 exit: tuple[int, int], seed: str,
+                 path: list[int] = []) -> None:
         self.grid = grid
         self.entry = entry
         self.exit = exit
@@ -103,12 +104,13 @@ class Algorithm:
 
 
 class AlgorithmPrim(Algorithm):
-    def __init__(self, grid: list[list[int]], entry: tuple, exit: tuple,
-                 seed: str, path: list[int] = []) -> None:
+    def __init__(self, grid: list[list[int]], entry: tuple[int, int],
+                 exit: tuple[int, int], seed: str,
+                 path: list[int] = []) -> None:
         super().__init__(grid, entry, exit, seed, path)
 
     def first_path(self, animated: bool = False) -> list[list[int]]:
-        """Implementation of the Prim Algorithm until we reach the 
+        """Implementation of the Prim Algorithm until we reach the
         desired position - The exit."""
         moves = [(-1, 0), (0, 1), (1, 0), (0, -1)]
         y = self.entry[0]
@@ -145,8 +147,9 @@ class AlgorithmPrim(Algorithm):
 
 
 class AlgorithmRecursive(Algorithm):
-    def __init__(self, grid: list[list[int]], entry: tuple, exit: tuple,
-                 seed: str, path: list[int] = []) -> None:
+    def __init__(self, grid: list[list[int]], entry: tuple[int, int],
+                 exit: tuple[int, int], seed: str,
+                 path: list[int] = []) -> None:
         super().__init__(grid, entry, exit, seed, path)
 
     def create_all_maze(self, animated: bool = False) -> list[list[int]]:
@@ -155,15 +158,18 @@ class AlgorithmRecursive(Algorithm):
         y = self.entry[0]
         x = self.entry[1]
         try_grid = [row[:] for row in self.grid]
-        dir = []
+        try_path = []
+        for p in self.path:
+            try_path.append(p)
+        dir: list[int] = []
         if self.seed != "":
             random.seed(int(self.seed))
         while not self.check_maze(try_grid):
             if not try_grid[y][x] & 16:
                 try_grid[y][x] += 16
-            if self.path == []:
+            if try_path == []:
                 if tuple((y, x)) == self.exit:
-                    self.path = dir
+                    try_path = dir
                     self.save_path(dir)
             directions = self.dir_available(y, x, try_grid)
             if directions == []:
@@ -182,7 +188,7 @@ class AlgorithmRecursive(Algorithm):
                 y -= dy
                 x -= dx
             else:
-                dy, dx = moves[self.path.pop(0)]
+                dy, dx = moves[try_path.pop(0)]
                 y += dy
                 x += dx
             if animated:

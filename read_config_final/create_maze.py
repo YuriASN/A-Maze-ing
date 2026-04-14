@@ -3,7 +3,9 @@ class Maze:
     def __init__(self, width: int, height: int) -> None:
         self.width = width
         self.height = height
-        self.maze = [[0 for _ in range(self.width)] for _ in range(self.height)]
+        self.maze = [
+            [0 for _ in range(self.width)] for _ in range(self.height)
+        ]
         for i in range(self.height):
             self.maze[i][0] += 8
             self.maze[i][self.width - 1] += 2
@@ -22,7 +24,7 @@ class Maze:
             self.maze[y + 1][x] |= 1
         if walls & 8 and x > 0:
             self.maze[y][x - 1] |= 2
-        self.maze[y][x] = walls + 16
+        self.maze[y][x] = walls + 16 + 32
 
     def create_42(self) -> None:
         """Create the 42 pattern inside the maze."""
