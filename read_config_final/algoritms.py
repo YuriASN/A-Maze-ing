@@ -39,6 +39,7 @@ class AlgorithmPrim:
                   dir: list[int], last: bool = False) -> None:
         if last:
             walls = 1 << ((dir[-1] + 2) % 4)
+            try_grid[y][x] += 16
         elif len(dir) > 1:
             walls = 1 << ((dir[-2] + 2) % 4) | 1 << dir[-1]
         else:
@@ -52,10 +53,7 @@ class AlgorithmPrim:
             try_grid[y + 1][x] |= 1
         if walls & 8 and x > 0:
             try_grid[y][x - 1] |= 2
-        if last:
-            try_grid[y][x] |= walls + 16
-        else:
-            try_grid[y][x] |= walls
+        try_grid[y][x] |= walls
 
     def first_path(self, animated: bool = False) -> list[list[int]]:
         moves = [(-1, 0), (0, 1), (1, 0), (0, -1)]
