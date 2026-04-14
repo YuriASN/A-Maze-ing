@@ -1,11 +1,60 @@
 #!/usr/bin/env python3
 
 from window import Window
+from time import sleep
 
 NORTH = 1
 EAST = 2
 SOUTH = 4
 WEST = 8
+
+
+def put_slow_path(win: Window) -> None:
+    """
+    Puts the path from Entry to Exit displaying line by line with a pause.
+
+    Args:
+        win: Class with all the data of the program
+
+    Return:
+        None
+    """
+    pass
+    x, y = win.prog.pairs["ENTRY"]
+    x *= win._block_size
+    y *= win._block_size
+    pause = 0.1
+    path = win.maze_data.path
+    for letter in path:
+        if letter == "N":
+            for line in range(win._block_size, -1, -1):
+                col = x + win._margin
+                win.mlx.mlx_put_image_to_window(
+                    win.ptr, win.window, win.images.down_line,
+                    col, y + win._margin - win._wall_thickness + line
+                )
+        elif letter == "S":
+            for line in range(win._block_size):
+                col = x + win._margin
+                win.mlx.mlx_put_image_to_window(
+                    win.ptr, win.window, win.images.down_line,
+                    col, y + win._margin + win._wall_thickness + line
+                )
+        elif letter == "E":
+            for col in range(win._block_size):
+                line = y + win._margin
+                win.mlx.mlx_put_image_to_window(
+                    win.ptr, win.window, win.images.up_line,
+                    x + win._margin + win._wall_thickness + col, line
+                )
+        elif letter == "W":
+            for col in range(win._block_size, -1, -1):
+                line = y + win._margin
+                win.mlx.mlx_put_image_to_window(
+                    win.ptr, win.window, win.images.up_line,
+                    x + win._margin - win._wall_thickness + col, line
+                )
+        sleep(pause)
 
 
 def put_maze(win: Window) -> None:
@@ -53,9 +102,7 @@ def put_maze(win: Window) -> None:
             row * win._block_size + (win._margin)
         )
 
-    maze = win.maze_data.maze
-    win.mlx.mlx_clear_window(win.ptr, win.window)
-    win.put_key_info()
+    maze = win.program.maze.maze
     row = 0
     for line in maze:
         col = 0
@@ -71,25 +118,3 @@ def put_maze(win: Window) -> None:
             col += 1
         row += 1
     win.put_entry_exit()
-
-
-def test() -> None:
-    from create_maze import Maze
-    import read_input
-
-    pairs = read_input.ReadConfig("config.txt").return_configs()
-    print(pairs)
-    if pairs is not None:
-        maze_data = Maze(pairs['WIDTH'], pairs['HEIGHT'], pairs)
-        maze_data.create_42()
-    win = Window("Test Window", maze_data)
-    win.put_key_info()
-    put_maze(win)
-    # win.mlx.mlx_pixel_put(win.ptr, win.window, 10, 10, 0x000080ff)
-    win.mlx.mlx_key_hook(win.window, win.key_handler, None)
-    win.mlx.mlx_hook(win.window, 33, 0, win.close_window, None)
-    win.mlx.mlx_loop(win.ptr)
-
-
-if __name__ == "__main__":
-    test()
