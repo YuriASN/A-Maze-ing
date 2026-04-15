@@ -34,65 +34,84 @@ class Window():
         """Starts the window of the program, having all the data needed"""
 
         self.prog = program
-        self.mlx = Mlx()
         self._name = name
-        program.empty_maze()
-        self.prog.empty_maze()
-        if self.prog.pairs["ALGORITHM"] == 'both':
-            self.prog.prim_algorithm()
-        self.prog.recursive_algorithm()
+        try:
+            program.empty_maze()
+            self.prog.empty_maze()
+            if self.prog.pairs["ALGORITHM"] == 'both':
+                self.prog.prim_algorithm()
+            self.prog.recursive_algorithm()
+        except Exception as err:
+            print(f"Initializing maze: {err}")
         # get screen size and calculates the best block_size in case the window is too big for the screen.
         # check_block_size(block_size) has to be positive, and multiple of 6. If not, already fixes it
         self._block_size = block_size
         self._margin = self._block_size // 2
         self._wall_thickness = self._block_size // 6
-        self._width = (program.pairs["WIDTH"] + 1) * self._block_size
-        self._height = (program.pairs["HEIGHT"] + 2) * self._block_size
+        try:
+            self._width = (program.pairs["WIDTH"] + 1) * self._block_size
+            self._height = (program.pairs["HEIGHT"] + 2) * self._block_size
+        except KeyError as err:
+            print(f"Initializing error on pairs: {err}")
         self._color = WHITE
         self._show_path = False
-        self.ptr = self.mlx.mlx_init()
-        self.window = self.mlx.mlx_new_window(
-            self.ptr,
-            self._width,
-            self._height,
-            self._name
-        )
-        self.mlx.mlx_clear_window(self.ptr, self.window)
-        self.walls = Walls(self._block_size + self._wall_thickness,
-                           self._color, self)
-        self.images = Images(self, self._block_size + self._wall_thickness,
-                             self._wall_thickness)
+        try:
+            self.mlx = Mlx()
+            self.ptr = self.mlx.mlx_init()
+            self.window = self.mlx.mlx_new_window(
+                self.ptr,
+                self._width,
+                self._height,
+                self._name
+            )
+            self.mlx.mlx_clear_window(self.ptr, self.window)
+            self.walls = Walls(self._block_size + self._wall_thickness,
+                               self._color, self)
+            self.images = Images(self, self._block_size + self._wall_thickness,
+                                 self._wall_thickness)
+        except Exception as err:
+            print(f"Initializing window: {err}")
 
     def put_key_info(self) -> None:
         """Put the buttons info on the bottom of the screen"""
-        self.mlx.mlx_string_put(self.ptr, self.window,
-                                self._margin,
-                                self._height - self._block_size,
-                                WHITE,
-                                "1: Regen; 2: Path; 3: Color; 4: Quit")
+        try:
+            self.mlx.mlx_string_put(self.ptr, self.window,
+                                    self._margin,
+                                    self._height - self._block_size,
+                                    WHITE,
+                                    "1: Regen; 2: Path; 3: Color; 4: Quit")
+        except Exception as err:
+            raise f"Putting key_info: {err}"
 
     def path_handler(self) -> None:
         """
         Handles the show/hide path command
         """
 
-        from put_maze import put_maze, put_slow_path  #fix this import
-        if self._show_path is True:
-            self._show_path = False
-            self.mlx.mlx_clear_window(self.ptr, self.window)
-            self.put_key_info()
-            put_maze(self)
-        else:
-            self._show_path = True
-            put_slow_path(self)
+        from put_maze import put_maze, put_slow_path  #   fix this import
+        try:
+            if self._show_path is True:
+                self._show_path = False
+                self.mlx.mlx_clear_window(self.ptr, self.window)
+                self.put_key_info()
+                put_maze(self)
+            else:
+                self._show_path = True
+                put_slow_path(self)
+        except Exception as err:
+            raise err
 
     def close_window(self, mule: any) -> None:
         """Properly close the window avoiding memory leaks.
         Argument mule is needed for mlx hook"""
 
-        self.walls.destroy(self)
-        self.mlx.mlx_destroy_window(self.ptr, self.window)
-        self.mlx.mlx_release(self.ptr)
+        try:
+            self.walls.destroy_walls(self)
+            self.images.destroy_images(self)
+            self.mlx.mlx_destroy_window(self.ptr, self.window)
+            self.mlx.mlx_release(self.ptr)
+        except Exception as err:
+            print(f"Closing window: {err}")
 
     def change_color(self) -> None:
         """Change de color of the walls"""
@@ -101,7 +120,10 @@ class Window():
             self._color = WHITE
         else:
             self._color = LIME
-        self.walls.color_update(self._color, self)
+        try:
+            self.walls.color_update(self._color, self)
+        except Exception as err:
+            raise err
 
     def key_handler(self, key_num: int, mule: any) -> None:
         """Handles the key press done on the program"""
