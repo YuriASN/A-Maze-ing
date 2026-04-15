@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-from main import Initialize
+from a_maze_ing import MazeGenerator
 from mlx import Mlx
 from walls import Walls
 from images_creation import Images
@@ -29,8 +29,8 @@ WEST = 8
 
 class Window():
 
-    def __init__(self, name: str, program: Initialize,
-                 block_size: int = 32) -> None:
+    def __init__(self, name: str, program: MazeGenerator,
+                 block_size: int = 36) -> None:
         """Starts the window of the program, having all the data needed"""
 
         self.prog = program
@@ -42,7 +42,7 @@ class Window():
             self.prog.prim_algorithm()
         self.prog.recursive_algorithm()
         # get screen size and calculates the best block_size in case the window is too big for the screen.
-        # check_block_size(block_size) has to be positive, and multiple of 4. If not, already fixes it
+        # check_block_size(block_size) has to be positive, and multiple of 6. If not, already fixes it
         self._block_size = block_size
         self._margin = self._block_size // 2
         self._wall_thickness = self._block_size // 6
@@ -102,8 +102,6 @@ class Window():
         else:
             self._color = LIME
         self.walls.color_update(self._color, self)
-        from put_maze import put_maze  #how to import without cycle
-        put_maze(self)
 
     def key_handler(self, key_num: int, mule: any) -> None:
         """Handles the key press done on the program"""
@@ -111,32 +109,41 @@ class Window():
         from put_maze import put_maze  #how to import without cycle
         if key_num == ONE or key_num == NUM_ONE:
             print(f"Generating new maze with key: {key_num}")  # debugg
-            self.mlx.mlx_clear_window(self.ptr, self.window)
-            self._show_path = False
-            self.put_key_info()
-            self.prog.empty_maze()
-            if self.prog.pairs["ALGORITHM"] == 'both':
-                self.prog.prim_algorithm()
-            self.prog.recursive_algorithm()
-            put_maze(self)
+            try:
+                self.prog.empty_maze()
+                if self.prog.pairs["ALGORITHM"] == 'both':
+                    self.prog.prim_algorithm()
+                self.prog.recursive_algorithm()
+                self._show_path = False
+                self.mlx.mlx_clear_window(self.ptr, self.window)
+                put_maze(self)
+                self.put_key_info()
+            except Exception as err:
+                print(f"Generating new maze: {err}")
         elif key_num == TWO or key_num == NUM_TWO:
-            if self._show_path is True:
+            if self._show_path is True:  # debbug
                 print(f"Hiding path with key: {key_num}")  # debugg
-            else:
+            else:  # debbug
                 print(f"Showing path with key: {key_num}")  # debugg
-            self.path_handler()
+            try:
+                self.path_handler()
+            except Exception as err:
+                print(f"Error trying to show/hide path: {err}")
         elif key_num == THREE or key_num == NUM_THREE:
             print(f"Changing maze colors with key: {key_num}")  # debugg
-            self.change_color()
-            put_maze(self)
+            try:
+                self.change_color()
+                put_maze(self)
+            except Exception as err:
+                print(f"Changing wall's colors: {err}")
         elif key_num == ESC or key_num == FOUR or key_num == NUM_FOUR:
             print(f"Quiting in key_handler with key: {key_num}")  # debugg
             self.close_window(None)
-        else:
+        else:  # debuug
             print(f"Key {key_num} has no action attributed")  # debugg
 
 
-def display_mlx(program: Initialize) -> None:
+def display_mlx(program: MazeGenerator) -> None:
     """
     Display the program on a window using the mlx functions
     """
