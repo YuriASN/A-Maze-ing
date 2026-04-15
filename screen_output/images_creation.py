@@ -41,7 +41,7 @@ class Images():
         self.up_line.full_fill(SEAGREEN)
         self.down_line.full_fill(SEAGREEN)
 
-    def destroy_images(self, win: any) -> None: #fix this any
+    def destroy(self, win: any) -> None: #fix this any
         """Destroy all the images existing in the Images class"""
 
         try:
