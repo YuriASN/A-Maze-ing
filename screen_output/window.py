@@ -106,8 +106,8 @@ class Window():
         Argument mule is needed for mlx hook"""
 
         try:
-            self.walls.destroy_walls(self)
-            self.images.destroy_images(self)
+            self.walls.destroy(self)
+            self.images.destroy(self)
             self.mlx.mlx_destroy_window(self.ptr, self.window)
             self.mlx.mlx_release(self.ptr)
         except Exception as err:

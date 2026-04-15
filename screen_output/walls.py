@@ -8,39 +8,42 @@ def set_color(image: ImgData, wall_thickness: int,
     """Set the lines of the wall images accordingly to it's direction.
     The rest of the image is transparent"""
 
-    r, g, b, a = image.get_color_data(color, image.endian)
-    if wall == "N":
-        for y in range(wall_thickness):
-            for x in range(image.width):
-                i = y * image.sl + x * 4
-                image.data[i + 0] = r
-                image.data[i + 1] = g
-                image.data[i + 2] = b
-                image.data[i + 3] = a
-    elif wall == "S":
-        for y in range(image.height - wall_thickness, image.height):
-            for x in range(image.width):
-                i = y * image.sl + x * 4
-                image.data[i + 0] = r
-                image.data[i + 1] = g
-                image.data[i + 2] = b
-                image.data[i + 3] = a
-    elif wall == "E":
-        for y in range(image.height):
-            for x in range(image.width - wall_thickness, image.width):
-                i = y * image.sl + x * 4
-                image.data[i + 0] = r
-                image.data[i + 1] = g
-                image.data[i + 2] = b
-                image.data[i + 3] = a
-    elif wall == "W":
-        for y in range(image.height):
-            for x in range(wall_thickness):
-                i = y * image.sl + x * 4
-                image.data[i + 0] = r
-                image.data[i + 1] = g
-                image.data[i + 2] = b
-                image.data[i + 3] = a
+    try:
+        r, g, b, a = image.get_color_data(color, image.endian)
+        if wall == "N":
+            for y in range(wall_thickness):
+                for x in range(image.width):
+                    i = y * image.sl + x * 4
+                    image.data[i + 0] = r
+                    image.data[i + 1] = g
+                    image.data[i + 2] = b
+                    image.data[i + 3] = a
+        elif wall == "S":
+            for y in range(image.height - wall_thickness, image.height):
+                for x in range(image.width):
+                    i = y * image.sl + x * 4
+                    image.data[i + 0] = r
+                    image.data[i + 1] = g
+                    image.data[i + 2] = b
+                    image.data[i + 3] = a
+        elif wall == "E":
+            for y in range(image.height):
+                for x in range(image.width - wall_thickness, image.width):
+                    i = y * image.sl + x * 4
+                    image.data[i + 0] = r
+                    image.data[i + 1] = g
+                    image.data[i + 2] = b
+                    image.data[i + 3] = a
+        elif wall == "W":
+            for y in range(image.height):
+                for x in range(wall_thickness):
+                    i = y * image.sl + x * 4
+                    image.data[i + 0] = r
+                    image.data[i + 1] = g
+                    image.data[i + 2] = b
+                    image.data[i + 3] = a
+    except Exception as err:
+        raise err
 
 
 class Walls():
@@ -81,11 +84,14 @@ class Walls():
 
     def destroy(self, win: any) -> None:  # how to import window to change type any
         """Destroy all walls if existing."""
-        if self.north is not None and self.north.img is not None:
-            win.mlx.mlx_destroy_image(win.ptr, self.north.img)
-        if self.south is not None and self.south.img is not None:
-            win.mlx.mlx_destroy_image(win.ptr, self.south.img)
-        if self.east is not None and self.east.img is not None:
-            win.mlx.mlx_destroy_image(win.ptr, self.east.img)
-        if self.west is not None and self.west.img is not None:
-            win.mlx.mlx_destroy_image(win.ptr, self.west.img)
+        try:
+            if self.north is not None and self.north.img is not None:
+                win.mlx.mlx_destroy_image(win.ptr, self.north.img)
+            if self.south is not None and self.south.img is not None:
+                win.mlx.mlx_destroy_image(win.ptr, self.south.img)
+            if self.east is not None and self.east.img is not None:
+                win.mlx.mlx_destroy_image(win.ptr, self.east.img)
+            if self.west is not None and self.west.img is not None:
+                win.mlx.mlx_destroy_image(win.ptr, self.west.img)
+        except Exception as err:
+            raise f"Destroying images: {err}"
