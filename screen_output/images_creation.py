@@ -40,3 +40,18 @@ class Images():
         self.exit.fill_center(wall_size, RED)
         self.up_line.full_fill(SEAGREEN)
         self.down_line.full_fill(SEAGREEN)
+
+    def destroy_images(self, win: any) -> None: #fix this any
+        """Destroy all the images existing in the Images class"""
+
+        try:
+            if self.entry is not None and self.entry.img is not None:
+                win.mlx.mlx_destroy_image(win.ptr, self.entry.img)
+            if self.exit is not None and self.exit.img is not None:
+                win.mlx.mlx_destroy_image(win.ptr, self.exit.img)
+            if self.up_line is not None and self.up_line.img is not None:
+                win.mlx.mlx_destroy_image(win.ptr, self.up_line.img)
+            if self.down_line is not None and self.down_line.img is not None:
+                win.mlx.mlx_destroy_image(win.ptr, self.down_line.img)
+        except Exception as err:
+            raise f"Destroying images: {err}"
