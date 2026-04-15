@@ -19,12 +19,11 @@ def put_slow_path(win: Window) -> None:
     Return:
         None
     """
-    pass
     x, y = win.prog.pairs["ENTRY"]
     moves = [(0, -1), (1, 0), (0, 1), (-1, 0)]
-    pause = 0.05
-    jump = 1  # See len of path to decide the time to show the line. faster when long, slower when short
+    jump = 1
     path = win.prog.path
+    pause = 2 / len(path)
     moves[path[0]]
     dx, dy = moves[path[0]]
     y += dy
