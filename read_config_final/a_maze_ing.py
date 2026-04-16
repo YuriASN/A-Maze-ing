@@ -41,6 +41,7 @@ class MazeGenerator():
                                self.path)
         r.create_all_maze(animation)
         self.path_str = r.path_str
+        self.path = r.path
 
     def run_ascii(self, algorithm: str) -> None:
         run = True
@@ -54,6 +55,7 @@ class MazeGenerator():
             if algorithm == 'both':
                 self.prim_algorithm(animation)
             self.recursive_algorithm(animation)
+            print(self.path)
             display = True
             while run and display:
                 if path:

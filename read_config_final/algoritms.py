@@ -167,9 +167,10 @@ class AlgorithmRecursive(Algorithm):
         while not self.check_maze(try_grid):
             if not try_grid[y][x] & 16:
                 try_grid[y][x] += 16
-            if try_path == []:
+            if self.path == []:
                 if tuple((y, x)) == self.exit:
-                    try_path = dir
+                    for d in dir:
+                        self.path.append(d)
                     self.save_path(dir)
             directions = self.dir_available(y, x, try_grid)
             if directions == []:
