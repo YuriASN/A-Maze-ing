@@ -23,6 +23,8 @@ def put_slow_path(win: Window) -> None:
     moves = [(0, -1), (1, 0), (0, 1), (-1, 0)]
     jump = 1
     path = win.prog.path
+    if path is None or len(path) == 0:
+        raise Exception("Path variable is empty!")
     pause = 2 / len(path)
     moves[path[0]]
     dx, dy = moves[path[0]]
@@ -115,11 +117,22 @@ def put_maze(win: Window) -> None:
             row * win._block_size + (win._margin)
         )
 
+    def put_42_cell(win: Window, col: int, row: int) -> None:
+        """Put the 42 cell in white"""
+        win.mlx.mlx_put_image_to_window(
+            win.ptr,
+            win.window,
+            win.images.school.img,
+            col * win._block_size + (win._margin) - (win._wall_thickness // 2),
+            row * win._block_size + (win._margin)
+        )
     maze = win.prog.maze.maze
     row = 0
     for line in maze:
         col = 0
         for cell in line:
+            if cell & NORTH and cell & SOUTH and cell & WEST and cell & EAST:
+                put_42_cell(win, col, row)
             if cell & NORTH:
                 put_north(win, col, row)
             if cell & SOUTH:

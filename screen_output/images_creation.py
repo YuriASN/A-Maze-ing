@@ -42,9 +42,9 @@ class Images():
             print(f"Creating images: {err}")
         self.entry.fill_center(wall_size, BLUE)
         self.exit.fill_center(wall_size, RED)
+        self.school.fill_center(wall_size + 2, WHITE)
         self.up_line.full_fill(SEAGREEN)
         self.down_line.full_fill(SEAGREEN)
-        self.school.full_fill(WHITE)
 
     def destroy(self, win: any) -> None: #fix this any
         """Destroy all the images existing in the Images class"""
