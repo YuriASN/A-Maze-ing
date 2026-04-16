@@ -66,8 +66,6 @@ class Window():
             mule, screen_x, screen_y = self.mlx.mlx_get_screen_size(self.ptr)
             self._width = (maze_width + 1) * self._block_size
             self._height = (maze_height + 2) * self._block_size
-            print(screen_x, screen_y)#
-            print(self._width, self._height)#
             try:
                 if self._width > screen_x or self._height > screen_y:
                     self._block_size = best_window_size(screen_x,
@@ -76,7 +74,6 @@ class Window():
                                                         maze_height)
                     self._width = (maze_width + 1) * self._block_size
                     self._height = (maze_height + 2) * self._block_size
-                print(self._width, self._height)#
             except Exception as err:
                 raise err
             self.window = self.mlx.mlx_new_window(
@@ -109,7 +106,8 @@ class Window():
         Handles the show/hide path command
         """
 
-        from put_maze import put_maze, put_slow_path  #   fix this import
+        from put_maze import put_maze, put_slow_path
+
         try:
             if self._show_path is True:
                 self._show_path = False
@@ -149,7 +147,8 @@ class Window():
     def key_handler(self, key_num: int, mule: any) -> None:
         """Handles the key press done on the program"""
 
-        from put_maze import put_maze  #how to import without cycle
+        from put_maze import put_maze
+
         if key_num == ONE or key_num == NUM_ONE:
             print(f"Generating new maze with key: {key_num}")  # debugg
             try:
@@ -164,10 +163,7 @@ class Window():
             except Exception as err:
                 print(f"Generating new maze: {err}")
         elif key_num == TWO or key_num == NUM_TWO:
-            if self._show_path is True:  # debbug
-                print(f"Hiding path with key: {key_num}")  # debugg
-            else:  # debbug
-                print(f"Showing path with key: {key_num}")  # debugg
+            print(f"Hiding/Showing path with key: {key_num}")  # debugg
             try:
                 self.path_handler()
             except Exception as err:
@@ -191,7 +187,8 @@ def display_mlx(program: MazeGenerator) -> None:
     Display the program on a window using the mlx functions
     """
 
-    from put_maze import put_maze  #how to import without cycle
+    from put_maze import put_maze
+
     try:
         print("Creating first maze. Please wait...")
         program.empty_maze()
