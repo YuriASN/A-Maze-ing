@@ -47,9 +47,8 @@ def set_color(image: ImgData, wall_thickness: int,
 
 
 class Walls():
-    from window import Window
 
-    def __init__(self, img_size: int, color: int, win: Window) -> None:
+    def __init__(self, img_size: int, color: int, win: any) -> None:
         """Create the images for the 4 walls,
         accordingly to the block size"""
         self.north = ImgData()
@@ -84,7 +83,7 @@ class Walls():
         except Exception as err:
             print(f"Couldn't update wall's color: {err}")
 
-    def destroy(self, win: Window) -> None:
+    def destroy(self, win: any) -> None:
         """Destroy all walls if existing."""
         try:
             if self.north is not None and self.north.img is not None:

@@ -11,9 +11,7 @@ TRASNPARENT: int = 0x00000000
 
 
 class Images():
-    from window import Window
-
-    def __init__(self, win: Window, width: int, wall_size: int) -> None:
+    def __init__(self, win: any, width: int, wall_size: int) -> None:
         """
         Creates square images for Entry and Exit, and a horizontal and
         vertical single pixel line width long for Path.
@@ -47,7 +45,7 @@ class Images():
         self.up_line.full_fill(SEAGREEN)
         self.down_line.full_fill(SEAGREEN)
 
-    def destroy(self, win: Window) -> None:
+    def destroy(self, win: any) -> None:
         """Destroy all the images existing in the Images class"""
 
         try:
