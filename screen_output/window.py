@@ -27,6 +27,21 @@ SOUTH = 4
 WEST = 8
 
 
+def best_window_size(screen_x: int, screen_y: int,
+                     maze_x: int, maze_y: int) -> int:
+    """Chooses the bigger size for the block size that can fit in the window,
+    returning it's value"""
+    for size in range(36, 0, -6):
+        if (maze_x + 1) * size > screen_x or (maze_y + 2) * size > screen_y:
+            continue
+        else:
+            return size
+    if (maze_x + 1) * 6 > screen_x:
+        raise Exception(f"Width of {maze_x} is too wide for this screen")
+    else:
+        raise Exception(f"Height of {maze_y} is too high for this screen")
+
+
 class Window():
 
     def __init__(self, name: str, program: MazeGenerator,
@@ -35,29 +50,35 @@ class Window():
 
         self.prog = program
         self._name = name
-        try:
-            program.empty_maze()
-            self.prog.empty_maze()
-            if self.prog.pairs["ALGORITHM"] == 'both':
-                self.prog.prim_algorithm()
-            self.prog.recursive_algorithm()
-        except Exception as err:
-            print(f"Initializing maze: {err}")
-        # get screen size and calculates the best block_size in case the window is too big for the screen.
-        # check_block_size(block_size) has to be positive, and multiple of 6. If not, already fixes it
         self._block_size = block_size
-        self._margin = self._block_size // 2
-        self._wall_thickness = self._block_size // 6
         try:
-            self._width = (program.pairs["WIDTH"] + 1) * self._block_size
-            self._height = (program.pairs["HEIGHT"] + 2) * self._block_size
+            maze_width = program.pairs["WIDTH"]
+            maze_height = program.pairs["HEIGHT"]
         except KeyError as err:
             print(f"Initializing error on pairs: {err}")
+        self._margin = self._block_size // 2
+        self._wall_thickness = self._block_size // 6
         self._color = WHITE
         self._show_path = False
         try:
             self.mlx = Mlx()
             self.ptr = self.mlx.mlx_init()
+            mule, screen_x, screen_y = self.mlx.mlx_get_screen_size(self.ptr)
+            self._width = (maze_width + 1) * self._block_size
+            self._height = (maze_height + 2) * self._block_size
+            print(screen_x, screen_y)#
+            print(self._width, self._height)#
+            try:
+                if self._width > screen_x or self._height > screen_y:
+                    self._block_size = best_window_size(screen_x,
+                                                        screen_y,
+                                                        maze_width,
+                                                        maze_height)
+                    self._width = (maze_width + 1) * self._block_size
+                    self._height = (maze_height + 2) * self._block_size
+                print(self._width, self._height)#
+            except Exception as err:
+                raise err
             self.window = self.mlx.mlx_new_window(
                 self.ptr,
                 self._width,
@@ -171,10 +192,24 @@ def display_mlx(program: MazeGenerator) -> None:
     """
 
     from put_maze import put_maze  #how to import without cycle
-    win = Window("A-Maze-ing", program)
-    win.mlx.mlx_clear_window(win.ptr, win.window)
-    win.put_key_info()
-    put_maze(win)
+    try:
+        print("Creating first maze. Please wait...")
+        program.empty_maze()
+        if program.pairs["ALGORITHM"] == 'both':
+            program.prim_algorithm()
+        program.recursive_algorithm()
+    except Exception as err:
+        print(f"Error creating first maze: {err}")
+        exit()
+    try:
+        print("Opening the window...")
+        win = Window("A-Maze-ing", program)
+        win.mlx.mlx_clear_window(win.ptr, win.window)
+        win.put_key_info()
+        put_maze(win)
+    except Exception as err:
+        print(f"Error displaying first maze: {err}")
+        exit()
     win.mlx.mlx_key_hook(win.window, win.key_handler, None)
     win.mlx.mlx_hook(win.window, 33, 0, win.close_window, None)
     win.mlx.mlx_loop(win.ptr)
