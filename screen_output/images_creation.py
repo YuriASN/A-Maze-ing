@@ -8,7 +8,6 @@ BLACK: int = 0x000000ff
 RED: int = 0xff0000ff
 BLUE: int = 0x0000ffff
 SEAGREEN: int = 0x04deb180  # A bit transparent
-TRASNPARENT: int = 0x00000000
 
 
 class Images():
