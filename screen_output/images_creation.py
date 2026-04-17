@@ -38,9 +38,11 @@ class Images():
             self.down_line.initiate_data(win.mlx.mlx_new_image(
                 win.ptr, line_width, 1), win.mlx, line_width, 1)
             self.clear_up.initiate_data(win.mlx.mlx_new_image(
-                win.ptr, 1, line_width), win.mlx, 1, line_width)
+                win.ptr, win._block_size, line_width),
+                win.mlx, win._block_size, line_width)
             self.clear_down.initiate_data(win.mlx.mlx_new_image(
-                win.ptr, line_width, 1), win.mlx, line_width, 1)
+                win.ptr, line_width, win._block_size),
+                win.mlx, line_width, win._block_size)
             self.school.initiate_data(win.mlx.mlx_new_image(
                 win.ptr, width, width), win.mlx, width, width)
         except Exception as err:

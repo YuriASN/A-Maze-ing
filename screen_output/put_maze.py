@@ -9,9 +9,10 @@ SOUTH = 4
 WEST = 8
 
 
-def put_slow_path(win: Window) -> None:
+def path_to_screen(win: Window, show: bool) -> None:
     """
-    Puts the path from Entry to Exit displaying line by line with a pause.
+    Puts or removes the path from Entry to Exit.
+    Displaying line by line with a pause, removing without pause.
 
     Args:
         win: Class with all the data of the program
@@ -19,6 +20,12 @@ def put_slow_path(win: Window) -> None:
     Return:
         None
     """
+    if show is True:
+        down_img = win.images.down_line.img
+        up_img = win.images.up_line.img
+    else:
+        down_img = win.images.clear_down.img
+        up_img = win.images.clear_up.img
     x, y = win.prog.pairs["ENTRY"]
     moves = [(0, -1), (1, 0), (0, 1), (-1, 0)]
     jump = 1
@@ -37,7 +44,7 @@ def put_slow_path(win: Window) -> None:
             for line in range(win._block_size - 1, -1, -jump):
                 col = x + win._margin - win._wall_thickness // 2
                 win.mlx.mlx_put_image_to_window(
-                    win.ptr, win.window, win.images.down_line.img,
+                    win.ptr, win.window, down_img,
                     col + win._wall_thickness,
                     y + win._margin + line
                 )
@@ -46,7 +53,7 @@ def put_slow_path(win: Window) -> None:
             for line in range(0, win._block_size, jump):
                 col = x + win._margin - win._wall_thickness // 2
                 win.mlx.mlx_put_image_to_window(
-                    win.ptr, win.window, win.images.down_line.img,
+                    win.ptr, win.window, down_img,
                     col + win._wall_thickness,
                     y + win._margin + win._wall_thickness + line
                 )
@@ -55,7 +62,7 @@ def put_slow_path(win: Window) -> None:
             for col in range(0, win._block_size, jump):
                 line = y + win._margin
                 win.mlx.mlx_put_image_to_window(
-                    win.ptr, win.window, win.images.up_line.img,
+                    win.ptr, win.window, up_img,
                     x + win._margin + (win._wall_thickness // 2) + col,
                     line + win._wall_thickness
                 )
@@ -64,12 +71,13 @@ def put_slow_path(win: Window) -> None:
             for col in range(win._block_size - 1, -1, -jump):
                 line = y + win._margin
                 win.mlx.mlx_put_image_to_window(
-                    win.ptr, win.window, win.images.up_line.img,
+                    win.ptr, win.window, up_img,
                     x + win._margin - (win._wall_thickness // 2) + col,
                     line + win._wall_thickness
                 )
             x -= win._block_size
-        sleep(pause)
+        if show is True:
+            sleep(pause)
 
 
 def put_maze(win: Window) -> None:
