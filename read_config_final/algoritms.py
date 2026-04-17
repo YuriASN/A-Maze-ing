@@ -1,12 +1,47 @@
+"""Maze generation algorithms implementation.
+
+This module provides implementations of maze generation algorithms including
+Prim's algorithm for initial path creation and recursive backtracking for
+filling the remaining maze space. Both algorithms ensure valid, connected mazes.
+
+Classes:
+    Algorithm: Base class providing common maze generation utilities.
+    AlgorithmPrim: Implements Prim's algorithm for maze generation.
+    AlgorithmRecursive: Implements recursive backtracking for maze completion.
+"""
+
 import random
 import time
 from print_ascii import Display
 
 
 class Algorithm:
+    """Base class for maze generation algorithms.
+    
+    Provides common functionality for maze generation including wall manipulation,
+    direction calculation, path recording, and maze validation.
+    
+    Attributes:
+        grid (list[list[int]]): The maze grid with wall configuration bits.
+        entry (tuple[int, int]): Entry point coordinates (y, x).
+        exit (tuple[int, int]): Exit point coordinates (y, x).
+        path (list[int]): List of direction codes representing solution path.
+        seed (str): Random seed for reproducibility (int as string or empty).
+        path_str (str): String representation of path (N/S/E/W characters).
+    """
+
     def __init__(self, grid: list[list[int]], entry: tuple[int, int],
                  exit: tuple[int, int], seed: str,
                  path: list[int] = []) -> None:
+        """Initialize maze algorithm with grid and constraints.
+        
+        Args:
+            grid (list[list[int]]): Maze grid with wall configuration bits.
+            entry (tuple[int, int]): Entry coordinates as (y, x).
+            exit (tuple[int, int]): Exit coordinates as (y, x).
+            seed (str): Random seed as string (int value or empty string).
+            path (list[int]): Optional existing path from entry to exit.
+        """
         self.grid = grid
         self.entry = entry
         self.exit = exit
@@ -18,7 +53,19 @@ class Algorithm:
 
     def dir_available(self, y: int, x: int,
                       grid: list[list[int]]) -> list[int]:
-        """Checks and returns the directions available."""
+        """Get available movement directions from a cell.
+        
+        Returns directions from a cell where there are no walls and where
+        the adjacent cell has not been visited yet (visit flag bit 4 not set).
+        
+        Args:
+            y (int): Y-coordinate of current cell.
+            x (int): X-coordinate of current cell.
+            grid (list[list[int]]): Current maze grid state.
+        
+        Returns:
+            list[int]: List of available direction bits (0=N, 1=E, 2=S, 3=W).
+        """
         dir = []
         moves = [(-1, 0), (0, 1), (1, 0), (0, -1)]
         for i in range(4):
@@ -29,8 +76,19 @@ class Algorithm:
         return dir
 
     def break_wall(self, y: int, x: int, grid: list[list[int]]) -> list[int]:
-        """Checks and returns the directions available
-        But for this one we have to break a wall in order."""
+        """Get directions where unvisited cells exist beyond current cell's walls.
+
+        Used for breaking out of dead-ends. Returns directions pointing to
+        unvisited cells, ignoring wall configuration.
+        
+        Args:
+            y (int): Y-coordinate of current cell.
+            x (int): X-coordinate of current cell.
+            grid (list[list[int]]): Current maze grid state.
+        
+        Returns:
+            list[int]: List of directions with unvisited adjacent cells.
+        """
         dir = []
         moves = [(-1, 0), (0, 1), (1, 0), (0, -1)]
         for i in range(4):
@@ -44,7 +102,17 @@ class Algorithm:
         return dir
 
     def check_maze(self, grid: list[list[int]]) -> bool:
-        """Checks if all the maze was already visited."""
+        """Check if all maze cells have been visited.
+        
+        Counts cells with the visited flag (bit 4) set to determine
+        if the entire maze has been explored.
+        
+        Args:
+            grid (list[list[int]]): Current maze grid state.
+        
+        Returns:
+            bool: True if all cells visited, False otherwise.
+        """
         count = 0
         y = len(grid)
         x = len(grid[0])
@@ -57,7 +125,14 @@ class Algorithm:
         return False
 
     def save_path(self, dir: list[int]) -> None:
-        """Saves the path in coordinates."""
+        """Convert direction list to string representation.
+        
+        Transforms a list of direction codes into a string of direction characters
+        suitable for output and display.
+        
+        Args:
+            dir (list[int]): List of direction codes (0=N, 1=E, 2=S, 3=W).
+        """
         for i in dir:
             if 2**i == 1:
                 self.path_str += 'N'
@@ -71,7 +146,20 @@ class Algorithm:
     def add_remove_walls(self, try_grid: list[list[int]], y: int, x: int,
                          dir: list[int], add: bool = True,
                          last: bool = False) -> None:
-        """Either adds or remove the walls we need."""
+        """Add or remove walls between current cell and its neighbors.
+
+        Modifies the wall configuration in the current cell and updates
+        neighboring cells to maintain maze coherence. Can be used to open
+        passages or close them.
+        
+        Args:
+            try_grid (list[list[int]]): Maze grid to modify.
+            y (int): Y-coordinate of current cell.
+            x (int): X-coordinate of current cell.
+            dir (list[int]): List of direction codes for the path.
+            add (bool): If True, add walls; if False, remove walls.
+            last (bool): If True, mark cell as end point (exit).
+        """
         if add:
             if last:
                 walls = 1 << ((dir[-1] + 2) % 4)
@@ -104,14 +192,39 @@ class Algorithm:
 
 
 class AlgorithmPrim(Algorithm):
+    """Prim's algorithm for finding initial maze path.
+    
+    Generates a random path from entry to exit using Prim's algorithm.
+    This path guarantees connectivity and is then used as the basis for
+    completing the rest of the maze with recursive backtracking.
+    """
+    
     def __init__(self, grid: list[list[int]], entry: tuple[int, int],
                  exit: tuple[int, int], seed: str,
                  path: list[int] = []) -> None:
+        """Initialize Prim's algorithm instance.
+        
+        Args:
+            grid (list[list[int]]): Initial maze grid structure.
+            entry (tuple[int, int]): Entry coordinates as (y, x).
+            exit (tuple[int, int]): Exit coordinates as (y, x).
+            seed (str): Random seed for reproducibility.
+            path (list[int]): Optional pre-existing path.
+        """
         super().__init__(grid, entry, exit, seed, path)
 
     def first_path(self, animated: bool = False) -> list[list[int]]:
-        """Implementation of the Prim Algorithm until we reach the
-        desired position - The exit."""
+        """Generate path from entry to exit using randomized path finding.
+        
+        Finds a valid path through maze using a try-and-error approach with
+        backtracking until a complete path is found.
+        
+        Args:
+            animated (bool): If True, display animation of path generation.
+        
+        Returns:
+            list[list[int]]: Complete maze grid with solved path.
+        """
         moves = [(-1, 0), (0, 1), (1, 0), (0, -1)]
         y = self.entry[0]
         x = self.entry[1]
@@ -147,13 +260,39 @@ class AlgorithmPrim(Algorithm):
 
 
 class AlgorithmRecursive(Algorithm):
+    """Recursive backtracking algorithm for completing maze generation.
+    
+    Fills remaining unvisited maze cells starting from the entry point,
+    using recursive backtracking to create a fully connected maze with no loops.
+    """
+    
     def __init__(self, grid: list[list[int]], entry: tuple[int, int],
                  exit: tuple[int, int], seed: str,
                  path: list[int] = []) -> None:
+        """Initialize recursive backtracking algorithm instance.
+        
+        Args:
+            grid (list[list[int]]): Maze grid with initial path from Prim.
+            entry (tuple[int, int]): Entry coordinates as (y, x).
+            exit (tuple[int, int]): Exit coordinates as (y, x).
+            seed (str): Random seed for reproducibility.
+            path (list[int]): Initial path from Prim's algorithm or empty.
+        """
         super().__init__(grid, entry, exit, seed, path)
 
     def create_all_maze(self, animated: bool = False) -> list[list[int]]:
-        """Creation of the maze until all the cells are visited."""
+        """Complete maze by filling all unvisited cells.
+        
+        Recursively explores and carves passages through all unvisited cells,
+        backtracking when dead-ends are reached. Creates a fully connected
+        and valid maze structure.
+        
+        Args:
+            animated (bool): If True, display animation of maze generation.
+        
+        Returns:
+            list[list[int]]: Complete fully-carved maze grid.
+        """
         moves = [(-1, 0), (0, 1), (1, 0), (0, -1)]
         y = self.entry[0]
         x = self.entry[1]
