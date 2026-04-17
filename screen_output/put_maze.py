@@ -9,7 +9,56 @@ SOUTH = 4
 WEST = 8
 
 
-def path_to_screen(win: Window, show: bool) -> None:
+def hide_path(win: Window) -> None:
+    """"""
+
+    x, y = win.prog.pairs["ENTRY"]
+    moves = [(0, -1), (1, 0), (0, 1), (-1, 0)]
+    path = win.prog.path
+    if path is None or len(path) == 0:
+        raise Exception("Path variable is empty!")
+    moves[path[0]]
+    dx, dy = moves[path[0]]
+    y += dy
+    x += dx
+    x *= win._block_size
+    y *= win._block_size
+    for letter in path[1:]:
+        if letter == 0:  # N
+            col = x + win._margin - win._wall_thickness // 2
+            win.mlx.mlx_put_image_to_window(
+                win.ptr, win.window, win.images.clear_down.img,
+                col + win._wall_thickness,
+                y + win._margin
+            )
+            y -= win._block_size
+        elif letter == 2:  # S
+            col = x + win._margin - win._wall_thickness // 2
+            win.mlx.mlx_put_image_to_window(
+                win.ptr, win.window, win.images.clear_down.img,
+                col + win._wall_thickness,
+                y + win._margin + win._wall_thickness
+            )
+            y += win._block_size
+        elif letter == 1:  # E
+            line = y + win._margin
+            win.mlx.mlx_put_image_to_window(
+                win.ptr, win.window, win.images.clear_up.img,
+                x + win._margin + win._wall_thickness // 2,
+                line + win._wall_thickness
+            )
+            x += win._block_size
+        elif letter == 3:  # W
+            line = y + win._margin
+            win.mlx.mlx_put_image_to_window(
+                win.ptr, win.window, win.images.clear_up.img,
+                x + win._margin - win._wall_thickness // 2,
+                line + win._wall_thickness
+            )
+            x -= win._block_size
+
+
+def show_path(win: Window) -> None:
     """
     Puts or removes the path from Entry to Exit.
     Displaying line by line with a pause, removing without pause.
@@ -20,12 +69,6 @@ def path_to_screen(win: Window, show: bool) -> None:
     Return:
         None
     """
-    if show is True:
-        down_img = win.images.down_line.img
-        up_img = win.images.up_line.img
-    else:
-        down_img = win.images.clear_down.img
-        up_img = win.images.clear_up.img
     x, y = win.prog.pairs["ENTRY"]
     moves = [(0, -1), (1, 0), (0, 1), (-1, 0)]
     jump = 1
@@ -44,7 +87,7 @@ def path_to_screen(win: Window, show: bool) -> None:
             for line in range(win._block_size - 1, -1, -jump):
                 col = x + win._margin - win._wall_thickness // 2
                 win.mlx.mlx_put_image_to_window(
-                    win.ptr, win.window, down_img,
+                    win.ptr, win.window, win.images.down_line.img,
                     col + win._wall_thickness,
                     y + win._margin + line
                 )
@@ -53,7 +96,7 @@ def path_to_screen(win: Window, show: bool) -> None:
             for line in range(0, win._block_size, jump):
                 col = x + win._margin - win._wall_thickness // 2
                 win.mlx.mlx_put_image_to_window(
-                    win.ptr, win.window, down_img,
+                    win.ptr, win.window, win.images.down_line.img,
                     col + win._wall_thickness,
                     y + win._margin + win._wall_thickness + line
                 )
@@ -62,7 +105,7 @@ def path_to_screen(win: Window, show: bool) -> None:
             for col in range(0, win._block_size, jump):
                 line = y + win._margin
                 win.mlx.mlx_put_image_to_window(
-                    win.ptr, win.window, up_img,
+                    win.ptr, win.window, win.images.up_line.img,
                     x + win._margin + (win._wall_thickness // 2) + col,
                     line + win._wall_thickness
                 )
@@ -71,13 +114,12 @@ def path_to_screen(win: Window, show: bool) -> None:
             for col in range(win._block_size - 1, -1, -jump):
                 line = y + win._margin
                 win.mlx.mlx_put_image_to_window(
-                    win.ptr, win.window, up_img,
+                    win.ptr, win.window, win.images.up_line.img,
                     x + win._margin - (win._wall_thickness // 2) + col,
                     line + win._wall_thickness
                 )
             x -= win._block_size
-        if show is True:
-            sleep(pause)
+        sleep(pause)
 
 
 def put_maze(win: Window) -> None:
