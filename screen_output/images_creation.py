@@ -4,6 +4,7 @@ from image_data import ImgData
 
 # Colors R, G, B, A
 WHITE: int = 0xffffffff
+BLACK: int = 0x000000ff
 RED: int = 0xff0000ff
 BLUE: int = 0x0000ffff
 SEAGREEN: int = 0x04deb180  # A bit transparent
@@ -23,6 +24,8 @@ class Images():
         self.exit = ImgData()
         self.up_line = ImgData()
         self.down_line = ImgData()
+        self.clear_up = ImgData()
+        self.clear_down = ImgData()
         self.school = ImgData()
 
         line_width = width - wall_size * 2
@@ -35,6 +38,10 @@ class Images():
                 win.ptr, 1, line_width), win.mlx, 1, line_width)
             self.down_line.initiate_data(win.mlx.mlx_new_image(
                 win.ptr, line_width, 1), win.mlx, line_width, 1)
+            self.clear_up.initiate_data(win.mlx.mlx_new_image(
+                win.ptr, 1, line_width), win.mlx, 1, line_width)
+            self.clear_down.initiate_data(win.mlx.mlx_new_image(
+                win.ptr, line_width, 1), win.mlx, line_width, 1)
             self.school.initiate_data(win.mlx.mlx_new_image(
                 win.ptr, width, width), win.mlx, width, width)
         except Exception as err:
@@ -44,6 +51,8 @@ class Images():
         self.school.fill_center(wall_size + 2, WHITE)
         self.up_line.full_fill(SEAGREEN)
         self.down_line.full_fill(SEAGREEN)
+        self.clear_up.full_fill(BLACK)
+        self.clear_down.full_fill(BLACK)
 
     def destroy(self, win: any) -> None:
         """Destroy all the images existing in the Images class"""
@@ -57,6 +66,10 @@ class Images():
                 win.mlx.mlx_destroy_image(win.ptr, self.up_line.img)
             if self.down_line is not None and self.down_line.img is not None:
                 win.mlx.mlx_destroy_image(win.ptr, self.down_line.img)
+            if self.clear_up is not None and self.clear_up.img is not None:
+                win.mlx.mlx_destroy_image(win.ptr, self.clear_up.img)
+            if self.clear_down is not None and self.clear_down.img is not None:
+                win.mlx.mlx_destroy_image(win.ptr, self.clear_down.img)
             if self.school is not None and self.school.img is not None:
                 win.mlx.mlx_destroy_image(win.ptr, self.school.img)
         except Exception as err:
