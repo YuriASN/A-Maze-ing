@@ -1,8 +1,8 @@
 """Main module for the A-Maze-ing maze generator application.
 
-This module orchestrates the entire maze generation process, including configuration
-reading, maze creation, path finding, and display. It provides a command-line interface
-for interactive maze generation and exploration.
+This module orchestrates the entire maze generation process, including
+configuration reading, maze creation, path finding, and display. It provides
+a command-line interface for interactive maze generation and exploration.
 
 Modules imported:
     - ReadConfig: Configuration file parsing and validation
@@ -24,10 +24,10 @@ import sys
 
 class MazeGenerator:
     """Main controller class for maze generation and display.
-    
+
     This class orchestrates the configuration reading, maze generation using
     different algorithms, path finding, and interactive display of the maze.
-    
+
     Attributes:
         pairs (Dict[str, Any]): Configuration parameters from config file.
         path_str (str): String representation of the solution path (N/S/E/W).
@@ -35,7 +35,7 @@ class MazeGenerator:
         maze (Maze): The maze object containing the grid.
         prim (AlgorithmPrim): Prim's algorithm instance.
     """
-    
+
     def __init__(self) -> None:
         """Initialize the MazeGenerator with empty state."""
         self.pairs: Dict[str, Any] = {}
@@ -44,13 +44,13 @@ class MazeGenerator:
 
     def check_pairs(self) -> bool:
         """Validate and load configuration from command-line arguments.
-        
+
         Parses the configuration file provided as command-line argument,
         validates its contents, and stores the configuration in self.pairs.
-        
+
         Returns:
             bool: True if configuration is valid, False otherwise.
-            
+
         Raises:
             Exception: If command-line arguments are invalid or configuration
                       file cannot be parsed.
@@ -67,7 +67,7 @@ class MazeGenerator:
 
     def empty_maze(self) -> None:
         """Create an empty maze with exterior walls and 42 pattern.
-        
+
         Initializes a new Maze instance with dimensions from configuration
         and adds the 42 pattern to the maze.
         """
@@ -76,12 +76,13 @@ class MazeGenerator:
 
     def prim_algorithm(self, animation: bool = False) -> None:
         """Generate maze path using Prim's algorithm.
-        
+
         Runs Prim's algorithm to find a path from entry to exit. Can optionally
         display animation of the generation process.
-        
+
         Args:
-            animation (bool): If True, display step-by-step animation of path generation.
+            animation (bool): If True, display step-by-step
+                              animationof path generation.
         """
         self.prim = AlgorithmPrim(self.maze.maze, self.pairs['ENTRY'],
                                   self.pairs['EXIT'], self.pairs['SEED'])
@@ -91,12 +92,13 @@ class MazeGenerator:
 
     def recursive_algorithm(self, animation: bool = False) -> None:
         """Complete the maze using recursive backtracking algorithm.
-        
+
         Fills the remaining maze cells using recursive backtracking, creating
         a complete and valid maze. Stores the solution path.
-        
+
         Args:
-            animation (bool): If True, display step-by-step animation of maze generation.
+            animation (bool): If True, display step-by-step
+                              animation of maze generation.
         """
         r = AlgorithmRecursive(self.maze.maze, self.pairs['ENTRY'],
                                self.pairs['EXIT'], self.pairs['SEED'],
@@ -107,14 +109,14 @@ class MazeGenerator:
 
     def run_ascii(self, algorithm: str) -> None:
         """Run the maze generator with ASCII display in interactive mode.
-        
+
         Displays the maze in ASCII format and provides an interactive menu for:
         - Regenerating mazes
         - Showing/hiding solution path
         - Showing path step-by-step
         - Rotating maze colors
         - Quitting the application
-        
+
         Args:
             algorithm (str): Which algorithm to use ('both' or 'recursive').
         """
@@ -169,7 +171,7 @@ class MazeGenerator:
 
     def choose_and_run(self) -> None:
         """Main entry point: validate config and run appropriate display mode.
-        
+
         Loads configuration, validates it, and runs the maze generator with
         the appropriate display mode (ASCII or MLX).
         """

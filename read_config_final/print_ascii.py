@@ -24,11 +24,11 @@ WEST = 8
 
 class Display:
     """Convert maze grid cells to ASCII art and render with formatting.
-    
+
     Transforms a maze represented as integers (encoding wall positions)
     into a 2D character grid suitable for terminal display. Handles rendering
     of walls, paths, entry/exit points, and animated path display.
-    
+
     Attributes:
         maze (List[List[int]]): The maze grid with wall configuration bits.
         grid (List[List[str]]): The ASCII art representation of the maze.
@@ -36,11 +36,11 @@ class Display:
         exit (tuple[int, int]): Exit point coordinates (y, x).
         path (str): Solution path as string of directions (N/S/E/W).
     """
-    
+
     def __init__(self, maze: List[List[int]], entry: tuple[int, int],
                  exit: tuple[int, int], path: str) -> None:
         """Initialize Display with maze data and metadata.
-        
+
         Args:
             maze (List[List[int]]): 2D maze grid where each cell contains
                                    wall configuration bits.
@@ -56,14 +56,14 @@ class Display:
 
     def build_grid(self) -> List[List[str]]:
         """Convert maze integer representation to ASCII character grid.
-        
+
         Transforms the numerical maze data into a 2D character grid where:
         - '+' represents cell corners
         - '-' represents horizontal walls
         - '|' represents vertical walls
         - 'X' represents the special 42 pattern cells
         - ' ' represents empty space
-        
+
         Returns:
             List[List[str]]: 2D grid of ASCII characters representing the maze.
         """
@@ -106,12 +106,12 @@ class Display:
     def entry_exit_position(self,
                             position: tuple[int, int] = (-1, -1)) -> None:
         """Place entry, exit, and optional player position markers on grid.
-        
+
         Adds visual markers to the ASCII grid:
         - 'E' for entry point
-        - 'S' for exit point  
+        - 'S' for exit point
         - 'P' for current player position (if provided)
-        
+
         Args:
             position (tuple[int, int]): Optional player position as (y, x).
                                       Default (-1, -1) means no player marker.
@@ -129,14 +129,14 @@ class Display:
 
     def display_path(self, now: bool = False) -> List[List[str]]:
         """Add solution path markers to the ASCII grid.
-        
+
         Places directional arrow markers along the path from entry to exit.
         Can display the entire path at once or step-by-step with animation.
-        
+
         Args:
             now (bool): If True, display path step-by-step with delays.
                        If False, display entire path at once.
-                       
+
         Returns:
             List[List[str]]: The grid with path markers added.
         """
@@ -182,17 +182,18 @@ class Display:
     def render(self, now: bool = False, colour: str = "\033[0m",
                position: tuple[int, int] = (-1, -1)) -> None:
         """Render complete maze to terminal with all visual elements.
-        
+
         Displays the complete maze in the terminal including walls, entry/exit,
-        solution path, and optional color formatting. Centers player position if provided.
-        
+        solution path, and optional color formatting. Centers player position
+        if provided.
+
         Args:
             now (bool): If True, animate path display step-by-step.
                        If False, display static maze.
             colour (str): ANSI color code to apply to maze output.
                          Default is reset code (no color).
-            position (tuple[int, int]): Optional player position marker as (y, x).
-                                      Default (-1, -1) means no marker.
+            position (tuple[int, int]): Optional player position as (y, x).
+                                        Default (-1, -1) means no marker.
         """
         self.entry_exit_position(position)
         for row in self.display_path(now):

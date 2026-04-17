@@ -3,17 +3,17 @@ from typing import Any, Dict
 
 class ReadConfig:
     """Read and validate a maze configuration file.
-    
+
     This class reads a configuration file in KEY=VALUE format, validates
     all input values, and returns a dictionary with properly formatted data.
-    
+
     Data type conversions:
         - HEIGHT, WIDTH: converted to int
         - ENTRY, EXIT: converted to tuple (x, y)
         - PERFECT: converted to bool
         - SEED: remains as int or empty string ""
         - DISPLAY, OUTPUT_FILE: remain as str
-        
+
     Attributes:
         file: File object handle for the configuration file.
         lines: List of lines read from the configuration file.
@@ -22,10 +22,10 @@ class ReadConfig:
 
     def __init__(self, file: str) -> None:
         """Initialize ReadConfig and load configuration from file.
-        
+
         Args:
             file: Path to the configuration file to read.
-            
+
         Raises:
             FileNotFoundError: If the configuration file does not exist.
             IOError: If the file cannot be read.
@@ -37,16 +37,18 @@ class ReadConfig:
 
     def key_values(self) -> Dict[str, Any]:
         """Parse configuration file and extract key-value pairs.
-        
-        Reads all lines from the configuration file, splits them by '=' delimiter,
-        and creates a dictionary. Lines starting with '#' are treated as comments
-        and ignored. Also applies default values for optional configuration keys.
-        
+
+        Reads all lines from the configuration file, splits them by '='
+        delimiter, and creates a dictionary. Lines starting with '#' are
+        treated as comments and ignored. Also applies default values for
+        optional configuration keys.
+
         Returns:
             Dictionary with configuration keys mapped to their values.
-            
+
         Raises:
-            Exception: If any line doesn't follow KEY=VALUE format (except comments).
+            Exception: If any line doesn't follow KEY=VALUE format
+                       (except comments).
             Exception: If mandatory keys are missing.
             Exception: If there are invalid/unknown keys.
         """
@@ -58,7 +60,7 @@ class ReadConfig:
                     pairs[line[0]] = line[1].rstrip('\n')
                 except IndexError:
                     raise Exception("The line must be KEY=VALUE")
-        
+
         # Apply default values for optional keys if not provided
         if "SEED" not in pairs:
             pairs['SEED'] = ""
@@ -66,14 +68,14 @@ class ReadConfig:
             pairs['DISPLAY'] = "ascii"
         if "ALGORITHM" not in pairs:
             pairs['ALGORITHM'] = 'both'
-        
+
         # Check that all mandatory keys are present
         keys = ['WIDTH', 'HEIGHT', 'ENTRY', 'EXIT', 'OUTPUT_FILE', 'PERFECT']
         for k in keys:
             if k not in pairs:
                 raise Exception(f"ERROR: {k} is mandatory! "
                                 + "- try in capitalize")
-        
+
         # Verify no extra/invalid keys exist
         if len(pairs) > 8:
             for p in pairs:
@@ -84,10 +86,10 @@ class ReadConfig:
 
     def check_42(self) -> list[str]:
         """Check if entry or exit coordinates fall within 42 pattern cells.
-        
+
         Determines if the configured entry and/or exit points overlap with
         the special 42 pattern that must be drawn in the maze.
-        
+
         Returns:
             list[str]: List containing 'ENTRY' and/or 'EXIT' if they fall
                       in the 42 pattern. Empty list if neither overlaps.
@@ -115,7 +117,7 @@ class ReadConfig:
 
     def validate_and_assign_pairs(self) -> bool:
         """Validate all configuration values and convert to correct types.
-        
+
         Performs comprehensive validation of all configuration parameters:
         - Converts WIDTH and HEIGHT to int with minimum size checks
         - Converts ENTRY and EXIT from string format to tuple coordinates
@@ -127,10 +129,10 @@ class ReadConfig:
         - Validates SEED is integer if provided
         - Validates DISPLAY is 'ascii' or 'mlx'
         - Validates ALGORITHM is 'both' or 'recursive'
-        
+
         Returns:
             bool: True if all validations pass.
-            
+
         Raises:
             Exception: If any validation fails with descriptive error message.
         """
@@ -182,13 +184,13 @@ class ReadConfig:
 
     def return_configs(self) -> Dict[str, Any]:
         """Validate configuration and return parsed key-value pairs.
-        
+
         Calls validation method and returns the configuration dictionary if
         all validation passes. Returns empty dictionary if validation fails.
-        
+
         Returns:
-            Dict[str, Any]: Configuration dictionary with validated and typed values,
-                           or empty dict {} if validation failed.
+            Dict[str, Any]: Configuration dictionary with validated and typed
+                            values, or empty dict {} if validation failed.
         """
         if self.validate_and_assign_pairs():
             return self.pairs

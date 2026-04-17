@@ -1,21 +1,22 @@
 class Maze:
     """Initialize an empty maze with exterior walls and 42 pattern.
-    
+
     This class creates the base maze structure with all exterior walls set
     and the special 42 pattern drawn inside using fully closed cells.
-    
+
     Attributes:
         width (int): Width of the maze in cells.
         height (int): Height of the maze in cells.
-        maze (list[list[int]]): 2D grid where each cell is an integer representing wall configuration.
+        maze (list[list[int]]): 2D grid where each cell is an integer
+                                representing wall configuration.
     """
 
     def __init__(self, width: int, height: int) -> None:
         """Initialize maze structure with given dimensions and exterior walls.
-        
-        Creates a maze grid of specified dimensions with cells initialized to 0,
-        then adds walls on all exterior borders (north, south, east, west).
-        
+
+        Creates a maze grid of specified dimensions with cells initialized to
+        0, then adds walls on all exterior borders (north, south, east, west).
+
         Args:
             width (int): Width of the maze in cells. Minimum 8.
             height (int): Height of the maze in cells. Minimum 6.
@@ -34,11 +35,11 @@ class Maze:
 
     def add_walls(self, y: int, x: int) -> None:
         """Add walls to a cell and update neighboring cell wall configurations.
-        
+
         Sets all four walls (north, east, south, west) to a given cell,
-        and updates the corresponding wall bits in neighboring cells to 
+        and updates the corresponding wall bits in neighboring cells to
         maintain grid coherence. Also marks cell with visited flag (bit 4).
-        
+
         Args:
             y (int): Y-coordinate of the cell to wall.
             x (int): X-coordinate of the cell to wall.
@@ -56,7 +57,7 @@ class Maze:
 
     def create_42(self) -> None:
         """Draw the special 42 pattern in the center of the maze.
-        
+
         Calculates the center coordinates of the maze and creates a 42-shaped
         pattern using fully closed cells. This pattern must be visible when
         the maze is visually represented.
