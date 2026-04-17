@@ -31,11 +31,11 @@ def best_window_size(screen_x: int, screen_y: int,
                      maze_x: int, maze_y: int) -> int:
     """Chooses the bigger size for the block size that can fit in the window,
     returning it's value"""
-    for size in range(36, 0, -6):
-        if (maze_x + 1) * size > screen_x or (maze_y + 2) * size > screen_y:
+    for sz in range(36, 0, -6):
+        if (maze_x + 1) * sz > screen_x or (maze_y + 1) * sz + 20 > screen_y:
             continue
         else:
-            return size
+            return sz
     if (maze_x + 1) * 6 > screen_x:
         raise Exception(f"Width of {maze_x} is too wide for this screen")
     else:
@@ -56,8 +56,6 @@ class Window():
             maze_height = program.pairs["HEIGHT"]
         except KeyError as err:
             print(f"Initializing error on pairs: {err}")
-        self._margin = self._block_size // 2
-        self._wall_thickness = self._block_size // 6
         self._color = WHITE
         self._show_path = False
         try:
@@ -65,7 +63,7 @@ class Window():
             self.ptr = self.mlx.mlx_init()
             mule, screen_x, screen_y = self.mlx.mlx_get_screen_size(self.ptr)
             self._width = (maze_width + 1) * self._block_size
-            self._height = (maze_height + 2) * self._block_size
+            self._height = (maze_height + 1) * self._block_size + 20
             try:
                 if self._width > screen_x or self._height > screen_y:
                     self._block_size = best_window_size(screen_x,
@@ -73,9 +71,11 @@ class Window():
                                                         maze_width,
                                                         maze_height)
                     self._width = (maze_width + 1) * self._block_size
-                    self._height = (maze_height + 2) * self._block_size
+                    self._height = (maze_height + 1) * self._block_size + 20
             except Exception as err:
                 raise err
+            self._margin = self._block_size // 2
+            self._wall_thickness = self._block_size // 6
             self.window = self.mlx.mlx_new_window(
                 self.ptr,
                 self._width,
@@ -95,7 +95,7 @@ class Window():
         try:
             self.mlx.mlx_string_put(self.ptr, self.window,
                                     self._margin,
-                                    self._height - self._block_size,
+                                    self._height - 20 - (self._margin // 2),
                                     WHITE,
                                     "1: Regen; 2: Path; 3: Color; 4: Quit")
         except Exception as err:
@@ -106,17 +106,15 @@ class Window():
         Handles the show/hide path command
         """
 
-        from put_maze import put_maze, put_slow_path
+        from put_maze import show_path, hide_path
 
         try:
             if self._show_path is True:
                 self._show_path = False
-                self.mlx.mlx_clear_window(self.ptr, self.window)
-                self.put_key_info()
-                put_maze(self)
+                hide_path(self)
             else:
                 self._show_path = True
-                put_slow_path(self)
+                show_path(self)
         except Exception as err:
             raise err
 
