@@ -13,10 +13,14 @@ SEAGREEN: int = 0x04deb180  # A bit transparent
 class Images():
     def __init__(self, win: any, width: int, wall_size: int) -> None:
         """
-        Creates square images for Entry and Exit, and a horizontal and
-        vertical single pixel line width long for Path.
-        Entry and Exit uses the full_width of the image, but writing only on
-        the center of it using wall_size as a refference for the center.
+        Creates square images for Entry and Exit.
+        Rectangular images for clearing path.
+        Line images to show path line by line.
+
+        Args:
+            win: The window class with the mlx data needed to create images.
+            width: The width of the block size being used.
+            wall_size: The size of the walls being used.
         """
 
         self.entry = ImgData()
@@ -27,22 +31,23 @@ class Images():
         self.clear_down = ImgData()
         self.school = ImgData()
 
-        line_width = width - wall_size * 2
+        # Lenght of the image is only in between the walls
+        line_lenght = width - wall_size * 2
         try:
             self.entry.initiate_data(win.mlx.mlx_new_image(
                 win.ptr, width, width), win.mlx, width, width)
             self.exit.initiate_data(win.mlx.mlx_new_image(
                 win.ptr, width, width), win.mlx, width, width)
             self.up_line.initiate_data(win.mlx.mlx_new_image(
-                win.ptr, 1, line_width), win.mlx, 1, line_width)
+                win.ptr, 1, line_lenght), win.mlx, 1, line_lenght)
             self.down_line.initiate_data(win.mlx.mlx_new_image(
-                win.ptr, line_width, 1), win.mlx, line_width, 1)
+                win.ptr, line_lenght, 1), win.mlx, line_lenght, 1)
             self.clear_up.initiate_data(win.mlx.mlx_new_image(
-                win.ptr, win._block_size, line_width),
-                win.mlx, win._block_size, line_width)
+                win.ptr, win._block_size, line_lenght),
+                win.mlx, win._block_size, line_lenght)
             self.clear_down.initiate_data(win.mlx.mlx_new_image(
-                win.ptr, line_width, win._block_size),
-                win.mlx, line_width, win._block_size)
+                win.ptr, line_lenght, win._block_size),
+                win.mlx, line_lenght, win._block_size)
             self.school.initiate_data(win.mlx.mlx_new_image(
                 win.ptr, width, width), win.mlx, width, width)
         except Exception as err:
@@ -56,7 +61,12 @@ class Images():
         self.clear_down.full_fill(BLACK)
 
     def destroy(self, win: any) -> None:
-        """Destroy all the images existing in the Images class"""
+        """
+        Destroy all the images existing in the Images class
+
+        Args:
+            win: The window class with the mlx data needed to create images.
+        """
 
         try:
             if self.entry is not None and self.entry.img is not None:

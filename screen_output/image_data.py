@@ -4,7 +4,7 @@ from mlx import Mlx
 
 
 class ImgData:
-    """Structure for image data"""
+    """Structure for image data. Carring the image and useful data of it."""
     def __init__(self):
         self.img = None
         self.width = 0
@@ -15,23 +15,36 @@ class ImgData:
         self.bpp = 0  # bits per pixel
         self.endian = 0
 
-    @staticmethod
-    def set_transparency(image: "ImgData") -> None:
-        """Sets the alpha data of the pixel (tranparency) to zero,
-        leaving transparency at 100%"""
+    def set_transparency(self) -> None:
+        """
+        Sets the alpha data of the pixel (tranparency) to zero,
+        leaving transparency at 100%.
+
+        Args:
+            image: The class with the image to put transparent and it's data.
+        """
         try:
-            for y in range(image.height):
-                for x in range(image.width):
-                    i = y * image.sl + x * 4
-                    image.data[i + 3] = 0
+            for y in range(self.height):
+                for x in range(self.width):
+                    i = y * self.sl + x * 4
+                    self.data[i + 3] = 0
         except Exception as err:
             raise Exception(f"Couldn't set tranparency: {err}")
 
     def initiate_data(self, image: any, mlx: Mlx,
                       width: int, height: int) -> None:
-        """Pass the data for image to the class"""
+        """
+        Receives an image and create a class for it retrieving all it's data.
+
+        Args:
+            image: The image mlx image.
+            mlx: The instance of Mlx functions being used by the program.
+            width: The widht of the image.
+            height: The height of the image.
+        """
+
         if image is None:
-            raise Exception("Can't create image")
+            raise Exception("Can't create image class: No image found")
         try:
             self.img = image
             self.data, self.bpp, self.sl, self.endian = \
@@ -39,13 +52,23 @@ class ImgData:
             self.total_bytes = len(self.data)
             self.width = width
             self.height = height
-            self.set_transparency(self)
+            self.set_transparency()
         except Exception as err:
             raise err
 
     @staticmethod
     def get_color_data(color: int, endian: int) -> list[int, int, int, int]:
-        """Returns the color as RGBA data"""
+        """
+        Returns the RGBA values of the color, on the received endian order.
+
+        Args:
+            color: The color to ttransform the values.
+            endian: The endian of the image you want to set the color to.
+
+        Return:
+            The value of each primary color and it's transparency,
+            on the image's endian order.
+        """
 
         r = (color >> 24) & 0xFF
         g = (color >> 16) & 0xFF
@@ -58,6 +81,9 @@ class ImgData:
     def full_fill(self, color: int) -> None:
         """
         Fills the whole image with the color passed as parameter.
+
+        Args:
+            color: The color to fill the whole image with.
         """
 
         r, g, b, a = self.get_color_data(color, self.endian)
@@ -73,6 +99,10 @@ class ImgData:
         """
         Fills the center of the image with the color passed as parameter,
         leaving the borders transparent.
+
+        Args:
+            border: The size in pixels of the borders to leave transparent.
+            color: The color to fill the middle of it
         """
 
         r, g, b, a = self.get_color_data(color, self.endian)
