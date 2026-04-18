@@ -94,7 +94,7 @@ class Walls():
     def color_update(self, color: int, win: any) -> None:
         """
         Changes the color of every wall to the color received as a parameter.
-        
+
         Args:
             color: The new color to be set to.
             win: The window class with the mlx data needed to create images.
@@ -110,7 +110,7 @@ class Walls():
     def destroy(self, win: any) -> None:
         """
         Destroy all walls images.
-        
+
         Args:
             win: The window class with the mlx data needed to create images.
         """
