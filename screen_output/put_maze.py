@@ -126,7 +126,7 @@ def put_maze(win: Window) -> None:
     """Put on the map coordinates all the contents, moving the walls half
     wall thickness to the side, compensating for the wal image being a wall
     thicker than the block"""
-
+#Why when changing the colors mlx mix the first block lines with the second?
     def put_north(win: Window, col: int, row: int) -> None:
         """Put the north wall on the map coordinates."""
         win.mlx.mlx_put_image_to_window(

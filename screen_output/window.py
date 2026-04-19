@@ -29,8 +29,19 @@ WEST = 8
 
 def best_window_size(screen_x: int, screen_y: int,
                      maze_x: int, maze_y: int) -> int:
-    """Chooses the bigger size for the block size that can fit in the window,
-    returning it's value"""
+    """
+    Chooses the bigger size for the block size that can fit in the window,
+    returning it's value
+
+    Args:
+        screen_x: Width of the screen in pixels
+        screen_y: Height of the screen in pixels
+        maze_x: Width of the maze in blocks
+        maze_y: Height of the maze in blocks
+
+    Return:
+        int: Best block size (from 36 to 6) to fit the maze on the screen.
+    """
     for sz in range(36, 0, -6):
         if (maze_x + 1) * sz > screen_x or (maze_y + 1) * sz + 20 > screen_y:
             continue
@@ -44,13 +55,18 @@ def best_window_size(screen_x: int, screen_y: int,
 
 class Window():
 
-    def __init__(self, name: str, program: MazeGenerator,
-                 block_size: int = 36) -> None:
-        """Starts the window of the program, having all the data needed"""
+    def __init__(self, name: str, program: MazeGenerator) -> None:
+        """
+        Starts the window of the program, carring references of all the data
+
+        Args:
+            name: The name of the program/Window
+            program: Algorithms to create a maze and the configuration data
+        """
 
         self.prog = program
         self._name = name
-        self._block_size = block_size
+        self._block_size = 36
         try:
             maze_width = program.pairs["WIDTH"]
             maze_height = program.pairs["HEIGHT"]
@@ -91,7 +107,8 @@ class Window():
             print(f"Initializing window: {err}")
 
     def put_key_info(self) -> None:
-        """Put the buttons info on the bottom of the screen"""
+        """Put the keys info (string) on the bottom of the screen"""
+
         try:
             self.mlx.mlx_string_put(self.ptr, self.window,
                                     self._margin,
@@ -102,9 +119,8 @@ class Window():
             raise f"Putting key_info: {err}"
 
     def path_handler(self) -> None:
-        """
-        Handles the show/hide path command
-        """
+        """Handles the show/hide path command,
+        calling the needed function and changing the show_path flag."""
 
         from put_maze import show_path, hide_path
 
@@ -119,8 +135,13 @@ class Window():
             raise err
 
     def close_window(self, mule: any) -> None:
-        """Properly close the window avoiding memory leaks.
-        Argument mule is needed for mlx hook"""
+        """
+        Properly close the program, destroying images, window and pointer,
+        to avoid memory leaks.
+
+        Args:
+            mule: A parameter on the mlx function that we don't have a use.
+        """
 
         try:
             self.walls.destroy(self)
@@ -131,7 +152,7 @@ class Window():
             print(f"Closing window: {err}")
 
     def change_color(self) -> None:
-        """Change de color of the walls"""
+        """Change in between the colors for the walls images."""
 
         if self._color == LIME:
             self._color = WHITE
@@ -143,7 +164,13 @@ class Window():
             raise err
 
     def key_handler(self, key_num: int, mule: any) -> None:
-        """Handles the key press done on the program"""
+        """
+        Handles the key press done on the program
+
+        Args:
+            key_num: The number of the key pressed.
+            mule: A parameter on the mlx function that we don't have a use.
+        """
 
         from put_maze import put_maze
 
@@ -182,7 +209,11 @@ class Window():
 
 def display_mlx(program: MazeGenerator) -> None:
     """
-    Display the program on a window using the mlx functions
+    Starts the creation of the first maze, creates the window to display it,
+    and keeps the loop for key handlers running.
+
+    Args:
+        program: Algorithms to create a maze and the configuration data
     """
 
     from put_maze import put_maze

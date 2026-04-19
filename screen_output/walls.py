@@ -5,8 +5,19 @@ from image_data import ImgData
 
 def set_color(image: ImgData, wall_thickness: int,
               color: int, wall: str) -> None:
-    """Set the lines of the wall images accordingly to it's direction.
-    The rest of the image is transparent"""
+    """
+    Fill the lines of the wall images accordingly to it's direction.
+    The rest of the image stays transparent.
+
+    Args:
+        image: The Image class to have the line filled.
+        wall_thickness: The width of the wall in pixels
+        color: The color for the wall to be.
+        wall: The placement of the wall on that maze position.
+
+    Return:
+        None
+    """
 
     try:
         r, g, b, a = image.get_color_data(color, image.endian)
@@ -49,8 +60,14 @@ def set_color(image: ImgData, wall_thickness: int,
 class Walls():
 
     def __init__(self, img_size: int, color: int, win: any) -> None:
-        """Create the images for the 4 walls,
-        accordingly to the block size"""
+        """
+        Create the images for the 4 walls, accordingly to the block size.
+
+        Args:
+            img_size: The block size + wall width
+            color: The color to create the wall
+            win: The window class with the mlx data needed to create images.
+        """
         self.north = ImgData()
         self.south = ImgData()
         self.east = ImgData()
@@ -75,6 +92,13 @@ class Walls():
             print(f"Coloring wall's images: {err}")
 
     def color_update(self, color: int, win: any) -> None:
+        """
+        Changes the color of every wall to the color received as a parameter.
+        
+        Args:
+            color: The new color to be set to.
+            win: The window class with the mlx data needed to create images.
+        """
         try:
             set_color(self.north, win._wall_thickness, color, "N")
             set_color(self.south, win._wall_thickness, color, "S")
@@ -84,7 +108,12 @@ class Walls():
             print(f"Couldn't update wall's color: {err}")
 
     def destroy(self, win: any) -> None:
-        """Destroy all walls if existing."""
+        """
+        Destroy all walls images.
+        
+        Args:
+            win: The window class with the mlx data needed to create images.
+        """
         try:
             if self.north is not None and self.north.img is not None:
                 win.mlx.mlx_destroy_image(win.ptr, self.north.img)
