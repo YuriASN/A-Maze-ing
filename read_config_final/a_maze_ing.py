@@ -50,14 +50,18 @@ class MazeGenerator:
         Returns:
             bool: True if configuration is valid, False otherwise.
 
-        Stops: If command-line arguments are invalid or configuration
-                      file cannot be parsed.
+        Raises:
+            Exception: If command-line arguments are invalid or configuration
+                       file cannot be parsed.
         """
         if len(sys.argv) != 2:
             print("Please input a valid format: "
                   + "python3 a_maze_ing.py config_file")
             return False
-        self.pairs = ReadConfig(sys.argv[1]).return_configs()
+        try:
+            self.pairs = ReadConfig(sys.argv[1]).return_configs()
+        except Exception as e:
+            print(e)
         return not self.pairs == {}
 
     def empty_maze(self) -> None:
@@ -65,7 +69,13 @@ class MazeGenerator:
 
         Initializes a new Maze instance with dimensions from configuration
         and adds the 42 pattern to the maze.
+
+        Raises:
+            Exception: If configuration has not been loaded.
         """
+        if not self.pairs:
+            raise Exception(
+                "Configuration not loaded. Run check_pairs() first!")
         self.maze = Maze(self.pairs['WIDTH'], self.pairs['HEIGHT'])
         self.maze.create_42()
 
@@ -77,7 +87,7 @@ class MazeGenerator:
 
         Args:
             animation (bool): If True, display step-by-step
-                              animationof path generation.
+                              animation of path generation.
         """
         prim = AlgorithmPrim(self.maze.maze, self.pairs['ENTRY'],
                              self.pairs['EXIT'], self.pairs['SEED'])
