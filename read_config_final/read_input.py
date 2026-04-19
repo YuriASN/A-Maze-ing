@@ -26,14 +26,17 @@ class ReadConfig:
         Args:
             file: Path to the configuration file to read.
 
-        Raises:
+        Stop if:
             FileNotFoundError: If the configuration file does not exist.
             IOError: If the file cannot be read.
         """
-        self.file = open(file)
-        self.lines = self.file.readlines()
-        self.file.close()
-        self.pairs = self.key_values()
+        self.pairs = {}
+        try:
+            with open(file) as self.file:
+                self.lines = self.file.readlines()
+                self.pairs = self.key_values()
+        except (FileNotFoundError, OSError):
+            print("Please provide a file that exists and can be read!")
 
     def key_values(self) -> Dict[str, Any]:
         """Parse configuration file and extract key-value pairs.
@@ -133,53 +136,68 @@ class ReadConfig:
         Returns:
             bool: True if all validations pass.
 
-        Raises:
-            Exception: If any validation fails with descriptive error message.
+        Stops:
+            If any validation fails with descriptive error message.
         """
+        if self.pairs == {}:
+            return False
         for k in ['WIDTH', 'HEIGHT']:
             try:
                 self.pairs[k] = int(self.pairs[k])
                 if k == 'WIDTH' and self.pairs[k] < 8:
-                    raise Exception('The WIDTH must be at least 8.')
+                    print('The WIDTH must be at least 8.')
+                    return False
                 if k == 'HEIGHT' and self.pairs[k] < 6:
-                    raise Exception('The HEIGHT must be at least 6.')
+                    print('The HEIGHT must be at least 6.')
+                    return False
             except ValueError:
-                raise Exception(f"Please define a number for {k}")
+                print(f"Please define a number for {k}")
+                return False
         for k in ['ENTRY', 'EXIT']:
             try:
                 self.pairs[k] = self.pairs[k].split(',')
                 self.pairs[k] = tuple([int(self.pairs[k][1]),
                                        int(self.pairs[k][0])])
             except ValueError:
-                raise Exception(f"Please define valid numbers for {k}")
+                print(f"Please define valid numbers for {k}")
+                return False
             if not (0 <= self.pairs[k][1] < self.pairs['HEIGHT']):
-                raise Exception(f"Please put valid coordinates for {k}: "
-                                + f"0 <= {self.pairs[k][1]} < HEIGHT!")
+                print(f"Please put valid coordinates for {k}: "
+                      + f"0 <= {self.pairs[k][1]} < HEIGHT!")
+                return False
             if not (0 <= self.pairs[k][0] < self.pairs['WIDTH']):
-                raise Exception(f"Please put valid coordinates for {k}: "
-                                + f"0 <= {self.pairs[k][0]} < WIDTH!")
+                print(f"Please put valid coordinates for {k}: "
+                      + f"0 <= {self.pairs[k][0]} < WIDTH!")
+                return False
         if self.pairs['ENTRY'] == self.pairs['EXIT']:
-            raise Exception("The entry and exit must not be the same!")
+            print("The entry and exit must not be the same!")
+            return False
         if self.check_42() != []:
-            raise Exception(f"The {self.check_42()} falls inside 42 pattern")
+            print(f"The {self.check_42()} falls inside 42 pattern")
+            return False
         if self.pairs['PERFECT'] in ['True', 'False']:
             if self.pairs['PERFECT'] == 'True':
                 self.pairs['PERFECT'] = True
             else:
                 self.pairs['PERFECT'] = False
         else:
-            raise Exception('PERFECT must be True or False')
+            print('PERFECT must be True or False')
+            return False
         if not self.pairs['OUTPUT_FILE'].endswith(".txt"):
-            raise Exception('Define a valid OUTPUT_FILE')
+            print('Define a valid OUTPUT_FILE')
+            return False
         if self.pairs['SEED'] != "":
             try:
                 int(self.pairs['SEED'])
             except ValueError:
-                raise Exception('Value for SEED must be an integer!')
+                print('Value for SEED must be an integer!')
+                return False
         if self.pairs['DISPLAY'] not in ['ascii', 'mlx']:
-            raise Exception("Display must be 'ascii' or 'mlx'")
+            print("Display must be 'ascii' or 'mlx'")
+            return False
         if self.pairs['ALGORITHM'] not in ['both', 'recursive']:
-            raise Exception("ALGORITHM must be 'both' or 'recursive'")
+            print("ALGORITHM must be 'both' or 'recursive'")
+            return False
         return True
 
     def return_configs(self) -> Dict[str, Any]:
