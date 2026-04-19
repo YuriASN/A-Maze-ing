@@ -12,7 +12,7 @@ WEST = 8
 def hide_path(win: Window) -> None:
     """"""
 
-    x, y = win.prog.pairs["ENTRY"]
+    y, x = win.prog.pairs["ENTRY"]
     moves = [(0, -1), (1, 0), (0, 1), (-1, 0)]
     path = win.prog.path
     if path is None or len(path) == 0:
@@ -69,7 +69,7 @@ def show_path(win: Window) -> None:
     Return:
         None
     """
-    x, y = win.prog.pairs["ENTRY"]
+    y, x = win.prog.pairs["ENTRY"]
     moves = [(0, -1), (1, 0), (0, 1), (-1, 0)]
     jump = 1
     path = win.prog.path
