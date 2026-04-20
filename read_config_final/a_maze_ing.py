@@ -33,7 +33,6 @@ class MazeGenerator:
         path_str (str): String representation of the solution path (N/S/E/W).
         path (list[int]): List of directions representing the solution path.
         maze (Maze): The maze object containing the grid.
-        prim (AlgorithmPrim): Prim's algorithm instance.
     """
 
     def __init__(self) -> None:
@@ -53,15 +52,15 @@ class MazeGenerator:
 
         Raises:
             Exception: If command-line arguments are invalid or configuration
-                      file cannot be parsed.
+                       file cannot be parsed.
         """
         if len(sys.argv) != 2:
-            raise Exception("Please input a valid format: "
-                            + "python3 a_maze_ing.py config_file")
+            print("Please input a valid format: "
+                  + "python3 a_maze_ing.py config_file")
+            return False
         try:
             self.pairs = ReadConfig(sys.argv[1]).return_configs()
         except Exception as e:
-            self.pairs = {}
             print(e)
         return not self.pairs == {}
 
@@ -70,7 +69,13 @@ class MazeGenerator:
 
         Initializes a new Maze instance with dimensions from configuration
         and adds the 42 pattern to the maze.
+
+        Raises:
+            Exception: If configuration has not been loaded.
         """
+        if not self.pairs:
+            raise Exception(
+                "Configuration not loaded. Run check_pairs() first!")
         self.maze = Maze(self.pairs['WIDTH'], self.pairs['HEIGHT'])
         self.maze.create_42()
 
@@ -82,13 +87,13 @@ class MazeGenerator:
 
         Args:
             animation (bool): If True, display step-by-step
-                              animationof path generation.
+                              animation of path generation.
         """
-        self.prim = AlgorithmPrim(self.maze.maze, self.pairs['ENTRY'],
-                                  self.pairs['EXIT'], self.pairs['SEED'])
-        self.prim.first_path(animation)
-        self.path_str = self.prim.path_str
-        self.path = self.prim.path
+        prim = AlgorithmPrim(self.maze.maze, self.pairs['ENTRY'],
+                             self.pairs['EXIT'], self.pairs['SEED'])
+        prim.first_path(animation)
+        self.path_str = prim.path_str
+        self.path = prim.path
 
     def recursive_algorithm(self, animation: bool = False) -> None:
         """Complete the maze using recursive backtracking algorithm.
@@ -154,9 +159,11 @@ class MazeGenerator:
                 choice = input("Choice? (1-6): ")
                 if choice == "1":
                     display = False
+                    self.path = []
                 elif choice == "2":
                     animation = True
                     display = False
+                    self.path = []
                 elif choice == "3":
                     if path:
                         path = False

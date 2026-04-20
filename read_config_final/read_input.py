@@ -27,13 +27,16 @@ class ReadConfig:
             file: Path to the configuration file to read.
 
         Raises:
-            FileNotFoundError: If the configuration file does not exist.
-            IOError: If the file cannot be read.
+            Exception: If the file doesn't exists or cannot be read.
         """
-        self.file = open(file)
-        self.lines = self.file.readlines()
-        self.file.close()
-        self.pairs = self.key_values()
+        self.pairs = {}
+        try:
+            with open(file) as self.file:
+                self.lines = self.file.readlines()
+                self.pairs = self.key_values()
+        except (FileNotFoundError, OSError):
+            raise Exception("Please provide a file that exists "
+                            + "and can be read!")
 
     def key_values(self) -> Dict[str, Any]:
         """Parse configuration file and extract key-value pairs.
