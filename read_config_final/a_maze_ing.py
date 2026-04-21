@@ -78,6 +78,8 @@ class MazeGenerator:
                 "Configuration not loaded. Run check_pairs() first!")
         self.maze = Maze(self.pairs['WIDTH'], self.pairs['HEIGHT'])
         self.maze.create_42()
+        self.path = []
+        self.path_str = []
 
     def prim_algorithm(self, animation: bool = False) -> None:
         """Generate maze path using Prim's algorithm.
@@ -159,11 +161,9 @@ class MazeGenerator:
                 choice = input("Choice? (1-6): ")
                 if choice == "1":
                     display = False
-                    self.path = []
                 elif choice == "2":
                     animation = True
                     display = False
-                    self.path = []
                 elif choice == "3":
                     if path:
                         path = False
@@ -182,12 +182,13 @@ class MazeGenerator:
         Loads configuration, validates it, and runs the maze generator with
         the appropriate display mode (ASCII or MLX).
         """
+        from window import display_mlx
         if self.check_pairs():
             algorithm = self.pairs['ALGORITHM']
             if self.pairs['DISPLAY'] == 'ascii':
                 self.run_ascii(algorithm)
             if self.pairs['DISPLAY'] == 'mlx':
-                pass  # MLX display mode to be implemented
+                display_mlx(self)
 
 
 if __name__ == "__main__":
