@@ -10,7 +10,12 @@ WEST = 8
 
 
 def hide_path(win: Window) -> None:
-    """"""
+    """
+    Hide the path putting black blocks for each maze coordinate.
+
+    Args:
+        win: Class with all the data of the program
+    """
 
     y, x = win.prog.pairs["ENTRY"]
     moves = [(0, -1), (1, 0), (0, 1), (-1, 0)]
@@ -61,14 +66,12 @@ def hide_path(win: Window) -> None:
 def show_path(win: Window) -> None:
     """
     Puts or removes the path from Entry to Exit.
-    Displaying line by line with a pause, removing without pause.
+    Displaying line by line with a pause, to show it expanding.
 
     Args:
         win: Class with all the data of the program
-
-    Return:
-        None
     """
+
     y, x = win.prog.pairs["ENTRY"]
     moves = [(0, -1), (1, 0), (0, 1), (-1, 0)]
     jump = 1
@@ -126,9 +129,17 @@ def put_maze(win: Window) -> None:
     """Put on the map coordinates all the contents, moving the walls half
     wall thickness to the side, compensating for the wal image being a wall
     thicker than the block"""
-#Why when changing the colors mlx mix the first block lines with the second?
+
     def put_north(win: Window, col: int, row: int) -> None:
-        """Put the north wall on the map coordinates."""
+        """
+        Put the north wall on the map coordinates.
+
+        Args:
+            win: Class with all the data from the program.
+            col: Maze collum to put the wall.
+            row: Maze row to put the wall.
+        """
+
         win.mlx.mlx_put_image_to_window(
             win.ptr,
             win.window,
@@ -138,7 +149,15 @@ def put_maze(win: Window) -> None:
         )
 
     def put_south(win: Window, col: int, row: int) -> None:
-        """Put the south wall on the map coordinates."""
+        """
+        Put the south wall on the map coordinates.
+
+        Args:
+            win: Class with all the data from the program.
+            col: Maze collum to put the wall.
+            row: Maze row to put the wall.
+        """
+
         win.mlx.mlx_put_image_to_window(
             win.ptr,
             win.window,
@@ -148,7 +167,15 @@ def put_maze(win: Window) -> None:
         )
 
     def put_east(win: Window, col: int, row: int) -> None:
-        """Put the east wall on the map coordinates."""
+        """
+        Put the east wall on the map coordinates.
+
+        Args:
+            win: Class with all the data from the program.
+            col: Maze collum to put the wall.
+            row: Maze row to put the wall.
+        """
+
         win.mlx.mlx_put_image_to_window(
             win.ptr,
             win.window,
@@ -158,7 +185,15 @@ def put_maze(win: Window) -> None:
         )
 
     def put_west(win: Window, col: int, row: int) -> None:
-        """Put the west wall on the map coordinates."""
+        """
+        Put the west wall on the map coordinates.
+
+        Args:
+            win: Class with all the data from the program.
+            col: Maze collum to put the wall.
+            row: Maze row to put the wall.
+        """
+
         win.mlx.mlx_put_image_to_window(
             win.ptr,
             win.window,
@@ -168,7 +203,15 @@ def put_maze(win: Window) -> None:
         )
 
     def put_42_cell(win: Window, col: int, row: int) -> None:
-        """Put the 42 cell in white"""
+        """
+        Put the 42 display cell's in white
+
+        Args:
+            win: Class with all the data from the program.
+            col: Maze collum to fill the center.
+            row: Maze row to fill the center.
+        """
+
         win.mlx.mlx_put_image_to_window(
             win.ptr,
             win.window,
@@ -176,6 +219,7 @@ def put_maze(win: Window) -> None:
             col * win._block_size + (win._margin) - (win._wall_thickness // 2),
             row * win._block_size + (win._margin)
         )
+
     maze = win.prog.maze.maze
     row = 0
     for line in maze:
@@ -197,7 +241,12 @@ def put_maze(win: Window) -> None:
 
 
 def put_entry_exit(win: Window) -> None:
-    """Use the pairs data to put the entry and exit on the screen"""
+    """
+    Use the pairs data to put the entry and exit on the screen.
+
+    Args:
+        win: Class with all the data of the program.
+    """
 
     entry_x = win.prog.pairs["ENTRY"][1] * win._block_size
     entry_y = win.prog.pairs["ENTRY"][0] * win._block_size + win._margin
