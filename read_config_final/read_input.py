@@ -155,12 +155,12 @@ class ReadConfig:
                                        int(self.pairs[k][0])])
             except ValueError:
                 raise Exception(f"Please define valid numbers for {k}")
-            if not (0 <= self.pairs[k][1] < self.pairs['HEIGHT']):
+            if not (0 <= self.pairs[k][0] < self.pairs['HEIGHT']):
                 raise Exception(f"Please put valid coordinates for {k}: "
-                                + f"0 <= {self.pairs[k][1]} < HEIGHT!")
-            if not (0 <= self.pairs[k][0] < self.pairs['WIDTH']):
+                                + f"0 <= {self.pairs[k][0]} < HEIGHT!")
+            if not (0 <= self.pairs[k][1] < self.pairs['WIDTH']):
                 raise Exception(f"Please put valid coordinates for {k}: "
-                                + f"0 <= {self.pairs[k][0]} < WIDTH!")
+                                + f"0 <= {self.pairs[k][1]} < WIDTH!")
         if self.pairs['ENTRY'] == self.pairs['EXIT']:
             raise Exception("The entry and exit must not be the same!")
         if self.check_42() != []:
