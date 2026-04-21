@@ -31,7 +31,7 @@ def hide_path(win: Window) -> None:
     y *= win._block_size
     for letter in path[1:]:
         if letter == 0:  # N
-            col = x + win._margin - win._wall_thickness // 2
+            col = x + win._margin - win.half_wall
             win.mlx.mlx_put_image_to_window(
                 win.ptr, win.window, win.images.clear_down.img,
                 col + win._wall_thickness,
@@ -39,7 +39,7 @@ def hide_path(win: Window) -> None:
             )
             y -= win._block_size
         elif letter == 2:  # S
-            col = x + win._margin - win._wall_thickness // 2
+            col = x + win._margin - win.half_wall
             win.mlx.mlx_put_image_to_window(
                 win.ptr, win.window, win.images.clear_down.img,
                 col + win._wall_thickness,
@@ -50,7 +50,7 @@ def hide_path(win: Window) -> None:
             line = y + win._margin
             win.mlx.mlx_put_image_to_window(
                 win.ptr, win.window, win.images.clear_up.img,
-                x + win._margin + win._wall_thickness // 2,
+                x + win._margin + win.half_wall,
                 line + win._wall_thickness
             )
             x += win._block_size
@@ -58,7 +58,7 @@ def hide_path(win: Window) -> None:
             line = y + win._margin
             win.mlx.mlx_put_image_to_window(
                 win.ptr, win.window, win.images.clear_up.img,
-                x + win._margin - win._wall_thickness // 2,
+                x + win._margin - win.half_wall,
                 line + win._wall_thickness
             )
             x -= win._block_size
@@ -89,7 +89,7 @@ def show_path(win: Window) -> None:
     for letter in path[1:]:
         if letter == 0:  # N
             for line in range(win._block_size - 1, -1, -jump):
-                col = x + win._margin - win._wall_thickness // 2
+                col = x + win._margin - win.half_wall
                 win.mlx.mlx_put_image_to_window(
                     win.ptr, win.window, win.images.down_line.img,
                     col + win._wall_thickness,
@@ -98,7 +98,7 @@ def show_path(win: Window) -> None:
             y -= win._block_size
         elif letter == 2:  # S
             for line in range(0, win._block_size, jump):
-                col = x + win._margin - win._wall_thickness // 2
+                col = x + win._margin - win.half_wall
                 win.mlx.mlx_put_image_to_window(
                     win.ptr, win.window, win.images.down_line.img,
                     col + win._wall_thickness,
@@ -110,7 +110,7 @@ def show_path(win: Window) -> None:
                 line = y + win._margin
                 win.mlx.mlx_put_image_to_window(
                     win.ptr, win.window, win.images.up_line.img,
-                    x + win._margin + (win._wall_thickness // 2) + col,
+                    x + win._margin + (win.half_wall) + col,
                     line + win._wall_thickness
                 )
             x += win._block_size
@@ -119,7 +119,7 @@ def show_path(win: Window) -> None:
                 line = y + win._margin
                 win.mlx.mlx_put_image_to_window(
                     win.ptr, win.window, win.images.up_line.img,
-                    x + win._margin - (win._wall_thickness // 2) + col,
+                    x + win._margin - (win.half_wall) + col,
                     line + win._wall_thickness
                 )
             x -= win._block_size
@@ -147,7 +147,7 @@ def put_maze(win: Window) -> None:
             win.ptr,
             win.window,
             win.walls.north.img,
-            col * win._block_size + (win._margin) - (win._wall_thickness // 2),
+            col * win._block_size + (win._margin) - (win.half_wall),
             row * win._block_size + (win._margin)
         )
 
@@ -165,7 +165,7 @@ def put_maze(win: Window) -> None:
             win.ptr,
             win.window,
             win.walls.south.img,
-            col * win._block_size + (win._margin) - (win._wall_thickness // 2),
+            col * win._block_size + (win._margin) - (win.half_wall),
             row * win._block_size + (win._margin)
         )
 
@@ -183,7 +183,7 @@ def put_maze(win: Window) -> None:
             win.ptr,
             win.window,
             win.walls.east.img,
-            col * win._block_size + (win._margin) - (win._wall_thickness // 2),
+            col * win._block_size + (win._margin) - (win.half_wall),
             row * win._block_size + (win._margin)
         )
 
@@ -201,7 +201,7 @@ def put_maze(win: Window) -> None:
             win.ptr,
             win.window,
             win.walls.west.img,
-            col * win._block_size + (win._margin) - (win._wall_thickness // 2),
+            col * win._block_size + (win._margin) - (win.half_wall),
             row * win._block_size + (win._margin)
         )
 
@@ -219,7 +219,7 @@ def put_maze(win: Window) -> None:
             win.ptr,
             win.window,
             win.images.school.img,
-            col * win._block_size + (win._margin) - (win._wall_thickness // 2),
+            col * win._block_size + (win._margin) - (win.half_wall),
             row * win._block_size + (win._margin)
         )
 
@@ -259,9 +259,9 @@ def put_entry_exit(win: Window) -> None:
     exit_y = win.prog.pairs["EXIT"][0] * win._block_size + win._margin
     win.mlx.mlx_put_image_to_window(
         win.ptr, win.window, win.images.entry.img,
-        entry_x + win._margin - win._wall_thickness // 2, entry_y
+        entry_x + win._margin - win.half_wall, entry_y
         )
     win.mlx.mlx_put_image_to_window(
         win.ptr, win.window, win.images.exit.img,
-        exit_x + win._margin - win._wall_thickness // 2, exit_y
+        exit_x + win._margin - win.half_wall, exit_y
         )

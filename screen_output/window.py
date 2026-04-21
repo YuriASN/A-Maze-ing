@@ -41,15 +41,15 @@ def best_window_size(screen_x: int, screen_y: int,
         maze_y: Height of the maze in blocks
 
     Return:
-        int: Best block size (from 36 to 6) to fit the maze on the screen.
+        int: Best block size (from 36 to 12) to fit the maze on the screen.
     """
 
-    for sz in range(36, 0, -6):
+    for sz in range(36, 0, -12):
         if (maze_x + 1) * sz > screen_x or (maze_y + 1) * sz + 20 > screen_y:
             continue
         else:
             return sz
-    if (maze_x + 1) * 6 > screen_x:
+    if (maze_x + 1) * 12 > screen_x:
         raise Exception(f"Width of {maze_x} is too wide for this screen")
     else:
         raise Exception(f"Height of {maze_y} is too high for this screen")
@@ -92,8 +92,9 @@ class Window():
                     self._height = (maze_height + 1) * self._block_size + 20
             except Exception as err:
                 raise err
-            self._margin = self._block_size // 2
+            self._margin = self._block_size // 3
             self._wall_thickness = self._block_size // 6
+            self.half_wall = self._wall_thickness // 2
             self.window = self.mlx.mlx_new_window(
                 self.ptr,
                 self._width,
@@ -106,7 +107,7 @@ class Window():
             self.images = Images(self, self._block_size + self._wall_thickness,
                                  self._wall_thickness)
         except Exception as err:
-            print(f"Initializing window: {err}")
+            raise Exception(f"Initializing window: {err}")
 
     def put_key_info(self) -> None:
         """Put the keys info (string) on the bottom of the screen"""
@@ -228,7 +229,7 @@ def display_mlx(program: MazeGenerator) -> None:
         program.recursive_algorithm()
     except Exception as err:
         print(f"Error creating first maze: {err}")
-        exit()
+        exit(2)
     try:
         print("Opening the window...")
         win = Window("A-Maze-ing", program)
@@ -237,7 +238,7 @@ def display_mlx(program: MazeGenerator) -> None:
         put_maze(win)
     except Exception as err:
         print(f"Error displaying first maze: {err}")
-        exit()
+        exit(3)
     win.mlx.mlx_key_hook(win.window, win.key_handler, None)
     win.mlx.mlx_hook(win.window, 33, 0, win.close_window, None)
     win.mlx.mlx_loop(win.ptr)
