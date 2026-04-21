@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 from image_data import ImgData
+import typing
 
 # Colors R, G, B, A
 WHITE: int = 0xffffffff
@@ -11,7 +12,7 @@ SEAGREEN: int = 0x04deb180  # A bit transparent
 
 
 class Images():
-    def __init__(self, win: any, width: int, wall_size: int) -> None:
+    def __init__(self, win: typing.Any, width: int, wall_size: int) -> None:
         """
         Creates square images for Entry and Exit.
         Rectangular images for clearing path.
@@ -60,7 +61,7 @@ class Images():
         self.clear_up.full_fill(BLACK)
         self.clear_down.full_fill(BLACK)
 
-    def destroy(self, win: any) -> None:
+    def destroy(self, win: typing.Any) -> None:
         """
         Destroy all the images existing in the Images class
 
@@ -84,4 +85,4 @@ class Images():
             if self.school is not None and self.school.img is not None:
                 win.mlx.mlx_destroy_image(win.ptr, self.school.img)
         except Exception as err:
-            raise f"Destroying images: {err}"
+            raise Exception(f"Destroying images: {err}")
