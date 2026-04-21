@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 from window import Window
+from valid_output import OutputFile
 from time import sleep
 
 NORTH = 1
@@ -128,7 +129,9 @@ def show_path(win: Window) -> None:
 def put_maze(win: Window) -> None:
     """Put on the map coordinates all the contents, moving the walls half
     wall thickness to the side, compensating for the wal image being a wall
-    thicker than the block"""
+    thicker than the block.
+    Output the maze to the maze.txt file
+    """
 
     def put_north(win: Window, col: int, row: int) -> None:
         """
@@ -238,6 +241,8 @@ def put_maze(win: Window) -> None:
             col += 1
         row += 1
     put_entry_exit(win)
+    output = OutputFile(win.prog.pairs)
+    output.open_and_write(maze, win.prog.path_str)
 
 
 def put_entry_exit(win: Window) -> None:
