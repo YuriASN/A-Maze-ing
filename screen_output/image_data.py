@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 
 from mlx import Mlx
+import typing
 
 
 class ImgData:
     """Structure for image data. Carring the image and useful data of it."""
+
     def __init__(self):
         self.img = None
         self.width = 0
@@ -23,6 +25,7 @@ class ImgData:
         Args:
             image: The class with the image to put transparent and it's data.
         """
+
         try:
             for y in range(self.height):
                 for x in range(self.width):
@@ -31,7 +34,7 @@ class ImgData:
         except Exception as err:
             raise Exception(f"Couldn't set tranparency: {err}")
 
-    def initiate_data(self, image: any, mlx: Mlx,
+    def initiate_data(self, image: typing.Any, mlx: Mlx,
                       width: int, height: int) -> None:
         """
         Receives an image and create a class for it retrieving all it's data.
@@ -57,7 +60,7 @@ class ImgData:
             raise err
 
     @staticmethod
-    def get_color_data(color: int, endian: int) -> list[int, int, int, int]:
+    def get_color_data(color: int, endian: int) -> list:
         """
         Returns the RGBA values of the color, on the received endian order.
 
