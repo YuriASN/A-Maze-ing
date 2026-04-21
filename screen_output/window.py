@@ -3,6 +3,7 @@ from a_maze_ing import MazeGenerator
 from mlx import Mlx
 from walls import Walls
 from images_creation import Images
+from typing import Any
 
 # Key codes
 ESC = 65307
@@ -42,6 +43,7 @@ def best_window_size(screen_x: int, screen_y: int,
     Return:
         int: Best block size (from 36 to 6) to fit the maze on the screen.
     """
+
     for sz in range(36, 0, -6):
         if (maze_x + 1) * sz > screen_x or (maze_y + 1) * sz + 20 > screen_y:
             continue
@@ -116,7 +118,7 @@ class Window():
                                     WHITE,
                                     "1: Regen; 2: Path; 3: Color; 4: Quit")
         except Exception as err:
-            raise f"Putting key_info: {err}"
+            raise Exception(f"Putting key_info: {err}")
 
     def path_handler(self) -> None:
         """Handles the show/hide path command,
@@ -134,7 +136,7 @@ class Window():
         except Exception as err:
             raise err
 
-    def close_window(self, mule: any) -> None:
+    def close_window(self, mule: Any) -> None:
         """
         Properly close the program, destroying images, window and pointer,
         to avoid memory leaks.
@@ -163,7 +165,7 @@ class Window():
         except Exception as err:
             raise err
 
-    def key_handler(self, key_num: int, mule: any) -> None:
+    def key_handler(self, key_num: int, mule: Any) -> None:
         """
         Handles the key press done on the program
 

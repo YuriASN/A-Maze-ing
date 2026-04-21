@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 from image_data import ImgData
-import typing
+from typing import Any
 
 # Colors R, G, B, A
 WHITE: int = 0xffffffff
@@ -12,7 +12,7 @@ SEAGREEN: int = 0x04deb180  # A bit transparent
 
 
 class Images():
-    def __init__(self, win: typing.Any, width: int, wall_size: int) -> None:
+    def __init__(self, win: Any, width: int, wall_size: int) -> None:
         """
         Creates square images for Entry and Exit.
         Rectangular images for clearing path.
@@ -61,7 +61,7 @@ class Images():
         self.clear_up.full_fill(BLACK)
         self.clear_down.full_fill(BLACK)
 
-    def destroy(self, win: typing.Any) -> None:
+    def destroy(self, win: Any) -> None:
         """
         Destroy all the images existing in the Images class
 

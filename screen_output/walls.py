@@ -1,6 +1,7 @@
 #!/usr/bin/env/ python3
 
 from image_data import ImgData
+from typing import Any
 
 
 def set_color(image: ImgData, wall_thickness: int,
@@ -14,9 +15,6 @@ def set_color(image: ImgData, wall_thickness: int,
         wall_thickness: The width of the wall in pixels
         color: The color for the wall to be.
         wall: The placement of the wall on that maze position.
-
-    Return:
-        None
     """
 
     try:
@@ -59,7 +57,7 @@ def set_color(image: ImgData, wall_thickness: int,
 
 class Walls():
 
-    def __init__(self, img_size: int, color: int, win: any) -> None:
+    def __init__(self, img_size: int, color: int, win: Any) -> None:
         """
         Create the images for the 4 walls, accordingly to the block size.
 
@@ -68,6 +66,7 @@ class Walls():
             color: The color to create the wall
             win: The window class with the mlx data needed to create images.
         """
+
         self.north = ImgData()
         self.south = ImgData()
         self.east = ImgData()
@@ -91,7 +90,7 @@ class Walls():
         except Exception as err:
             print(f"Coloring wall's images: {err}")
 
-    def color_update(self, color: int, win: any) -> None:
+    def color_update(self, color: int, win: Any) -> None:
         """
         Changes the color of every wall to the color received as a parameter.
 
@@ -107,7 +106,7 @@ class Walls():
         except Exception as err:
             print(f"Couldn't update wall's color: {err}")
 
-    def destroy(self, win: any) -> None:
+    def destroy(self, win: Any) -> None:
         """
         Destroy all walls images.
 
@@ -124,4 +123,4 @@ class Walls():
             if self.west is not None and self.west.img is not None:
                 win.mlx.mlx_destroy_image(win.ptr, self.west.img)
         except Exception as err:
-            raise f"Destroying images: {err}"
+            raise Exception(f"Destroying images: {err}")
