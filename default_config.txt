@@ -1,0 +1,14 @@
+#Maximum width to fit Mac: 319
+WIDTH=31
+#Maximum height to properly fit Mac: 171
+HEIGHT=17
+ENTRY=1,1
+EXIT=15,12
+OUTPUT_FILE=maze.txt
+PERFECT=True
+#some nerd renvd
+#SEED=123
+ALGORITHM=recursive
+# ALGORITHM = both or recursive
+# Better use recursive for big mazes as it generates faster
+DISPLAY=mlx
