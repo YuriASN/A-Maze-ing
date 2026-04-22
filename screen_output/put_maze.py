@@ -29,6 +29,8 @@ def hide_path(win: Window) -> None:
     x += dx
     x *= win._block_size
     y *= win._block_size
+    # Makes sure that image is put before put another
+    win.mlx.mlx_sync(win.ptr, 3, win.window)
     for letter in path[1:]:
         if letter == 0:  # N
             col = x + win._margin - win.half_wall
@@ -123,6 +125,8 @@ def show_path(win: Window) -> None:
                     line + win._wall_thickness
                 )
             x -= win._block_size
+        # Makes sure that image is put before put another
+        win.mlx.mlx_sync(win.ptr, 3, win.window)
         sleep(pause)
 
 
@@ -225,6 +229,8 @@ def put_maze(win: Window) -> None:
 
     maze = win.prog.maze.maze
     row = 0
+    # Makes sure that image is put before put another
+    win.mlx.mlx_sync(win.ptr, 3, win.window)
     for line in maze:
         col = 0
         for cell in line:

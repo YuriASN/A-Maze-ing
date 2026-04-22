@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 from mlx import Mlx
-import typing
+from typing import Any
 
 
 class ImgData:
@@ -34,7 +34,7 @@ class ImgData:
         except Exception as err:
             raise Exception(f"Couldn't set tranparency: {err}")
 
-    def initiate_data(self, image: typing.Any, mlx: Mlx,
+    def initiate_data(self, image: Any, mlx: Mlx,
                       width: int, height: int) -> None:
         """
         Receives an image and create a class for it retrieving all it's data.
@@ -81,7 +81,7 @@ class ImgData:
             return [r, g, b, a]
         return [b, g, r, a]
 
-    def full_fill(self, color: int) -> None:
+    def full_fill(self, color: int, win: Any) -> None:
         """
         Fills the whole image with the color passed as parameter.
 
@@ -97,8 +97,10 @@ class ImgData:
                 self.data[i + 1] = g
                 self.data[i + 2] = b
                 self.data[i + 3] = a
+        # Makes sure that image is ready for use before mlx touch it again
+        win.mlx.mlx_sync(win.ptr, 1, self.img)
 
-    def fill_center(self, border: int, color: int) -> None:
+    def fill_center(self, border: int, color: int, win: Any) -> None:
         """
         Fills the center of the image with the color passed as parameter,
         leaving the borders transparent.
@@ -116,3 +118,5 @@ class ImgData:
                 self.data[i + 1] = g
                 self.data[i + 2] = b
                 self.data[i + 3] = a
+        # Makes sure that image is ready for use before mlx touch it again
+        win.mlx.mlx_sync(win.ptr, 1, self.img)

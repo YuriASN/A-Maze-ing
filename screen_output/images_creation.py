@@ -53,13 +53,13 @@ class Images():
                 win.ptr, width, width), win.mlx, width, width)
         except Exception as err:
             print(f"Creating images: {err}")
-        self.entry.fill_center(wall_size, BLUE)
-        self.exit.fill_center(wall_size, RED)
-        self.school.fill_center(wall_size + 2, WHITE)
-        self.up_line.full_fill(SEAGREEN)
-        self.down_line.full_fill(SEAGREEN)
-        self.clear_up.full_fill(BLACK)
-        self.clear_down.full_fill(BLACK)
+        self.entry.fill_center(wall_size, BLUE, win)
+        self.exit.fill_center(wall_size, RED, win)
+        self.school.fill_center(wall_size + 2, WHITE, win)
+        self.up_line.full_fill(SEAGREEN, win)
+        self.down_line.full_fill(SEAGREEN, win)
+        self.clear_up.full_fill(BLACK, win)
+        self.clear_down.full_fill(BLACK, win)
 
     def destroy(self, win: Any) -> None:
         """
