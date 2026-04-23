@@ -1,41 +1,13 @@
 #!/usr/bin/env python3
 
-from mlx import Mlx
+from mlx import Mlx  # type: ignore
 from typing import Any
 
 
 class ImgData:
     """Structure for image data. Carring the image and useful data of it."""
 
-    def __init__(self):
-        self.img = None
-        self.width = 0
-        self.height = 0
-        self.total_bytes = 0
-        self.data = None
-        self.sl = 0  # size line
-        self.bpp = 0  # bits per pixel
-        self.endian = 0
-
-    def set_transparency(self) -> None:
-        """
-        Sets the alpha data of the pixel (tranparency) to zero,
-        leaving transparency at 100%.
-
-        Args:
-            image: The class with the image to put transparent and it's data.
-        """
-
-        try:
-            for y in range(self.height):
-                for x in range(self.width):
-                    i = y * self.sl + x * 4
-                    self.data[i + 3] = 0
-        except Exception as err:
-            raise Exception(f"Couldn't set tranparency: {err}")
-
-    def initiate_data(self, image: Any, mlx: Mlx,
-                      width: int, height: int) -> None:
+    def __init__(self, image: Any, mlx: Mlx, width: int, height: int) -> None:
         """
         Receives an image and create a class for it retrieving all it's data.
 
@@ -59,8 +31,25 @@ class ImgData:
         except Exception as err:
             raise err
 
+    def set_transparency(self) -> None:
+        """
+        Sets the alpha data of the pixel (tranparency) to zero,
+        leaving transparency at 100%.
+
+        Args:
+            image: The class with the image to put transparent and it's data.
+        """
+
+        try:
+            for y in range(self.height):
+                for x in range(self.width):
+                    i = y * self.sl + x * 4
+                    self.data[i + 3] = 0
+        except Exception as err:
+            raise Exception(f"Couldn't set tranparency: {err}")
+
     @staticmethod
-    def get_color_data(color: int, endian: int) -> list:
+    def get_color_data(color: int, endian: int) -> list[int]:
         """
         Returns the RGBA values of the color, on the received endian order.
 

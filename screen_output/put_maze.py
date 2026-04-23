@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 
-from window import Window
+from screen_output.window import Window
 from time import sleep
-from image_data import ImgData
+from screen_output.image_data import ImgData
 
 BLACK = 0x000000ff
 
@@ -349,8 +349,7 @@ def put_cell(win: Window, y: int, x: int) -> None:
             raise Exception(f"checking cells around {y, x}: {err}")
 
     try:
-        clear_img = ImgData()
-        clear_img.initiate_data(
+        clear_img = ImgData(
             win.mlx.mlx_new_image(win.ptr,
                                   win._block_size + win._wall_thickness,
                                   win._block_size + win._wall_thickness),

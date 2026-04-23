@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 from a_maze_ing import MazeGenerator
-from valid_output import OutputFile
-from mlx import Mlx
-from walls import Walls
-from images_creation import Images
+from read_config.valid_output import OutputFile
+from screen_output.walls import Walls
+from screen_output.images_creation import Images
 from typing import Any
+from mlx import Mlx  # type: ignore
 
 # Key codes
 ESC = 65307
@@ -163,7 +163,7 @@ class Window():
         """Handles the show/hide path command,
         calling the needed function and changing the show_path flag."""
 
-        from put_maze import show_path, hide_path
+        from screen_output.put_maze import show_path, hide_path
 
         try:
             if self._show_path is True:
@@ -213,14 +213,14 @@ class Window():
             mule: A parameter on the mlx function that we don't have a use.
         """
 
-        from put_maze import put_maze
+        from screen_output.put_maze import put_maze
 
         if key_num == ONE or key_num == NUM_ONE:
             print(f"Generating new maze with key: {key_num}")  # debugg
             try:
                 self.prog.empty_maze()
                 if self.prog.pairs["ALGORITHM"] == 'both':
-                    self.prog.prim_algorithm()
+                    self.prog.wilson_algorithm()
                 self.prog.recursive_algorithm()
                 self._show_path = False
                 self.mlx.mlx_clear_window(self.ptr, self.window)
@@ -240,7 +240,7 @@ class Window():
                 self.mlx.mlx_sync(self.ptr, 3, self.window)
                 self.slow_maze = self.prog.maze.maze
                 if self.prog.pairs["ALGORITHM"] == 'both':
-                    self.prog.prim_algorithm(2, self)
+                    self.prog.wilson_algorithm(2, self)
                 self.prog.recursive_algorithm(2, self)
                 self._show_path = False
                 output = OutputFile(self.prog.pairs)
@@ -276,13 +276,13 @@ def display_mlx(program: MazeGenerator) -> None:
         program: Algorithms to create a maze and the configuration data
     """
 
-    from put_maze import put_maze
+    from screen_output.put_maze import put_maze
 
     try:
         print("Creating first maze. Please wait...")
         program.empty_maze()
         if program.pairs["ALGORITHM"] == 'both':
-            program.prim_algorithm()
+            program.wilson_algorithm()
         program.recursive_algorithm()
     except Exception as err:
         print(f"Error creating first maze: {err}")
