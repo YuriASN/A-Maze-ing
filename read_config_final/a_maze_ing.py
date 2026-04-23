@@ -79,7 +79,7 @@ class MazeGenerator:
         self.maze = Maze(self.pairs['WIDTH'], self.pairs['HEIGHT'])
         self.maze.create_42()
         self.path = []
-        self.path_str = []
+        self.path_str = ""
 
     def prim_algorithm(self, animation: int = 0, win: Any = None) -> None:
         """Generate maze path using Prim's algorithm.
@@ -114,7 +114,7 @@ class MazeGenerator:
         self.path_str = r.path_str
         self.path = r.path
 
-    def run_ascii(self, algorithm: str) -> None:
+    def run_ascii(self) -> None:
         """Run the maze generator with ASCII display in interactive mode.
 
         Displays the maze in ASCII format and provides an interactive menu for:
@@ -123,9 +123,6 @@ class MazeGenerator:
         - Showing path step-by-step
         - Rotating maze colors
         - Quitting the application
-
-        Args:
-            algorithm (str): Which algorithm to use ('both' or 'recursive').
         """
         run = True
         animation = False
@@ -135,7 +132,7 @@ class MazeGenerator:
             path = False
             show = False
             self.empty_maze()
-            if algorithm == 'both':
+            if self.pairs['ALGORITHM'] == 'both':
                 self.prim_algorithm(animation)
             self.recursive_algorithm(animation)
             display = True
@@ -184,9 +181,8 @@ class MazeGenerator:
         """
         from window import display_mlx  #fix proper circular import
         if self.check_pairs():
-            algorithm = self.pairs['ALGORITHM']
             if self.pairs['DISPLAY'] == 'ascii':
-                self.run_ascii(algorithm)
+                self.run_ascii()
             if self.pairs['DISPLAY'] == 'mlx':
                 display_mlx(self)
 
