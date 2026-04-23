@@ -1,0 +1,12 @@
+build==1.4.4
+flake8==7.3.0
+librt==0.9.0
+mccabe==0.7.0
+dependencies/mlx-2.2-py3-none-any.whl
+mypy_extensions==1.1.0
+packaging==26.1
+pathspec==1.1.0
+pycodestyle==2.14.0
+pyflakes==3.4.0
+pyproject_hooks==1.2.0
+typing_extensions==4.15.0
