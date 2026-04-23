@@ -257,7 +257,7 @@ class AlgorithmPrim(Algorithm):
                 Display(try_grid, self.entry, self.exit,
                         self.path_str).render(position=(y, x))
             elif animated == 2:
-                from put_maze import put_cell  #fix proper circular import
+                from ..screen_output.put_maze import put_cell  #Fix proper circular import
                 for row in range(win.prog.maze.height):
                     for col in range(win.prog.maze.width):
                         if win.slow_maze[row][col] != try_grid[row][col]:
@@ -351,7 +351,7 @@ class AlgorithmRecursive(Algorithm):
                 Display(try_grid, self.entry, self.exit,
                         '').render(position=(y, x))
             elif animated == 2:
-                from put_maze import put_cell  #Fix proper circular import
+                from ..screen_output.put_maze import put_cell  #Fix proper circular import
                 for row in range(win.prog.maze.height):
                     for col in range(win.prog.maze.width):
                         if win.slow_maze[row][col] != try_grid[row][col]:

@@ -179,7 +179,7 @@ class MazeGenerator:
         Loads configuration, validates it, and runs the maze generator with
         the appropriate display mode (ASCII or MLX).
         """
-        from window import display_mlx  #fix proper circular import
+        from ..screen_output.window import display_mlx  #fix proper circular import
         if self.check_pairs():
             if self.pairs['DISPLAY'] == 'ascii':
                 self.run_ascii()
