@@ -81,7 +81,7 @@ class MazeGenerator:
         self.path = []
         self.path_str = []
 
-    def prim_algorithm(self, animation: bool = False) -> None:
+    def prim_algorithm(self, animation: int = 0, win: Any = None) -> None:
         """Generate maze path using Prim's algorithm.
 
         Runs Prim's algorithm to find a path from entry to exit. Can optionally
@@ -93,24 +93,24 @@ class MazeGenerator:
         """
         prim = AlgorithmPrim(self.maze.maze, self.pairs['ENTRY'],
                              self.pairs['EXIT'], self.pairs['SEED'])
-        prim.first_path(animation)
+        prim.first_path(animation, win)
         self.path_str = prim.path_str
         self.path = prim.path
 
-    def recursive_algorithm(self, animation: bool = False) -> None:
+    def recursive_algorithm(self, animation: int = 0, win: Any = None) -> None:
         """Complete the maze using recursive backtracking algorithm.
 
         Fills the remaining maze cells using recursive backtracking, creating
         a complete and valid maze. Stores the solution path.
 
         Args:
-            animation (bool): If True, display step-by-step
-                              animation of maze generation.
+            animation: If isn't 0, display step-by-step an animation of
+            the maze generation.
         """
         r = AlgorithmRecursive(self.maze.maze, self.pairs['ENTRY'],
                                self.pairs['EXIT'], self.pairs['SEED'],
                                self.path)
-        r.create_all_maze(animation)
+        r.create_all_maze(animation, win)
         self.path_str = r.path_str
         self.path = r.path
 
@@ -182,7 +182,7 @@ class MazeGenerator:
         Loads configuration, validates it, and runs the maze generator with
         the appropriate display mode (ASCII or MLX).
         """
-        from window import display_mlx
+        from window import display_mlx  #fix proper circular import
         if self.check_pairs():
             algorithm = self.pairs['ALGORITHM']
             if self.pairs['DISPLAY'] == 'ascii':

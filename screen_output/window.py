@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 from a_maze_ing import MazeGenerator
+from valid_output import OutputFile
 from mlx import Mlx
 from walls import Walls
 from images_creation import Images
@@ -15,6 +16,8 @@ THREE = 51
 NUM_THREE = 65435
 FOUR = 52
 NUM_FOUR = 65430
+FIVE = 53
+NUM_FIVE = 65437
 
 # Colors R, G, B, A
 LIME: int = 0x00ff00ff
@@ -45,11 +48,13 @@ def best_window_size(screen_x: int, screen_y: int,
     """
 
     for sz in range(36, 0, -12):
-        if (maze_x + 1) * sz > screen_x or (maze_y + 1) * sz + 20 > screen_y:
+        if maze_x * sz + (sz // 3 * 2) > screen_x:
+            continue
+        elif maze_y * sz + (sz // 3 * 2) + 20 > screen_y:
             continue
         else:
             return sz
-    if (maze_x + 1) * 12 > screen_x:
+    if maze_x * 12 + (sz // 3 * 2) > screen_x:
         raise Exception(f"Width of {maze_x} is too wide for this screen")
     else:
         raise Exception(f"Height of {maze_y} is too high for this screen")
@@ -70,8 +75,8 @@ class Window():
         self._name = name
         self._block_size = 36
         try:
-            maze_width = program.pairs["WIDTH"]
-            maze_height = program.pairs["HEIGHT"]
+            maze_w = program.pairs["WIDTH"]
+            maze_h = program.pairs["HEIGHT"]
         except KeyError as err:
             print(f"Initializing error on pairs: {err}")
         self._color = WHITE
@@ -79,26 +84,30 @@ class Window():
         try:
             self.mlx = Mlx()
             self.ptr = self.mlx.mlx_init()
+            self._margin = self._block_size // 3
             mule, screen_x, screen_y = self.mlx.mlx_get_screen_size(self.ptr)
-            self._width = (maze_width + 1) * self._block_size
-            self._height = (maze_height + 1) * self._block_size + 20
+            self.width = maze_w * self._block_size + (self._margin * 2)
+            self.height = maze_h * self._block_size + (self._margin * 2) + 20
             try:
-                if self._width > screen_x or self._height > screen_y:
-                    self._block_size = best_window_size(screen_x,
-                                                        screen_y,
-                                                        maze_width,
-                                                        maze_height)
-                    self._width = (maze_width + 1) * self._block_size
-                    self._height = (maze_height + 1) * self._block_size + 20
+                self._block_size = best_window_size(screen_x, screen_y,
+                                                    maze_w, maze_h)
+                self._margin = self._block_size // 3
+                self._wall_thickness = self._block_size // 6
+                self.half_wall = self._wall_thickness // 2
+                self.width = (maze_w * self._block_size) + (self._margin * 2)
+                self.height = maze_h * self._block_size + 20 + self._margin * 2
+                if self.width < 280:
+                    self.height += 40
+                elif self.width < 510:
+                    self.height += 20
+                if self.height >= screen_y:
+                    raise Exception("Screen can't fit the maze with key_info")
             except Exception as err:
                 raise err
-            self._margin = self._block_size // 3
-            self._wall_thickness = self._block_size // 6
-            self.half_wall = self._wall_thickness // 2
             self.window = self.mlx.mlx_new_window(
                 self.ptr,
-                self._width,
-                self._height,
+                self.width,
+                self.height,
                 self._name
             )
             self.mlx.mlx_clear_window(self.ptr, self.window)
@@ -110,14 +119,43 @@ class Window():
             raise Exception(f"Initializing window: {err}")
 
     def put_key_info(self) -> None:
-        """Put the keys info (string) on the bottom of the screen"""
-
+        """Put the keys info (string) on the bottom of the screen,
+        accordingly to window size"""
         try:
-            self.mlx.mlx_string_put(self.ptr, self.window,
-                                    self._margin,
-                                    self._height - 20 - (self._margin // 2),
-                                    WHITE,
-                                    "1: Regen; 2: Path; 3: Color; 4: Quit")
+            if self.width >= 510:
+                self.mlx.mlx_string_put(self.ptr, self.window,
+                                        self._margin,
+                                        self.height - 20 - (self._margin // 2),
+                                        WHITE,
+                                        "1: Regen; 2: Creation; " +
+                                        "3: Path; 4: Color; 5: Quit")
+            elif self.width >= 280:
+                self.mlx.mlx_string_put(self.ptr, self.window,
+                                        self._margin,
+                                        self.height - 40 - (self._margin // 2),
+                                        WHITE,
+                                        "1: Regen; 2: Creation;")
+                self.mlx.mlx_string_put(self.ptr, self.window,
+                                        self._margin,
+                                        self.height - 20 - (self._margin // 2),
+                                        WHITE,
+                                        "3: Path; 4: Color; 5: Quit")
+            else:
+                self.mlx.mlx_string_put(self.ptr, self.window,
+                                        self._margin,
+                                        self.height - 60 - (self._margin // 2),
+                                        WHITE,
+                                        "1: Regen; 2: Creation;")
+                self.mlx.mlx_string_put(self.ptr, self.window,
+                                        self._margin,
+                                        self.height - 40 - (self._margin // 2),
+                                        WHITE,
+                                        "3: Path; 4: Color;")
+                self.mlx.mlx_string_put(self.ptr, self.window,
+                                        self._margin,
+                                        self.height - 20 - (self._margin // 2),
+                                        WHITE,
+                                        "5: Quit")
         except Exception as err:
             raise Exception(f"Putting key_info: {err}")
 
@@ -186,24 +224,43 @@ class Window():
                 self.prog.recursive_algorithm()
                 self._show_path = False
                 self.mlx.mlx_clear_window(self.ptr, self.window)
-                put_maze(self)
                 self.put_key_info()
+                put_maze(self)
+                output = OutputFile(self.prog.pairs)
+                output.open_and_write(self.prog.maze.maze, self.prog.path_str)
             except Exception as err:
                 print(f"Generating new maze: {err}")
         elif key_num == TWO or key_num == NUM_TWO:
+            print(f"Show maze creation with key: {key_num}")  # debugg
+            try:
+                self.prog.empty_maze()
+                self.mlx.mlx_clear_window(self.ptr, self.window)
+                self.put_key_info()
+                put_maze(self)
+                self.mlx.mlx_sync(self.ptr, 3, self.window)
+                self.slow_maze = self.prog.maze.maze
+                if self.prog.pairs["ALGORITHM"] == 'both':
+                    self.prog.prim_algorithm(2, self)
+                self.prog.recursive_algorithm(2, self)
+                self._show_path = False
+                output = OutputFile(self.prog.pairs)
+                output.open_and_write(self.prog.maze.maze, self.prog.path_str)
+            except Exception as err:
+                print(f"Generating new maze: {err}")
+        elif key_num == THREE or key_num == NUM_THREE:
             print(f"Hiding/Showing path with key: {key_num}")  # debugg
             try:
                 self.path_handler()
             except Exception as err:
                 print(f"Error trying to show/hide path: {err}")
-        elif key_num == THREE or key_num == NUM_THREE:
+        elif key_num == FOUR or key_num == NUM_FOUR:
             print(f"Changing maze colors with key: {key_num}")  # debugg
             try:
                 self.change_color()
                 put_maze(self)
             except Exception as err:
                 print(f"Changing wall's colors: {err}")
-        elif key_num == ESC or key_num == FOUR or key_num == NUM_FOUR:
+        elif key_num == ESC or key_num == FIVE or key_num == NUM_FIVE:
             print(f"Quiting in key_handler with key: {key_num}")  # debugg
             self.close_window(None)
         else:  # debuug

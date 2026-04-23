@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 
 from window import Window
-from valid_output import OutputFile
 from time import sleep
+from image_data import ImgData
+
+BLACK = 0x000000ff
 
 NORTH = 1
 EAST = 2
@@ -112,7 +114,7 @@ def show_path(win: Window) -> None:
                 line = y + win._margin
                 win.mlx.mlx_put_image_to_window(
                     win.ptr, win.window, win.images.up_line.img,
-                    x + win._margin + (win.half_wall) + col,
+                    x + win._margin + win.half_wall + col,
                     line + win._wall_thickness
                 )
             x += win._block_size
@@ -121,13 +123,108 @@ def show_path(win: Window) -> None:
                 line = y + win._margin
                 win.mlx.mlx_put_image_to_window(
                     win.ptr, win.window, win.images.up_line.img,
-                    x + win._margin - (win.half_wall) + col,
+                    x + win._margin - win.half_wall + col,
                     line + win._wall_thickness
                 )
             x -= win._block_size
         # Makes sure that image is put before put another
         win.mlx.mlx_sync(win.ptr, 3, win.window)
         sleep(pause)
+
+
+def put_north(win: Window, col: int, row: int) -> None:
+    """
+    Put the north wall on the map coordinates.
+
+    Args:
+        win: Class with all the data from the program.
+        col: Maze collum to put the wall.
+        row: Maze row to put the wall.
+    """
+
+    win.mlx.mlx_put_image_to_window(
+        win.ptr,
+        win.window,
+        win.walls.north.img,
+        col * win._block_size + win._margin - win.half_wall,
+        row * win._block_size + win._margin
+    )
+
+
+def put_south(win: Window, col: int, row: int) -> None:
+    """
+    Put the south wall on the map coordinates.
+
+    Args:
+        win: Class with all the data from the program.
+        col: Maze collum to put the wall.
+        row: Maze row to put the wall.
+    """
+
+    win.mlx.mlx_put_image_to_window(
+        win.ptr,
+        win.window,
+        win.walls.south.img,
+        col * win._block_size + win._margin - win.half_wall,
+        row * win._block_size + win._margin
+    )
+
+
+def put_east(win: Window, col: int, row: int) -> None:
+    """
+    Put the east wall on the map coordinates.
+
+    Args:
+        win: Class with all the data from the program.
+        col: Maze collum to put the wall.
+        row: Maze row to put the wall.
+    """
+
+    win.mlx.mlx_put_image_to_window(
+        win.ptr,
+        win.window,
+        win.walls.east.img,
+        col * win._block_size + win._margin - win.half_wall,
+        row * win._block_size + win._margin
+    )
+
+
+def put_west(win: Window, col: int, row: int) -> None:
+    """
+    Put the west wall on the map coordinates.
+
+    Args:
+        win: Class with all the data from the program.
+        col: Maze collum to put the wall.
+        row: Maze row to put the wall.
+    """
+
+    win.mlx.mlx_put_image_to_window(
+        win.ptr,
+        win.window,
+        win.walls.west.img,
+        col * win._block_size + win._margin - win.half_wall,
+        row * win._block_size + win._margin
+    )
+
+
+def put_42_cell(win: Window, col: int, row: int) -> None:
+    """
+    Put the 42 display cell's in white
+
+    Args:
+        win: Class with all the data from the program.
+        col: Maze collum to fill the center.
+        row: Maze row to fill the center.
+    """
+
+    win.mlx.mlx_put_image_to_window(
+        win.ptr,
+        win.window,
+        win.images.school.img,
+        col * win._block_size + win._margin - win.half_wall,
+        row * win._block_size + win._margin
+    )
 
 
 def put_maze(win: Window) -> None:
@@ -137,96 +234,7 @@ def put_maze(win: Window) -> None:
     Output the maze to the maze.txt file
     """
 
-    def put_north(win: Window, col: int, row: int) -> None:
-        """
-        Put the north wall on the map coordinates.
-
-        Args:
-            win: Class with all the data from the program.
-            col: Maze collum to put the wall.
-            row: Maze row to put the wall.
-        """
-
-        win.mlx.mlx_put_image_to_window(
-            win.ptr,
-            win.window,
-            win.walls.north.img,
-            col * win._block_size + (win._margin) - (win.half_wall),
-            row * win._block_size + (win._margin)
-        )
-
-    def put_south(win: Window, col: int, row: int) -> None:
-        """
-        Put the south wall on the map coordinates.
-
-        Args:
-            win: Class with all the data from the program.
-            col: Maze collum to put the wall.
-            row: Maze row to put the wall.
-        """
-
-        win.mlx.mlx_put_image_to_window(
-            win.ptr,
-            win.window,
-            win.walls.south.img,
-            col * win._block_size + (win._margin) - (win.half_wall),
-            row * win._block_size + (win._margin)
-        )
-
-    def put_east(win: Window, col: int, row: int) -> None:
-        """
-        Put the east wall on the map coordinates.
-
-        Args:
-            win: Class with all the data from the program.
-            col: Maze collum to put the wall.
-            row: Maze row to put the wall.
-        """
-
-        win.mlx.mlx_put_image_to_window(
-            win.ptr,
-            win.window,
-            win.walls.east.img,
-            col * win._block_size + (win._margin) - (win.half_wall),
-            row * win._block_size + (win._margin)
-        )
-
-    def put_west(win: Window, col: int, row: int) -> None:
-        """
-        Put the west wall on the map coordinates.
-
-        Args:
-            win: Class with all the data from the program.
-            col: Maze collum to put the wall.
-            row: Maze row to put the wall.
-        """
-
-        win.mlx.mlx_put_image_to_window(
-            win.ptr,
-            win.window,
-            win.walls.west.img,
-            col * win._block_size + (win._margin) - (win.half_wall),
-            row * win._block_size + (win._margin)
-        )
-
-    def put_42_cell(win: Window, col: int, row: int) -> None:
-        """
-        Put the 42 display cell's in white
-
-        Args:
-            win: Class with all the data from the program.
-            col: Maze collum to fill the center.
-            row: Maze row to fill the center.
-        """
-
-        win.mlx.mlx_put_image_to_window(
-            win.ptr,
-            win.window,
-            win.images.school.img,
-            col * win._block_size + (win._margin) - (win.half_wall),
-            row * win._block_size + (win._margin)
-        )
-
+    put_entry_exit(win)
     maze = win.prog.maze.maze
     row = 0
     # Makes sure that image is put before put another
@@ -246,9 +254,6 @@ def put_maze(win: Window) -> None:
                 put_west(win, col, row)
             col += 1
         row += 1
-    put_entry_exit(win)
-    output = OutputFile(win.prog.pairs)
-    output.open_and_write(maze, win.prog.path_str)
 
 
 def put_entry_exit(win: Window) -> None:
@@ -271,3 +276,107 @@ def put_entry_exit(win: Window) -> None:
         win.ptr, win.window, win.images.exit.img,
         exit_x + win._margin - win.half_wall, exit_y
         )
+
+
+def put_cell(win: Window, y: int, x: int) -> None:
+    """
+    If cell is on map puts the walls from the position y,x at screen,
+    first clearing the location with a black background.
+    Then check the cells around that might have it's wall chipped to put too.
+
+    Args:
+        win: Class with all the data of the program.
+        y: The line of the coordinate.
+        x: The collum of the corrdinate.
+    """
+
+    def check_cells_around(win: Window, x: int, y: int) -> None:
+        """
+        Check the 4 cells on the edges around, accordingly to the walls that
+        the current cell has, in order to fix a wall that might be chipped
+
+        Args:
+            win: Class with all the data of the program.
+            y: The line of the coordinate.
+            x: The collum of the corrdinate.
+        """
+        def is_on_map(win: Window, col: int, row: int) -> bool:
+            """
+            Checks if given coordinates are inside of the map.
+
+            Args:
+                win: Class with all the data of the program.
+                y: The line of the coordinate.
+                x: The collum of the corrdinate.
+
+            Return: True if is on the map, False if not
+            """
+            if row < 0 or row >= win.prog.maze.height:
+                return False
+            if col < 0 or col >= win.prog.maze.width:
+                return False
+            return True
+
+        try:
+            cell = win.slow_maze[y][x]
+            if cell ^ NORTH:
+                if cell ^ WEST and is_on_map(win, x-1, y-1):  # Top left
+                    check = win.slow_maze[y-1][x-1]
+                    if check & EAST:
+                        put_east(win, x-1, y-1)
+                    elif check & SOUTH:
+                        put_south(win, x-1, y-1)
+                if cell ^ EAST and is_on_map(win, x+1, y-1):  # Top right
+                    check = win.slow_maze[y-1][x+1]
+                    if check & WEST:
+                        put_west(win, x+1, y-1)
+                    elif check & SOUTH:
+                        put_south(win, x+1, y-1)
+            if cell ^ SOUTH:
+                if cell ^ WEST and is_on_map(win, x-1, y+1):  # Bottom left
+                    check = win.slow_maze[y+1][x-1]
+                    if check & EAST:
+                        put_east(win, x-1, y+1)
+                    elif check & NORTH:
+                        put_north(win, x-1, y+1)
+                if cell ^ EAST and is_on_map(win, x+1, y+1):  # Bottom right
+                    check = win.slow_maze[y+1][x+1]
+                    if check & WEST:
+                        put_west(win, x+1, y+1)
+                    elif check & NORTH:
+                        put_north(win, x+1, y+1)
+        except Exception as err:
+            raise Exception(f"checking cells around {y, x}: {err}")
+
+    try:
+        clear_img = ImgData()
+        clear_img.initiate_data(
+            win.mlx.mlx_new_image(win.ptr,
+                                  win._block_size + win._wall_thickness,
+                                  win._block_size + win._wall_thickness),
+            win.mlx,
+            win._block_size + win._wall_thickness,
+            win._block_size + win._wall_thickness)
+        clear_img.full_fill(BLACK, win)
+    except Exception as err:
+        print(f"Couldn't create clear image: {err}")
+    try:
+        win.mlx.mlx_put_image_to_window(
+            win.ptr, win.window, clear_img.img,
+            x * win._block_size + win._margin - win.half_wall,
+            y * win._block_size + win._margin
+        )
+        put_entry_exit(win)
+        win.mlx.mlx_sync(win.ptr, 3, win.window)
+        cell = win.slow_maze[y][x]
+        if cell & NORTH:
+            put_north(win, x, y)
+        if cell & SOUTH:
+            put_south(win, x, y)
+        if cell & EAST:
+            put_east(win, x, y)
+        if cell & WEST:
+            put_west(win, x, y)
+        check_cells_around(win, x, y)
+    except Exception as err:
+        print(f"Error putting cell: {err}")

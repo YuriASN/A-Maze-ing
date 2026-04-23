@@ -14,6 +14,7 @@ Classes:
 import random
 import time
 from print_ascii import Display
+from typing import Any
 
 
 class Algorithm:
@@ -216,14 +217,16 @@ class AlgorithmPrim(Algorithm):
         """
         super().__init__(grid, entry, exit, seed, path)
 
-    def first_path(self, animated: bool = False) -> list[list[int]]:
+    def first_path(self, animated: int = 0,
+                   win: Any = None) -> list[list[int]]:
         """Generate path from entry to exit using randomized path finding.
 
         Finds a valid path through maze using a try-and-error approach with
         backtracking until a complete path is found.
 
         Args:
-            animated (bool): If True, display animation of path generation.
+            animated: If isn't 0, display animation of path generation,
+            using 1 for ascii and 2 for mlx.
 
         Returns:
             list[list[int]]: Complete maze grid with solved path.
@@ -249,10 +252,17 @@ class AlgorithmPrim(Algorithm):
                 x = self.entry[1]
                 try_grid = [row[:] for row in self.grid]
                 dir = []
-            if animated:
-                time.sleep(0.25)
+            if animated == 1:
+                time.sleep(0.1)
                 Display(try_grid, self.entry, self.exit,
                         self.path_str).render(position=(y, x))
+            elif animated == 2:
+                from put_maze import put_cell  #fix proper circular import
+                for row in range(win.prog.maze.height):
+                    for col in range(win.prog.maze.width):
+                        if win.slow_maze[row][col] != try_grid[row][col]:
+                            win.slow_maze[row][col] = try_grid[row][col]
+                            put_cell(win, row, col)
         self.add_remove_walls(try_grid, y, x, dir, last=True)
         self.save_path(dir)
         self.path = dir
@@ -283,7 +293,8 @@ class AlgorithmRecursive(Algorithm):
         """
         super().__init__(grid, entry, exit, seed, path)
 
-    def create_all_maze(self, animated: bool = False) -> list[list[int]]:
+    def create_all_maze(self, animated: int = 0,
+                        win: Any = None) -> list[list[int]]:
         """Complete maze by filling all unvisited cells.
 
         Recursively explores and carves passages through all unvisited cells,
@@ -291,7 +302,8 @@ class AlgorithmRecursive(Algorithm):
         and valid maze structure.
 
         Args:
-            animated (bool): If True, display animation of maze generation.
+            animated: If isn't 0, display animation of maze generation,
+            using 1 for ascii and 2 for mlx.
 
         Returns:
             list[list[int]]: Complete fully-carved maze grid.
@@ -334,10 +346,17 @@ class AlgorithmRecursive(Algorithm):
                 dy, dx = moves[try_path.pop(0)]
                 y += dy
                 x += dx
-            if animated:
-                time.sleep(0.25)
+            if animated == 1:
+                time.sleep(0.1)
                 Display(try_grid, self.entry, self.exit,
                         '').render(position=(y, x))
+            elif animated == 2:
+                from put_maze import put_cell  #Fix proper circular import
+                for row in range(win.prog.maze.height):
+                    for col in range(win.prog.maze.width):
+                        if win.slow_maze[row][col] != try_grid[row][col]:
+                            win.slow_maze[row][col] = try_grid[row][col]
+                            put_cell(win, row, col)
         for i in range(len(try_grid)):
             for j in range(len(try_grid[i])):
                 self.grid[i][j] = try_grid[i][j]
