@@ -1,13 +1,13 @@
 """Maze generation algorithms implementation.
 
 This module provides implementations of maze generation algorithms including
-Prim's algorithm for initial path creation and recursive backtracking for
+Wilson's algorithm for initial path creation and recursive backtracking for
 filling the remaining maze space. Both algorithms ensure valid, connected
 mazes.
 
 Classes:
     Algorithm: Base class providing common maze generation utilities.
-    AlgorithmPrim: Implements Prim's algorithm for maze generation.
+    AlgorithmWilson: Implements Wilson's algorithm for maze generation.
     AlgorithmRecursive: Implements recursive backtracking for maze completion.
 """
 
@@ -195,10 +195,10 @@ class Algorithm:
             try_grid[y][x] -= walls
 
 
-class AlgorithmPrim(Algorithm):
-    """Prim's algorithm for finding initial maze path.
+class AlgorithmWilson(Algorithm):
+    """Wilson's algorithm for finding initial maze path.
 
-    Generates a random path from entry to exit using Prim's algorithm.
+    Generates a random path from entry to exit using Wilson's algorithm.
     This path guarantees connectivity and is then used as the basis for
     completing the rest of the maze with recursive backtracking.
     """
@@ -206,7 +206,7 @@ class AlgorithmPrim(Algorithm):
     def __init__(self, grid: list[list[int]], entry: tuple[int, int],
                  exit: tuple[int, int], seed: str,
                  path: list[int] = []) -> None:
-        """Initialize Prim's algorithm instance.
+        """Initialize Wilson's algorithm instance.
 
         Args:
             grid (list[list[int]]): Initial maze grid structure.
@@ -257,7 +257,7 @@ class AlgorithmPrim(Algorithm):
                 Display(try_grid, self.entry, self.exit,
                         self.path_str).render(position=(y, x))
             elif animated == 2:
-                from ..screen_output.put_maze import put_cell  #Fix proper circular import
+                from ..screen_output import put_cell
                 for row in range(win.prog.maze.height):
                     for col in range(win.prog.maze.width):
                         if win.slow_maze[row][col] != try_grid[row][col]:
@@ -285,11 +285,11 @@ class AlgorithmRecursive(Algorithm):
         """Initialize recursive backtracking algorithm instance.
 
         Args:
-            grid (list[list[int]]): Maze grid with initial path from Prim.
+            grid (list[list[int]]): Maze grid with initial path from Wilson.
             entry (tuple[int, int]): Entry coordinates as (y, x).
             exit (tuple[int, int]): Exit coordinates as (y, x).
             seed (str): Random seed for reproducibility.
-            path (list[int]): Initial path from Prim's algorithm or empty.
+            path (list[int]): Initial path from Wilson's algorithm or empty.
         """
         super().__init__(grid, entry, exit, seed, path)
 
@@ -351,7 +351,7 @@ class AlgorithmRecursive(Algorithm):
                 Display(try_grid, self.entry, self.exit,
                         '').render(position=(y, x))
             elif animated == 2:
-                from ..screen_output.put_maze import put_cell  #Fix proper circular import
+                from ..screen_output import put_cell
                 for row in range(win.prog.maze.height):
                     for col in range(win.prog.maze.width):
                         if win.slow_maze[row][col] != try_grid[row][col]:

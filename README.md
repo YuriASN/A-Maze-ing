@@ -1,8 +1,8 @@
-*This project has been created as part of the 42 curriculum by vaalexan, Yuri.*
+*This project has been created as part of the 42 curriculum by vaalexan, ysantos-.*
 
 ## Description
 
-**A-Maze-ing** is a Python-based maze generator that creates perfect mazes using advanced algorithms (Prim's algorithm combined with recursive backtracking). The project generates mazes from configuration files, validates the output, and provides both ASCII terminal visualization and graphical display using the MiniLibX library.
+**A-Maze-ing** is a Python-based maze generator that creates perfect mazes using advanced algorithms (Wilson's algorithm combined with recursive backtracking). The project generates mazes from configuration files, validates the output, and provides both ASCII terminal visualization and graphical display using the MiniLibX library.
 
 ### Key Features
 - Random maze generation with seed support for reproducibility
@@ -19,14 +19,14 @@
 
 ## Instructions
 
-### Installation & Setup
+### Installation & Setup - ---------------------------------------MELHORAR !!!
 
 ```bash
 # Clone the repository
 git clone https://github.com/vaalexan/A-Maze-ing.git
 cd A-Maze-ing/read_config_final
 
-# Install dependencies (optional, project uses standard library)
+# Install dependencies
 make install
 
 # Build (if using reusable package)
@@ -60,7 +60,7 @@ Once the program starts, you can:
 1. **Re-generate a new maze** - Creates a fresh maze with current settings
 2. **Re-generate with animation** - Shows step-by-step maze generation
 3. **Show/Hide path** - Toggle visibility of the solution path
-4. **Show path step-by-step** - Animate the solution with delays
+4. **Show path step-by-step** - Animate the solution path with delays
 5. **Rotate maze colors** - Cycle through different color schemes
 6. **Quit** - Exit the program
 
@@ -113,7 +113,7 @@ SEED=42
 ALGORITHM=recursive
 
 # Optional: Display mode
-DISPLAY=ascii
+DISPLAY=mlx
 
 # Comments start with #
 # This is ignored by the parser
@@ -123,19 +123,19 @@ DISPLAY=ascii
 
 ## Maze Generation Algorithm
 
-### Algorithm Choice: **Prim's Algorithm + Recursive Backtracking**
+### Algorithm Choice: **Wilson's Algorithm + Recursive Backtracking**
 
 #### How It Works
 
-1. **Prim's Algorithm Phase**
-   - Generates the initial path from entry to exit using randomized Prim's algorithm
+1. **Wilson's Algorithm Phase**
+   - Generates the initial path from entry to exit using randomized Wilson's algorithm
    - Ensures connectivity and creates a valid entry-exit route
    - Supports seeded randomization for reproducible results
 
 2. **Recursive Backtracking Phase**
    - Completes the remaining maze cells using depth-first recursive backtracking
    - Creates a fully connected maze with no isolated cells
-   - Combines with Prim's solution for perfect maze generation
+   - Combines with Wilson's solution for perfect maze generation
 
 #### Why This Algorithm?
 
@@ -152,18 +152,11 @@ DISPLAY=ascii
 - Memory-efficient (operates directly on grid)
 - Suitable for real-time generation and animation
 
-#### Comparison with Alternatives
 
-| Algorithm | Pros | Cons |
-|-----------|------|------|
-| **Prim's + Recursive** | Fast, perfect mazes, good aesthetics | Moderate complexity to implement |
-| Kruskal's Algorithm | Simple to understand | Slower, less visual control |
-| Recursive Backtracking Only | Very simple | Can be slow for large mazes |
-| Depth-First Search | Clean code | Limited to simple patterns |
 
 ---
 
-## Code Reusability
+## Code Reusability - ---------------------MELHORAR !!!
 
 ### Reusable Module: `mazegen`
 
@@ -184,7 +177,7 @@ pip install dist/mazegen-1.0.0-py3-none-any.whl
 
 ```python
 from mazegen import MazeGenerator
-from mazegen.algoritms import AlgorithmPrim, AlgorithmRecursive
+from mazegen.algoritms import AlgorithmWilson, AlgorithmRecursive
 from mazegen.create_maze import Maze
 
 # Initialize maze generator
@@ -194,14 +187,14 @@ generator = MazeGenerator()
 maze = Maze(width=20, height=15)
 maze.create_42()
 
-# Generate path using Prim's algorithm
-prim = AlgorithmPrim(
+# Generate path using Wilson's algorithm
+wilson = AlgorithmWilson(
     grid=maze.maze,
     entry=(0, 0),
     exit=(19, 14),
     seed="42"
 )
-path = prim.first_path(animated=False)
+path = wilson.first_path(animated=False)
 
 # Complete maze with recursive backtracking
 recursive = AlgorithmRecursive(
@@ -209,7 +202,7 @@ recursive = AlgorithmRecursive(
     entry=(0, 0),
     exit=(19, 14),
     seed="42",
-    path=prim.path
+    path=wilson.path
 )
 complete_maze = recursive.create_all_maze(animated=False)
 
@@ -220,8 +213,8 @@ print(f"Solution path: {recursive.path_str}")  # e.g., "EESSWWN..."
 #### Key Classes
 
 - **`Maze`** - Initializes empty maze with exterior walls
-- **`AlgorithmPrim`** - Generates initial path from entry to exit
-- **`AlgorithmRecursive`** - Completes remaining maze structure
+- **`AlgorithmWilson`** - Generates initial path from entry to exit
+- **`AlgorithmRecursive`** - Generates or completes remaining maze structure
 - **`ReadConfig`** - Parses and validates configuration files
 - **`OutputFile`** - Writes maze to hexadecimal format
 
@@ -241,24 +234,25 @@ print(f"Solution path: {recursive.path_str}")  # e.g., "EESSWWN..."
 
 | Name | Login | Role | Responsibilities |
 |------|-------|------|------------------|
-| vaalexan | vaalexan | Core Developer | Maze algorithms, configuration parsing, refactoring |
-| Yuri Augusto Santos Nunes | Yuri ASN | Lead Developer | Initial architecture, MLX display, path finding |
+| Vasco Jorge Alexandre | vaalexan | Core Developer | Maze algorithms, configuration parsing |
+| Yuri Augusto Santos Nunes | ysantos- | Lead Developer | Initial architecture, MLX display |
 
 ### Development Timeline
 
 #### Phase 1: Planning & Setup
 - Defined maze generation requirements
 - Designed configuration file format
-- Chose Prim's + Recursive Backtracking algorithms
+- Chose Wilson's + Recursive Backtracking algorithms
 
 #### Phase 2: Core Implementation
+- Built ASCII terminal rendering in a simple format
 - Implemented Maze class and wall management
-- Developed Prim's algorithm for path finding
+- Developed Wilson's algorithm for path finding
 - Implemented recursive backtracking for maze completion
 - Created configuration file parser and validator
 
 #### Phase 3: Visualization & Output
-- Built ASCII terminal rendering
+- Imporve ASCII terminal rendering to include new options
 - Implemented hexadecimal output format
 - Added MLX graphical display support
 - Created interactive menu system
@@ -275,13 +269,14 @@ print(f"Solution path: {recursive.path_str}")  # e.g., "EESSWWN..."
 - **Problem**: Ensuring neighboring cells have coherent walls
 - **Solution**: Implemented bit-flag wall system with synchronized updates
 
-#### Challenge 2: Path Finding
-- **Problem**: Finding valid path with complex wall configurations
-- **Solution**: Combined Prim's for initial path + recursive backtracking for completion
+#### Challenge 2: Path Finding and Saving
+- **Problem**: Finding valid path with complex wall configurations, and save in a safe variable
+- **Solution**: Combined Wilson's for initial path + recursive backtracking for completion, ensuring that the path was not overwrite
 
-#### Challenge 3: Perfect Maze Support
-- **Problem**: Guaranteeing single solution path
-- **Solution**: Prim's algorithm generates spanning tree guarantee
+
+#### Challenge 3: Dependencies and Import
+- **Problem**: Guaranteeing that the program runs in a close enviroment and that it can be imported
+- **Solution**: -----------------------------------------------SOLUTION
 
 ### What Worked Well
 
@@ -295,68 +290,44 @@ print(f"Solution path: {recursive.path_str}")  # e.g., "EESSWWN..."
 ### What Could Be Improved
 
 ⚠️ Could add more maze generation algorithms  
-⚠️ MLX display could use advanced graphics  
 ⚠️ Performance optimization for very large mazes  
-⚠️ Could add maze solving animations  
-⚠️ Test coverage could be more comprehensive  
 
 ### Development Tools Used
 
 - **Git** - Version control and collaboration
-- **GitHub Copilot** - Code generation and assistance
+- **GitHub Copilot** - DocStrings and READMe file
 - **flake8** - Code style checking
 - **mypy** - Static type checking
 - **Python 3.10+** - Programming language
-- **MiniLibX** - Graphics library (optional)
-
+- **MiniLibX** - Graphics library
 ---
 
-## Resources
+## Resources ------------------------------------  MELHORAR!!!
 
 ### Maze Generation Algorithms
-- [Prim's Algorithm](https://en.wikipedia.org/wiki/Prim%27s_algorithm) - Wikipedia
-- [Recursive Backtracking](https://en.wikipedia.org/wiki/Maze_generation_algorithm#Recursive_backtracker) - Wikipedia
-- [Perfect Mazes & Spanning Trees](https://en.wikipedia.org/wiki/Maze_generation_algorithm#Spanning_tree) - Graph theory connection
+- [explanatory video](https://youtu.be/4L7BDRmH4cM?t=82) - Youtube
 
 ### Python Best Practices
-- [PEP 257 - Docstrings](https://pep257.pycqa.org/)
-- [PEP 484 - Type Hints](https://www.python.org/dev/peps/pep-0484/)
-- [flake8 Guide](https://flake8.pycqa.org/)
-- [mypy Documentation](https://mypy.readthedocs.io/)
+- [PEP 257 - Docstrings](https://peps.python.org/pep-0257/)
 
 ### Project References
 - [42 School Curriculum](https://42.fr/)
 - [MiniLibX Library](https://github.com/42Paris/minilibx-linux)
-- [Hexadecimal Wall Encoding](https://en.wikipedia.org/wiki/Hexadecimal)
 
 ### AI Usage in This Project
 
 **GitHub Copilot** was used strategically for:
 
-1. **Code Generation** (20%)
-   - Generated initial function skeletons
-   - Created boilerplate configuration parsing code
-   - Suggested optimal data structure usage
-
-2. **Documentation** (40%)
+1. **Documentation** (40%)
    - Generated docstrings (reviewed and validated by team)
-   - Created type hint suggestions
    - Wrote comprehensive README sections
 
-3. **Debugging** (15%)
-   - Suggested fixes for wall coherence issues
-   - Identified type mismatches
-   - Proposed optimization patterns
-
-4. **Testing** (10%)
-   - Generated test cases for edge cases
-   - Suggested validation logic
-   - Proposed error handling patterns
-
-5. **Refactoring** (15%)
-   - Suggested code organization improvements
-   - Proposed modular structure
-   - Identified redundant code sections
+2. **Instalactiom** (x%) ------------------------------------------MELHORAR!!!!!
+   - some 
+5. **Clarify doubts**
+   - Bit operations and manipulation
+   - Instalation of dependencies
+   - Import class
 
 **Important**: All AI-generated code was reviewed, tested, and validated by the human developers before integration. We understand the algorithm logic completely and can explain all design decisions.
 
@@ -368,26 +339,6 @@ This project is part of the 42 curriculum and follows the school's academic hono
 
 ---
 
-## How to Build and Install the Reusable Package
-
-```bash
-cd /workspaces/A-Maze-ing
-
-# Install build tools
-pip install wheel setuptools
-
-# Build the package
-python setup.py sdist bdist_wheel
-
-# Install locally
-pip install dist/mazegen-1.0.0-py3-none-any.whl
-
-# Use in another project
-from mazegen import MazeGenerator
-from mazegen.create_maze import Maze
-```
-
----
 
 **Last Updated**: April 2026  
 **Version**: 2.1  

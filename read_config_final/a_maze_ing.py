@@ -8,7 +8,7 @@ Modules imported:
     - ReadConfig: Configuration file parsing and validation
     - Display: ASCII maze visualization
     - Maze: Maze data structure initialization
-    - AlgorithmPrim: Prim's maze generation algorithm
+    - AlgorithmWilson: Wilson's maze generation algorithm
     - AlgorithmRecursive: Recursive backtracking maze generation algorithm
     - OutputFile: File output for maze data
 """
@@ -17,9 +17,8 @@ from typing import Any, Dict
 from read_input import ReadConfig
 from print_ascii import Display
 from create_maze import Maze
-from algoritms import AlgorithmPrim, AlgorithmRecursive
+from algoritms import AlgorithmWilson, AlgorithmRecursive
 from valid_output import OutputFile
-import sys
 
 
 class MazeGenerator:
@@ -81,21 +80,21 @@ class MazeGenerator:
         self.path = []
         self.path_str = ""
 
-    def prim_algorithm(self, animation: int = 0, win: Any = None) -> None:
-        """Generate maze path using Prim's algorithm.
+    def wilson_algorithm(self, animation: int = 0, win: Any = None) -> None:
+        """Generate maze path using Wilson's algorithm.
 
-        Runs Prim's algorithm to find a path from entry to exit. Can optionally
+        Runs Wilson's algorithm to find a path from entry to exit. Can optionally
         display animation of the generation process.
 
         Args:
             animation (bool): If True, display step-by-step
                               animation of path generation.
         """
-        prim = AlgorithmPrim(self.maze.maze, self.pairs['ENTRY'],
+        wilson = AlgorithmWilson(self.maze.maze, self.pairs['ENTRY'],
                              self.pairs['EXIT'], self.pairs['SEED'])
-        prim.first_path(animation, win)
-        self.path_str = prim.path_str
-        self.path = prim.path
+        wilson.first_path(animation, win)
+        self.path_str = wilson.path_str
+        self.path = wilson.path
 
     def recursive_algorithm(self, animation: int = 0, win: Any = None) -> None:
         """Complete the maze using recursive backtracking algorithm.
@@ -133,7 +132,7 @@ class MazeGenerator:
             show = False
             self.empty_maze()
             if self.pairs['ALGORITHM'] == 'both':
-                self.prim_algorithm(animation)
+                self.wilson_algorithm(animation)
             self.recursive_algorithm(animation)
             display = True
             while run and display:
@@ -179,7 +178,7 @@ class MazeGenerator:
         Loads configuration, validates it, and runs the maze generator with
         the appropriate display mode (ASCII or MLX).
         """
-        from ..screen_output.window import display_mlx  #fix proper circular import
+        from ..screen_output import display_mlx  #fix proper circular import
         if self.check_pairs():
             if self.pairs['DISPLAY'] == 'ascii':
                 self.run_ascii()
