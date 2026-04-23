@@ -1,4 +1,4 @@
-*This project has been created as part of the 42 curriculum by vaalexan, Yuri.*
+*This project has been created as part of the 42 curriculum by vaalexan, ysantos-.*
 
 ## Description
 
@@ -8,11 +8,11 @@
 - Random maze generation with seed support for reproducibility
 - Perfect maze generation (single path between entry and exit)
 - Configuration file-based system for maze customization
-- ASCII terminal rendering with interactive controls
+- ASCII terminal or window rendering with interactive controls
+- Different color options and display of the creation of the maze and path
 - Hexadecimal output format for maze storage
 - Automatic pathfinding from entry to exit
 - Special "42" pattern embedded in every maze
-- Multiple display modes and color options
 - Modular, reusable code structure
 
 ---
@@ -21,37 +21,78 @@
 
 ### Installation & Setup
 
+Is recommended to make the installation on a python virtual enviroment, as dependencies will be installed. The creation and usage of a virtual enviroment is described below.
+
 ```bash
 # Clone the repository
-git clone https://github.com/vaalexan/A-Maze-ing.git
-cd A-Maze-ing/read_config_final
+git clone https://github.com/vaalexan/a-maze-ing.git
+cd a-maze-ing
 
-# Install dependencies (optional, project uses standard library)
+#Create the virtual enviroment
+python3 -m venv venv
+
+#Activate the enviroment
+source ./venv/bin/activate
+
+# Install dependencies
 make install
 
-# Build (if using reusable package)
-python -m pip install wheel twine
-python setup.py sdist bdist_wheel
+# Build (if using reusable package) ???
+python3 -m pip install wheel twine
+python3 setup.py sdist bdist_wheel
 ```
+
+If make install says you're missing libraries, follow the [Mlx Installation](#mlx-installation)  
 
 ### Running the Program
 
 ```bash
 # Standard execution
-python3 a_maze_ing.py config.txt
-
+python3 a_maze_ing.py <your configuration file>
+```
+```bash
 # Using Makefile
 make run
-
+```
+```bash
 # Debug mode
 make debug
-
+```
+```bash
 # Clean temporary files
 make clean
-
+```
+```bash
 # Run linting checks
 make lint    # Basic checks (flake8 + mypy)
 make lint-strict  # Strict checks
+```
+```bash
+#Deactivate the enviroment
+deactivate
+```
+
+### Mlx Installation
+
+The mlx library has some dependencies that has to be installed with `apt`.  
+We will need the following programs:
+
+```bash
+sudo apt install -y make
+sudo apt install -y clang
+sudo apt install -y python3
+sudo apt install -y python3-pip
+sudo apt install -y python3-venv
+```
+
+Download the school's [git repo](https://github.com/42school/mlx_CLXV) and run `./config` to check the libraries that you're missing.  
+Just copy the one that you need from the list bellow and install it.
+
+```bash
+sudo apt install -y libvulkan-dev
+sudo apt install -y libxcb-keysyms1-dev
+sudo apt install -y libbsd-dev
+sudo apt install -y zlib1g-dev
 ```
 
 ### Interactive Menu Options
@@ -96,7 +137,7 @@ The configuration file must be in `KEY=VALUE` format, one pair per line.
 WIDTH=20
 HEIGHT=15
 
-# Entry and exit points
+# Entry and exit points (collumn, line)
 ENTRY=0,0
 EXIT=19,14
 
@@ -176,7 +217,7 @@ The maze generation logic is packaged as a reusable Python module that can be in
 pip install mazegen-1.0.0-py3-none-any.whl
 
 # Or build from source
-python setup.py sdist bdist_wheel
+python3 setup.py sdist bdist_wheel
 pip install dist/mazegen-1.0.0-py3-none-any.whl
 ```
 
@@ -188,7 +229,7 @@ from mazegen.algoritms import AlgorithmPrim, AlgorithmRecursive
 from mazegen.create_maze import Maze
 
 # Initialize maze generator
-generator = MazeGenerator()
+generator = MazeGenerator() #never used????
 
 # Create empty maze
 maze = Maze(width=20, height=15)
@@ -242,7 +283,7 @@ print(f"Solution path: {recursive.path_str}")  # e.g., "EESSWWN..."
 | Name | Login | Role | Responsibilities |
 |------|-------|------|------------------|
 | vaalexan | vaalexan | Core Developer | Maze algorithms, configuration parsing, refactoring |
-| Yuri Augusto Santos Nunes | Yuri ASN | Lead Developer | Initial architecture, MLX display, path finding |
+| Yuri Nunes | ysantos- | Lead Developer | Initial architecture, MLX display, path finding |
 
 ### Development Timeline
 
@@ -326,19 +367,19 @@ print(f"Solution path: {recursive.path_str}")  # e.g., "EESSWWN..."
 
 ### Project References
 - [42 School Curriculum](https://42.fr/)
-- [MiniLibX Library](https://github.com/42Paris/minilibx-linux)
+- [MiniLibX Library](https://github.com/42school/mlx_CLXV)
 - [Hexadecimal Wall Encoding](https://en.wikipedia.org/wiki/Hexadecimal)
 
 ### AI Usage in This Project
 
 **GitHub Copilot** was used strategically for:
 
-1. **Code Generation** (20%)
+1. **Code Generation** (15%)
    - Generated initial function skeletons
    - Created boilerplate configuration parsing code
    - Suggested optimal data structure usage
 
-2. **Documentation** (40%)
+2. **Documentation** (30%)
    - Generated docstrings (reviewed and validated by team)
    - Created type hint suggestions
    - Wrote comprehensive README sections
@@ -353,10 +394,13 @@ print(f"Solution path: {recursive.path_str}")  # e.g., "EESSWWN..."
    - Suggested validation logic
    - Proposed error handling patterns
 
-5. **Refactoring** (15%)
+5. **Refactoring** (10%)
    - Suggested code organization improvements
    - Proposed modular structure
    - Identified redundant code sections
+  
+6. **Window Output** (5%)
+   - Used for rgba and endian comprehension
 
 **Important**: All AI-generated code was reviewed, tested, and validated by the human developers before integration. We understand the algorithm logic completely and can explain all design decisions.
 
@@ -374,13 +418,13 @@ This project is part of the 42 curriculum and follows the school's academic hono
 cd /workspaces/A-Maze-ing
 
 # Install build tools
-pip install wheel setuptools
+python3 -m pip install wheel setuptools
 
 # Build the package
-python setup.py sdist bdist_wheel
+python3 setup.py sdist bdist_wheel
 
 # Install locally
-pip install dist/mazegen-1.0.0-py3-none-any.whl
+python3 -m pip install dist/mazegen-1.0.0-py3-none-any.whl
 
 # Use in another project
 from mazegen import MazeGenerator
