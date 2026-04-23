@@ -67,19 +67,15 @@ class Walls():
             win: The window class with the mlx data needed to create images.
         """
 
-        self.north = ImgData()
-        self.south = ImgData()
-        self.east = ImgData()
-        self.west = ImgData()
         try:
-            self.north.initiate_data(win.mlx.mlx_new_image(win.ptr, img_size,
-                                     img_size), win.mlx, img_size, img_size)
-            self.south.initiate_data(win.mlx.mlx_new_image(win.ptr, img_size,
-                                     img_size), win.mlx, img_size, img_size)
-            self.east.initiate_data(win.mlx.mlx_new_image(win.ptr, img_size,
-                                    img_size), win.mlx, img_size, img_size)
-            self.west.initiate_data(win.mlx.mlx_new_image(win.ptr, img_size,
-                                    img_size), win.mlx, img_size, img_size)
+            self.north = ImgData(win.mlx.mlx_new_image(win.ptr, img_size,
+                                 img_size), win.mlx, img_size, img_size)
+            self.south = ImgData(win.mlx.mlx_new_image(win.ptr, img_size,
+                                 img_size), win.mlx, img_size, img_size)
+            self.east = ImgData(win.mlx.mlx_new_image(win.ptr, img_size,
+                                img_size), win.mlx, img_size, img_size)
+            self.west = ImgData(win.mlx.mlx_new_image(win.ptr, img_size,
+                                img_size), win.mlx, img_size, img_size)
         except Exception as err:
             print(f"Couldn't initiate walls's data: {err}")
         try:

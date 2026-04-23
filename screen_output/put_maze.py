@@ -349,8 +349,7 @@ def put_cell(win: Window, y: int, x: int) -> None:
             raise Exception(f"checking cells around {y, x}: {err}")
 
     try:
-        clear_img = ImgData()
-        clear_img.initiate_data(
+        clear_img = ImgData(
             win.mlx.mlx_new_image(win.ptr,
                                   win._block_size + win._wall_thickness,
                                   win._block_size + win._wall_thickness),

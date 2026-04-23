@@ -24,42 +24,37 @@ class Images():
             wall_size: The size of the walls being used.
         """
 
-        self.entry = ImgData()
-        self.exit = ImgData()
-        self.up_line = ImgData()
-        self.down_line = ImgData()
-        self.clear_up = ImgData()
-        self.clear_down = ImgData()
-        self.school = ImgData()
-
         # Lenght of the image is only in between the walls
         line_lenght = width - wall_size * 2
         try:
-            self.entry.initiate_data(win.mlx.mlx_new_image(
-                win.ptr, width, width), win.mlx, width, width)
-            self.exit.initiate_data(win.mlx.mlx_new_image(
-                win.ptr, width, width), win.mlx, width, width)
-            self.up_line.initiate_data(win.mlx.mlx_new_image(
+            self.entry = ImgData(win.mlx.mlx_new_image(
+                    win.ptr, width, width), win.mlx, width, width)
+            self.exit = ImgData(win.mlx.mlx_new_image(
+                    win.ptr, width, width), win.mlx, width, width)
+            self.up_line = ImgData(win.mlx.mlx_new_image(
                 win.ptr, 1, line_lenght), win.mlx, 1, line_lenght)
-            self.down_line.initiate_data(win.mlx.mlx_new_image(
+            self.down_line = ImgData(win.mlx.mlx_new_image(
                 win.ptr, line_lenght, 1), win.mlx, line_lenght, 1)
-            self.clear_up.initiate_data(win.mlx.mlx_new_image(
+            self.clear_up = ImgData(win.mlx.mlx_new_image(
                 win.ptr, win._block_size, line_lenght),
                 win.mlx, win._block_size, line_lenght)
-            self.clear_down.initiate_data(win.mlx.mlx_new_image(
+            self.clear_down = ImgData(win.mlx.mlx_new_image(
                 win.ptr, line_lenght, win._block_size),
                 win.mlx, line_lenght, win._block_size)
-            self.school.initiate_data(win.mlx.mlx_new_image(
+            self.school = ImgData(win.mlx.mlx_new_image(
                 win.ptr, width, width), win.mlx, width, width)
         except Exception as err:
             print(f"Creating images: {err}")
-        self.entry.fill_center(wall_size, BLUE, win)
-        self.exit.fill_center(wall_size, RED, win)
-        self.school.fill_center(wall_size + 2, WHITE, win)
-        self.up_line.full_fill(SEAGREEN, win)
-        self.down_line.full_fill(SEAGREEN, win)
-        self.clear_up.full_fill(BLACK, win)
-        self.clear_down.full_fill(BLACK, win)
+        try:
+            self.entry.fill_center(wall_size, BLUE, win)
+            self.exit.fill_center(wall_size, RED, win)
+            self.school.fill_center(wall_size + 2, WHITE, win)
+            self.up_line.full_fill(SEAGREEN, win)
+            self.down_line.full_fill(SEAGREEN, win)
+            self.clear_up.full_fill(BLACK, win)
+            self.clear_down.full_fill(BLACK, win)
+        except Exception as err:
+            print(f"Filling images: {err}")
 
     def destroy(self, win: Any) -> None:
         """

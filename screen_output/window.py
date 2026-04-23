@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 from a_maze_ing import MazeGenerator
 from read_config.valid_output import OutputFile
-from mlx import Mlx
 from screen_output.walls import Walls
 from screen_output.images_creation import Images
 from typing import Any
+from mlx import Mlx  # type: ignore
 
 # Key codes
 ESC = 65307
