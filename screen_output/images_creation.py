@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-from image_data import ImgData
+from screen_output.image_data import ImgData
 from typing import Any
 
 # Colors R, G, B, A

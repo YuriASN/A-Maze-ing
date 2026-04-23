@@ -14,11 +14,12 @@ Modules imported:
 """
 
 from typing import Any, Dict
-from read_input import ReadConfig
-from print_ascii import Display
-from create_maze import Maze
-from algoritms import AlgorithmWilson, AlgorithmRecursive
-from valid_output import OutputFile
+from read_config.read_input import ReadConfig
+from read_config.print_ascii import Display
+from read_config.create_maze import Maze
+from read_config.algoritms import AlgorithmWilson, AlgorithmRecursive
+from read_config.valid_output import OutputFile
+import sys
 
 
 class MazeGenerator:
@@ -83,15 +84,15 @@ class MazeGenerator:
     def wilson_algorithm(self, animation: int = 0, win: Any = None) -> None:
         """Generate maze path using Wilson's algorithm.
 
-        Runs Wilson's algorithm to find a path from entry to exit. Can optionally
-        display animation of the generation process.
+        Runs Wilson's algorithm to find a path from entry to exit.
+        Can optionally display animation of the generation process.
 
         Args:
             animation (bool): If True, display step-by-step
                               animation of path generation.
         """
         wilson = AlgorithmWilson(self.maze.maze, self.pairs['ENTRY'],
-                             self.pairs['EXIT'], self.pairs['SEED'])
+                                 self.pairs['EXIT'], self.pairs['SEED'])
         wilson.first_path(animation, win)
         self.path_str = wilson.path_str
         self.path = wilson.path
@@ -178,7 +179,7 @@ class MazeGenerator:
         Loads configuration, validates it, and runs the maze generator with
         the appropriate display mode (ASCII or MLX).
         """
-        from ..screen_output import display_mlx  #fix proper circular import
+        from screen_output.window import display_mlx
         if self.check_pairs():
             if self.pairs['DISPLAY'] == 'ascii':
                 self.run_ascii()

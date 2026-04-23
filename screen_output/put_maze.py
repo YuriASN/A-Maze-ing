@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 
-from window import Window
+from screen_output.window import Window
 from time import sleep
-from image_data import ImgData
+from screen_output.image_data import ImgData
 
 BLACK = 0x000000ff
 

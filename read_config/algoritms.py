@@ -13,7 +13,7 @@ Classes:
 
 import random
 import time
-from print_ascii import Display
+from read_config.print_ascii import Display
 from typing import Any
 
 
@@ -257,7 +257,7 @@ class AlgorithmWilson(Algorithm):
                 Display(try_grid, self.entry, self.exit,
                         self.path_str).render(position=(y, x))
             elif animated == 2:
-                from ..screen_output import put_cell
+                from screen_output.put_maze import put_cell
                 for row in range(win.prog.maze.height):
                     for col in range(win.prog.maze.width):
                         if win.slow_maze[row][col] != try_grid[row][col]:
@@ -351,7 +351,7 @@ class AlgorithmRecursive(Algorithm):
                 Display(try_grid, self.entry, self.exit,
                         '').render(position=(y, x))
             elif animated == 2:
-                from ..screen_output import put_cell
+                from screen_output.put_maze import put_cell
                 for row in range(win.prog.maze.height):
                     for col in range(win.prog.maze.width):
                         if win.slow_maze[row][col] != try_grid[row][col]:
