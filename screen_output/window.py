@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-from a_maze_ing import MazeGenerator
 from read_config.valid_output import OutputFile
 from screen_output.walls import Walls
 from screen_output.images_creation import Images
@@ -62,7 +61,7 @@ def best_window_size(screen_x: int, screen_y: int,
 
 class Window():
 
-    def __init__(self, name: str, program: MazeGenerator) -> None:
+    def __init__(self, name: str, program: Any) -> None:
         """
         Starts the window of the program, carring references of all the data
 
@@ -267,7 +266,7 @@ class Window():
             print(f"Key {key_num} has no action attributed")  # debugg
 
 
-def display_mlx(program: MazeGenerator) -> None:
+def display_mlx(program: Any) -> None:
     """
     Starts the creation of the first maze, creates the window to display it,
     and keeps the loop for key handlers running.

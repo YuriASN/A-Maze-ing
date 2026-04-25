@@ -14,11 +14,8 @@ Modules imported:
 """
 
 from typing import Any, Dict
-from read_config.read_input import ReadConfig
-from read_config.print_ascii import Display
-from read_config.create_maze import Maze
-from read_config.algoritms import AlgorithmWilson, AlgorithmRecursive
-from read_config.valid_output import OutputFile
+from read_config import ReadConfig, Display, Maze, OutputFile, AlgorithmWilson, AlgorithmRecursive
+from screen_output import display_mlx
 import sys
 
 
@@ -179,7 +176,6 @@ class MazeGenerator:
         Loads configuration, validates it, and runs the maze generator with
         the appropriate display mode (ASCII or MLX).
         """
-        from screen_output.window import display_mlx
         if self.check_pairs():
             if self.pairs['DISPLAY'] == 'ascii':
                 self.run_ascii()
