@@ -16,7 +16,7 @@ Classes:
 
 import random
 import time
-from screen_output.print_ascii import DisplayAscii
+from screen_output import DisplayAscii, put_cell
 from typing import Any
 
 
@@ -349,7 +349,6 @@ class AlgorithmWilson(Algorithm):
                 DisplayAscii(try_grid, self.entry, self.exit,
                              '').render(position=(y, x))
             elif animated == 2:
-                from screen_output.put_maze import put_cell  # não dá para por em cima?
                 for row in range(win.prog.maze.height):
                     for col in range(win.prog.maze.width):
                         if win.slow_maze[row][col] != try_grid[row][col]:
@@ -446,7 +445,6 @@ class AlgorithmRecursive(Algorithm):
                 DisplayAscii(try_grid, self.entry, self.exit,
                              '').render(position=(y, x))
             elif animated == 2:
-                from screen_output.put_maze import put_cell
                 for row in range(win.prog.maze.height):
                     for col in range(win.prog.maze.width):
                         if win.slow_maze[row][col] != try_grid[row][col]:
