@@ -1,28 +1,119 @@
-"""Maze generation algorithms implementation.
+"""Maze creation and generation algorithms implementation.
 
-This module provides implementations of maze generation algorithms including
+This module creates an empty maze with the 42 pattern inside and
+provides implementations of maze generation algorithms including
 Wilson's algorithm for initial path creation and recursive backtracking for
 filling the remaining maze space. Both algorithms ensure valid, connected
 mazes.
 
 Classes:
+    Maze: Initializes an empty maze with the 42 pattern inside.
     Algorithm: Base class providing common maze generation utilities.
     AlgorithmWilson: Implements Wilson's algorithm for maze generation.
-    AlgorithmRecursive: Implements recursive backtracking for maze completion.
+    AlgorithmRecursive: Implements recursive backtracking for
+                        maze generation or completion.
 """
 
 import random
 import time
-from read_config.print_ascii import Display
+from screen_output.print_ascii import DisplayAscii
 from typing import Any
+
+
+class Maze:
+    """Initialize an empty maze with exterior walls and 42 pattern.
+
+    This class creates the base maze structure with all exterior walls set
+    and the special 42 pattern drawn inside using fully closed cells.
+
+    Attributes:
+        width (int): Width of the maze in cells.
+        height (int): Height of the maze in cells.
+        maze (list[list[int]]): 2D grid where each cell is an integer
+                                representing wall configuration.
+    """
+
+    def __init__(self, width: int, height: int) -> None:
+        """Initialize maze structure with given dimensions and exterior walls.
+
+        Creates a maze grid of specified dimensions with cells initialized to
+        0, then adds walls on all exterior borders (north, south, east, west).
+
+        Args:
+            width (int): Width of the maze in cells. Minimum 8.
+            height (int): Height of the maze in cells. Minimum 6.
+        """
+        self.width = width
+        self.height = height
+        self.maze = [
+            [0 for _ in range(self.width)] for _ in range(self.height)
+        ]
+        for i in range(self.height):
+            self.maze[i][0] += 8
+            self.maze[i][self.width - 1] += 2
+        for i in range(self.width):
+            self.maze[0][i] += 1
+            self.maze[self.height - 1][i] += 4
+
+    def add_walls(self, y: int, x: int) -> None:
+        """Add walls to a cell and update neighboring cell wall configurations.
+
+        Sets all four walls (north, east, south, west) to a given cell,
+        and updates the corresponding wall bits in neighboring cells to
+        maintain grid coherence.
+        Also marks cell with visited flag (bit 4), and 42 flag (bit 5).
+
+        Args:
+            y (int): Y-coordinate of the cell to wall.
+            x (int): X-coordinate of the cell to wall.
+        """
+        walls = 15
+        if walls & 1 and y > 0:
+            self.maze[y - 1][x] |= 4
+        if walls & 2 and x < self.width - 1:
+            self.maze[y][x + 1] |= 8
+        if walls & 4 and y < self.height - 1:
+            self.maze[y + 1][x] |= 1
+        if walls & 8 and x > 0:
+            self.maze[y][x - 1] |= 2
+        self.maze[y][x] = walls + 16 + 32
+
+    def create_42(self) -> None:
+        """Draw the special 42 pattern in the center of the maze.
+
+        Calculates the center coordinates of the maze and creates a 42-shaped
+        pattern using fully closed cells. This pattern must be visible when
+        the maze is visually represented.
+        """
+
+        w = self.width // 2 - (self.width == 8)
+        h = self.height // 2 - (self.height == 6)
+        self.add_walls(h - 2, w - 3)
+        self.add_walls(h - 1, w - 3)
+        self.add_walls(h, w - 3)
+        self.add_walls(h, w - 2)
+        self.add_walls(h, w - 1)
+        self.add_walls(h + 1, w - 1)
+        self.add_walls(h + 2, w - 1)
+
+        self.add_walls(h - 2, w + 1)
+        self.add_walls(h - 2, w + 2)
+        self.add_walls(h - 2, w + 3)
+        self.add_walls(h - 1, w + 3)
+        self.add_walls(h, w + 3)
+        self.add_walls(h, w + 2)
+        self.add_walls(h, w + 1)
+        self.add_walls(h + 1, w + 1)
+        self.add_walls(h + 2, w + 1)
+        self.add_walls(h + 2, w + 2)
+        self.add_walls(h + 2, w + 3)
 
 
 class Algorithm:
     """Base class for maze generation algorithms.
 
     Provides common functionality for maze generation including wall
-    manipulation, direction calculation, path recording, and
-    maze validation.
+    manipulation, direction calculation, path recording, and maze validation.
 
     Attributes:
         grid (list[list[int]]): The maze grid with wall configuration bits.
@@ -167,7 +258,7 @@ class Algorithm:
         if add:
             if last:
                 walls = 1 << ((dir[-1] + 2) % 4)
-                try_grid[y][x] += 16
+                # try_grid[y][x] += 16 - apagar se tiver bom
             elif len(dir) > 1:
                 walls = 1 << ((dir[-2] + 2) % 4) | 1 << dir[-1]
             else:
@@ -227,6 +318,7 @@ class AlgorithmWilson(Algorithm):
         Args:
             animated: If isn't 0, display animation of path generation,
             using 1 for ascii and 2 for mlx.
+            win: ### descrever argumento
 
         Returns:
             list[list[int]]: Complete maze grid with solved path.
@@ -254,16 +346,17 @@ class AlgorithmWilson(Algorithm):
                 dir = []
             if animated == 1:
                 time.sleep(0.1)
-                Display(try_grid, self.entry, self.exit,
-                        self.path_str).render(position=(y, x))
+                DisplayAscii(try_grid, self.entry, self.exit,
+                             '').render(position=(y, x))
             elif animated == 2:
-                from screen_output.put_maze import put_cell
+                from screen_output.put_maze import put_cell  # não dá para por em cima?
                 for row in range(win.prog.maze.height):
                     for col in range(win.prog.maze.width):
                         if win.slow_maze[row][col] != try_grid[row][col]:
                             win.slow_maze[row][col] = try_grid[row][col]
                             put_cell(win, row, col)
         self.add_remove_walls(try_grid, y, x, dir, last=True)
+        try_grid[y][x] += 16    # coloquei aqui, ver se está bom, retirei cima
         self.save_path(dir)
         self.path = dir
         for i in range(len(try_grid)):
@@ -273,10 +366,11 @@ class AlgorithmWilson(Algorithm):
 
 
 class AlgorithmRecursive(Algorithm):
-    """Recursive backtracking algorithm for completing maze generation.
+    """Recursive backtracking algorithm for completing or fully generate maze.
 
     Fills remaining unvisited maze cells starting from the entry point, using
     recursive backtracking to create a fully connected maze with no loops.
+    Or create a maze from zero.
     """
 
     def __init__(self, grid: list[list[int]], entry: tuple[int, int],
@@ -304,6 +398,7 @@ class AlgorithmRecursive(Algorithm):
         Args:
             animated: If isn't 0, display animation of maze generation,
             using 1 for ascii and 2 for mlx.
+            win: ### descrever argumento
 
         Returns:
             list[list[int]]: Complete fully-carved maze grid.
@@ -348,8 +443,8 @@ class AlgorithmRecursive(Algorithm):
                 x += dx
             if animated == 1:
                 time.sleep(0.1)
-                Display(try_grid, self.entry, self.exit,
-                        '').render(position=(y, x))
+                DisplayAscii(try_grid, self.entry, self.exit,
+                             '').render(position=(y, x))
             elif animated == 2:
                 from screen_output.put_maze import put_cell
                 for row in range(win.prog.maze.height):

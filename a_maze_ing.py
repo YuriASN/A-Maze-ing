@@ -14,8 +14,9 @@ Modules imported:
 """
 
 from typing import Any, Dict
-from read_config import ReadConfig, Display, Maze, OutputFile, AlgorithmWilson, AlgorithmRecursive
-from screen_output import display_mlx
+from read_config import ReadConfig, Maze, OutputFile
+from read_config import AlgorithmWilson, AlgorithmRecursive
+from screen_output import display_mlx, DisplayAscii
 import sys
 
 
@@ -135,12 +136,13 @@ class MazeGenerator:
             display = True
             while run and display:
                 if path:
-                    Display(self.maze.maze, self.pairs['ENTRY'],
-                            self.pairs['EXIT'],
-                            self.path_str).render(show, colours[i])
+                    DisplayAscii(self.maze.maze, self.pairs['ENTRY'],
+                                 self.pairs['EXIT'],
+                                 self.path_str).render(show, colours[i])
                 else:
-                    Display(self.maze.maze, self.pairs['ENTRY'],
-                            self.pairs['EXIT'], '').render(show, colours[i])
+                    DisplayAscii(self.maze.maze, self.pairs['ENTRY'],
+                                 self.pairs['EXIT'],
+                                 '').render(show, colours[i])
                 output = OutputFile(self.pairs)
                 output.open_and_write(self.maze.maze, self.path_str)
                 show = False

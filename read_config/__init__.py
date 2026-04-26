@@ -7,12 +7,11 @@ This exposes the classes that:
     Output the maze as a hex digit per cell
 """
 
-#explalnation: Import functions that can be used by the user. Each file of the moduel has to import from the file needed so that those functions aren't here.
-#Need to move Display from here to screen output as it isn't part of the maze creation
+# Explanation: Import functions that can be used by the user.
+# Each file of the module has to import from the file needed
+# so that those functions aren't here.
 from .read_input import ReadConfig
-from .print_ascii import Display
-from .create_maze import Maze
-from .algoritms import AlgorithmWilson, AlgorithmRecursive
+from .mazegen import Maze, AlgorithmWilson, AlgorithmRecursive
 from .valid_output import OutputFile
 
 
@@ -20,7 +19,6 @@ from ._version import __version__
 
 __all__ = [
     "ReadConfig",
-    "Display",
     "Maze",
     "AlgorithmWilson",
     "AlgorithmRecursive",

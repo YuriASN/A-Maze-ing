@@ -22,7 +22,7 @@ SOUTH = 4
 WEST = 8
 
 
-class Display:
+class DisplayAscii:
     """Convert maze grid cells to ASCII art and render with formatting.
 
     Transforms a maze represented as integers (encoding wall positions)

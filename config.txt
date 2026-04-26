@@ -1,16 +1,16 @@
 #Width starts from 8 and Mac fit maximum of 319
-WIDTH=10
+WIDTH=30
 #Height starts from 6 and Mac fit maximum of 171
-HEIGHT=30
+HEIGHT=10
 #WIDTH,HEIGHT
 ENTRY=1,1
 #WIDTH,HEIGHT
-EXIT=1,20
+EXIT=20,1
 OUTPUT_FILE=maze.txt
 PERFECT=True
 #some nerd renvd
 #SEED=123
-ALGORITHM=recursive
+ALGORITHM=both
 # ALGORITHM = both or recursive
 # Better use recursive for big mazes as it generates faster
 DISPLAY=mlx
