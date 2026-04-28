@@ -16,7 +16,7 @@ Classes:
 
 import random
 import time
-from screen_output import DisplayAscii, put_cell
+from screen_output import DisplayAscii, put_cell, put_maze
 from typing import Any
 
 
@@ -344,6 +344,11 @@ class AlgorithmWilson(Algorithm):
                 x = self.entry[1]
                 try_grid = [row[:] for row in self.grid]
                 dir = []
+                if animated == 2:
+                    win.slow_maze = [row[:] for row in self.grid]
+                    win.mlx.mlx_clear_window(win.ptr, win.window)
+                    win.put_key_info()
+                    put_maze(win)
             if animated == 1:
                 time.sleep(0.1)
                 DisplayAscii(try_grid, self.entry, self.exit,

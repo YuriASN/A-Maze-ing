@@ -14,8 +14,9 @@ from .read_input import ReadConfig
 from .mazegen import Maze, AlgorithmWilson, AlgorithmRecursive
 from .valid_output import OutputFile
 
+from ._version import __version__ as module_version
 
-from ._version import __version__
+__version__ = module_version
 
 __all__ = [
     "ReadConfig",

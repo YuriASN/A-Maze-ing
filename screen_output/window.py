@@ -237,7 +237,7 @@ class Window():
                 self.mlx.mlx_clear_window(self.ptr, self.window)
                 self.put_key_info()
                 put_maze(self)
-                self.slow_maze = self.prog.maze.maze
+                self.slow_maze = [row[:] for row in self.prog.maze.maze]
                 if self.prog.pairs["ALGORITHM"] == 'both':
                     self.prog.wilson_algorithm(2, self)
                 self.prog.recursive_algorithm(2, self)
@@ -245,7 +245,7 @@ class Window():
                 output = OutputFile(self.prog.pairs)
                 output.open_and_write(self.prog.maze.maze, self.prog.path_str)
             except Exception as err:
-                print(f"Generating new maze: {err}")
+                print(f"Generating new creation maze: {err}")
         elif key_num == THREE or key_num == NUM_THREE:
             print(f"Hiding/Showing path with key: {key_num}")  # debugg
             try:
