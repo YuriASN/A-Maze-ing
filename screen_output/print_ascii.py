@@ -12,7 +12,8 @@ Constants:
     WEST (int): Bit flag for west wall (8).
 """
 
-from typing import List
+from typing import List, Type
+from .make_output import OutputFile
 import time
 
 # Wall direction bit flags
@@ -103,18 +104,12 @@ class DisplayAscii:
                     grid[y][x + 1] = "X"
         return grid
 
-    def entry_exit_position(self,
-                            position: tuple[int, int] = (-1, -1)) -> None:
-        """Place entry, exit, and optional player position markers on grid.
+    def entry_exit(self) -> None:
+        """Place entry and exit on grid.
 
         Adds visual markers to the ASCII grid:
         - 'E' for entry point
         - 'S' for exit point
-        - 'P' for current player position (if provided)
-
-        Args:
-            position (tuple[int, int]): Optional player position as (y, x).
-                                      Default (-1, -1) means no player marker.
         """
         y = 2 * int(self.entry[0]) + 1
         x = 4 * int(self.entry[1]) + 2
@@ -122,19 +117,15 @@ class DisplayAscii:
         y = 2 * int(self.exit[0]) + 1
         x = 4 * int(self.exit[1]) + 2
         self.grid[y][x] = 'S'
-        if position != (-1, -1):
-            y = 2 * int(position[0]) + 1
-            x = 4 * int(position[1]) + 2
-            self.grid[y][x] = 'P'
 
-    def display_path(self, now: bool = False) -> List[List[str]]:
+    def display_path(self, path: bool = False) -> List[List[str]]:
         """Add solution path markers to the ASCII grid.
 
         Places directional arrow markers along the path from entry to exit.
         Can display the entire path at once or step-by-step with animation.
 
         Args:
-            now (bool): If True, display path step-by-step with delays.
+            path (bool): If True, display path step-by-step with delays.
                        If False, display entire path at once.
 
         Returns:
@@ -172,32 +163,96 @@ class DisplayAscii:
                 self.grid[y][x - 3] = '←'
                 self.grid[y][x - 4] = '←'
                 x -= 4
-            if now:
+            if path:
                 time.sleep(0.25)
                 for row in self.grid:
                     print(''.join(row))
-        self.entry_exit_position()
+        self.entry_exit()
         return self.grid
 
-    def render(self, now: bool = False, colour: str = "\033[0m",
-               position: tuple[int, int] = (-1, -1)) -> None:
+    def render(self, path: bool = False, colour: str = "\033[0m") -> None:
         """Render complete maze to terminal with all visual elements.
 
         Displays the complete maze in the terminal including walls, entry/exit,
-        solution path, and optional color formatting. Centers player position
-        if provided.
+        solution path, and optional color formatting.
 
         Args:
-            now (bool): If True, animate path display step-by-step.
+            path (bool): If True, animate path display step-by-step.
                        If False, display static maze.
             colour (str): ANSI color code to apply to maze output.
                          Default is reset code (no color).
-            position (tuple[int, int]): Optional player position as (y, x).
-                                        Default (-1, -1) means no marker.
         """
-        self.entry_exit_position(position)
-        for row in self.display_path(now):
+        self.entry_exit()
+        for row in self.display_path(path):
             print(colour .join(row))
-        if now:
+        if path:
             for row in self.grid:
                 print(colour .join(row))
+
+def run_ascii(m: Type) -> None:
+    """Run the maze generator with ASCII display in interactive mode.
+
+    Displays the maze in ASCII format and provides an interactive menu for:
+    - Regenerating mazes
+    - Showing/hiding solution path
+    - Showing path step-by-step
+    - Rotating maze colors
+    - Quitting the application
+    """
+    run = True
+    animation = False
+    colours = ["\033[0m", "\033[32m", "\033[31m"]
+    i = 0
+    while run:
+        path = False
+        show = False
+        m.empty_maze()
+        if m.pairs['ALGORITHM'] == 'both':
+            wilson_gen = m.wilson_algorithm(animation)
+            for grid in wilson_gen:
+                if animation:
+                    DisplayAscii(grid, m.pairs['ENTRY'],
+                                 m.pairs['EXIT'], '').render()
+        recursive_gen = m.recursive_algorithm(animation)
+        for grid in recursive_gen:
+            if animation:
+                DisplayAscii(grid, m.pairs['ENTRY'],
+                                m.pairs['EXIT'], '').render()
+        display = True
+        while run and display:
+            if path:
+                DisplayAscii(m.maze.maze, m.pairs['ENTRY'],
+                             m.pairs['EXIT'],
+                             m.path_str).render(show, colours[i])
+            else:
+                DisplayAscii(m.maze.maze, m.pairs['ENTRY'],
+                             m.pairs['EXIT'],
+                             '').render(show, colours[i])
+            output = OutputFile(m.pairs)
+            output.open_and_write(m.maze.maze, m.path_str)
+            show = False
+            animation = False
+            print("\n=== A-Maze-ing ===")
+            print("1 - Re-generate a new maze")
+            print("2 - Re-generate a new maze step by step")
+            print("3 - Show/Hide path from entry to exit")
+            print("4 - Path show step by step")
+            print("5 - Rotate maze colors")
+            print("6 or else - Quit")
+            choice = input("Choice? (1-6): ")
+            if choice == "1":
+                display = False
+            elif choice == "2":
+                animation = True
+                display = False
+            elif choice == "3":
+                if path:
+                    path = False
+                else:
+                    path = True
+            elif choice == "4":
+                show = True
+            elif choice == "5":
+                i = (i + 1) % 3
+            else:
+                run = False

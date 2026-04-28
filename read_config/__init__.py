@@ -10,18 +10,10 @@ This exposes the classes that:
 # Explanation: Import functions that can be used by the user.
 # Each file of the module has to import from the file needed
 # so that those functions aren't here.
-from .read_input import ReadConfig
-from .mazegen import Maze, AlgorithmWilson, AlgorithmRecursive
-from .valid_output import OutputFile
+from .mazegen import MazeGenerator
 
 from ._version import __version__ as module_version
 
 __version__ = module_version
 
-__all__ = [
-    "ReadConfig",
-    "Maze",
-    "AlgorithmWilson",
-    "AlgorithmRecursive",
-    "OutputFile"
-]
+__all__ = [MazeGenerator]

@@ -10,7 +10,7 @@ OUTPUT_FILE=maze.txt
 PERFECT=True
 #some nerd renvd
 #SEED=123
-ALGORITHM=both
+ALGORITHM=recursive
 # ALGORITHM = both or recursive
 # Better use recursive for big mazes as it generates faster
-DISPLAY=mlx
+DISPLAY=ascii
