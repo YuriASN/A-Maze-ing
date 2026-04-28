@@ -165,18 +165,18 @@ class Window():
         """Handles the show/hide path command,
         calling the needed function and changing the show_path flag."""
 
-        from screen_output.put_maze import show_path, slow_path, hide_path
+        from screen_output.put_maze import fast_path, slow_path
 
         try:
             if self._show_path is True:
                 self._show_path = False
-                hide_path(self)
+                fast_path(self)
             else:
                 self._show_path = True
                 if slow is True:
                     slow_path(self)
                 else:
-                    show_path(self)
+                    fast_path(self)
         except Exception as err:
             raise err
 
