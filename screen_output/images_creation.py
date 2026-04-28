@@ -61,7 +61,7 @@ class Images():
         try:
             self.entry.fill_center(wall_size, BLUE, win)
             self.exit.fill_center(wall_size, RED, win)
-            self.school.fill_center(wall_size + 2, WHITE, win)
+            self.school.fill_center(wall_size + wall_size // 2, WHITE, win)
             self.up_line.full_fill(SEAGREEN, win)
             self.down_line.full_fill(SEAGREEN, win)
             self.clear_up_line.full_fill(BLACK, win)
