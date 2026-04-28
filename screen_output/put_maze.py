@@ -69,8 +69,63 @@ def hide_path(win: Window) -> None:
 
 def show_path(win: Window) -> None:
     """
-    Puts or removes the path from Entry to Exit.
-    Displaying line by line with a pause, to show it expanding.
+    Show the path putting rectangular blocks for each maze coordinate.
+
+    Args:
+        win: Class with all the data of the program
+    """
+
+    win.mlx.mlx_sync(win.ptr, 3, win.window)
+    y, x = win.prog.pairs["ENTRY"]
+    moves = [(0, -1), (1, 0), (0, 1), (-1, 0)]
+    path = win.prog.path
+    if path is None or len(path) == 0:
+        raise Exception("Path variable is empty!")
+    moves[path[0]]
+    dx, dy = moves[path[0]]
+    y += dy
+    x += dx
+    x *= win._block_size
+    y *= win._block_size
+    for letter in path[1:]:
+        if letter == 0:  # N
+            col = x + win._margin - win.half_wall
+            win.mlx.mlx_put_image_to_window(
+                win.ptr, win.window, win.images.full_down.img,
+                col + win._wall_thickness,
+                y + win._margin
+            )
+            y -= win._block_size
+        elif letter == 2:  # S
+            col = x + win._margin - win.half_wall
+            win.mlx.mlx_put_image_to_window(
+                win.ptr, win.window, win.images.full_down.img,
+                col + win._wall_thickness,
+                y + win._margin + win._wall_thickness
+            )
+            y += win._block_size
+        elif letter == 1:  # E
+            line = y + win._margin
+            win.mlx.mlx_put_image_to_window(
+                win.ptr, win.window, win.images.full_up.img,
+                x + win._margin + win.half_wall,
+                line + win._wall_thickness
+            )
+            x += win._block_size
+        elif letter == 3:  # W
+            line = y + win._margin
+            win.mlx.mlx_put_image_to_window(
+                win.ptr, win.window, win.images.full_up.img,
+                x + win._margin - win.half_wall,
+                line + win._wall_thickness
+            )
+            x -= win._block_size
+
+
+def slow_path(win: Window) -> None:
+    """
+    Puts the path from Entry to Exit.
+    Displaying line by line with a pause, to show it flowing.
 
     Args:
         win: Class with all the data of the program
@@ -127,8 +182,7 @@ def show_path(win: Window) -> None:
                     line + win._wall_thickness
                 )
             x -= win._block_size
-        if pause > 0.01:
-            sleep(pause)
+        sleep(pause)
 
 
 def put_north(win: Window, col: int, row: int) -> None:

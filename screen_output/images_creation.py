@@ -15,7 +15,7 @@ class Images():
     def __init__(self, win: Any, width: int, wall_size: int) -> None:
         """
         Creates square images for Entry and Exit.
-        Rectangular images for clearing path.
+        Rectangular images for showing and clearing path.
         Line images to show path line by line.
 
         Args:
@@ -35,6 +35,12 @@ class Images():
                 win.ptr, 1, line_lenght), win.mlx, 1, line_lenght)
             self.down_line = ImgData(win.mlx.mlx_new_image(
                 win.ptr, line_lenght, 1), win.mlx, line_lenght, 1)
+            self.full_up = ImgData(win.mlx.mlx_new_image(
+                win.ptr, win._block_size, line_lenght),
+                win.mlx, win._block_size, line_lenght)
+            self.full_down = ImgData(win.mlx.mlx_new_image(
+                win.ptr, line_lenght, win._block_size),
+                win.mlx, line_lenght, win._block_size)
             self.clear_up = ImgData(win.mlx.mlx_new_image(
                 win.ptr, win._block_size, line_lenght),
                 win.mlx, win._block_size, line_lenght)
@@ -51,6 +57,8 @@ class Images():
             self.school.fill_center(wall_size + 2, WHITE, win)
             self.up_line.full_fill(SEAGREEN, win)
             self.down_line.full_fill(SEAGREEN, win)
+            self.full_up.full_fill(SEAGREEN, win)
+            self.full_down.full_fill(SEAGREEN, win)
             self.clear_up.full_fill(BLACK, win)
             self.clear_down.full_fill(BLACK, win)
         except Exception as err:
@@ -73,6 +81,10 @@ class Images():
                 win.mlx.mlx_destroy_image(win.ptr, self.up_line.img)
             if self.down_line is not None and self.down_line.img is not None:
                 win.mlx.mlx_destroy_image(win.ptr, self.down_line.img)
+            if self.full_up is not None and self.full_up.img is not None:
+                win.mlx.mlx_destroy_image(win.ptr, self.full_up.img)
+            if self.full_down is not None and self.full_down.img is not None:
+                win.mlx.mlx_destroy_image(win.ptr, self.full_down.img)
             if self.clear_up is not None and self.clear_up.img is not None:
                 win.mlx.mlx_destroy_image(win.ptr, self.clear_up.img)
             if self.clear_down is not None and self.clear_down.img is not None:

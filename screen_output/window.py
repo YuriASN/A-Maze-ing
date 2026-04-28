@@ -17,6 +17,8 @@ FOUR = 52
 NUM_FOUR = 65430
 FIVE = 53
 NUM_FIVE = 65437
+SIX = 54
+NUM_SIX = 65432
 
 # Colors R, G, B, A
 LIME: int = 0x00ff00ff
@@ -95,9 +97,9 @@ class Window():
                 self.half_wall = self._wall_thickness // 2
                 self.width = (maze_w * self._block_size) + (self._margin * 2)
                 self.height = maze_h * self._block_size + 20 + self._margin * 2
-                if self.width < 280:
+                if self.width < 340:
                     self.height += 40
-                elif self.width < 510:
+                elif self.width < 636:
                     self.height += 20
                 if self.height >= screen_y:
                     raise Exception("Screen can't fit the maze with key_info")
@@ -122,24 +124,24 @@ class Window():
         accordingly to window size"""
         self.mlx.mlx_sync(self.ptr, 3, self.window)
         try:
-            if self.width >= 510:
+            if self.width >= 636:
                 self.mlx.mlx_string_put(self.ptr, self.window,
                                         self._margin,
                                         self.height - 20 - (self._margin // 2),
                                         WHITE,
-                                        "1: Regen; 2: Creation; " +
-                                        "3: Path; 4: Color; 5: Quit")
-            elif self.width >= 280:
+                                        "1: Regen; 2: Creation; 3: Path; " +
+                                        "4: Path flow 5: Color; 6: Quit")
+            elif self.width >= 340:
                 self.mlx.mlx_string_put(self.ptr, self.window,
                                         self._margin,
                                         self.height - 40 - (self._margin // 2),
                                         WHITE,
-                                        "1: Regen; 2: Creation;")
+                                        "1: Regen; 2: Creation; 3: Path;")
                 self.mlx.mlx_string_put(self.ptr, self.window,
                                         self._margin,
                                         self.height - 20 - (self._margin // 2),
                                         WHITE,
-                                        "3: Path; 4: Color; 5: Quit")
+                                        "4: Path flow; 5: Color; 6: Quit")
             else:
                 self.mlx.mlx_string_put(self.ptr, self.window,
                                         self._margin,
@@ -150,20 +152,20 @@ class Window():
                                         self._margin,
                                         self.height - 40 - (self._margin // 2),
                                         WHITE,
-                                        "3: Path; 4: Color;")
+                                        "3: Path; 4: Path flow;")
                 self.mlx.mlx_string_put(self.ptr, self.window,
                                         self._margin,
                                         self.height - 20 - (self._margin // 2),
                                         WHITE,
-                                        "5: Quit")
+                                        "5: Color; 6: Quit")
         except Exception as err:
             raise Exception(f"Putting key_info: {err}")
 
-    def path_handler(self) -> None:
+    def path_handler(self, slow: bool = False) -> None:
         """Handles the show/hide path command,
         calling the needed function and changing the show_path flag."""
 
-        from screen_output.put_maze import show_path, hide_path
+        from screen_output.put_maze import show_path, slow_path, hide_path
 
         try:
             if self._show_path is True:
@@ -171,7 +173,10 @@ class Window():
                 hide_path(self)
             else:
                 self._show_path = True
-                show_path(self)
+                if slow is True:
+                    slow_path(self)
+                else:
+                    show_path(self)
         except Exception as err:
             raise err
 
@@ -215,7 +220,7 @@ class Window():
 
         from screen_output.put_maze import put_maze
 
-        if key_num == ONE or key_num == NUM_ONE:
+        if key_num in (ONE, NUM_ONE):
             print(f"Generating new maze with key: {key_num}")  # debugg
             try:
                 self.prog.empty_maze()
@@ -230,7 +235,7 @@ class Window():
                 output.open_and_write(self.prog.maze.maze, self.prog.path_str)
             except Exception as err:
                 print(f"Generating new maze: {err}")
-        elif key_num == TWO or key_num == NUM_TWO:
+        elif key_num in (TWO, NUM_TWO):
             print(f"Show maze creation with key: {key_num}")  # debugg
             try:
                 self.prog.empty_maze()
@@ -246,20 +251,23 @@ class Window():
                 output.open_and_write(self.prog.maze.maze, self.prog.path_str)
             except Exception as err:
                 print(f"Generating new creation maze: {err}")
-        elif key_num == THREE or key_num == NUM_THREE:
+        elif key_num in (THREE, NUM_THREE, FOUR, NUM_FOUR):
             print(f"Hiding/Showing path with key: {key_num}")  # debugg
             try:
-                self.path_handler()
+                slow = False
+                if key_num == FOUR or key_num == NUM_FOUR:
+                    slow = True
+                self.path_handler(slow)
             except Exception as err:
                 print(f"Error trying to show/hide path: {err}")
-        elif key_num == FOUR or key_num == NUM_FOUR:
+        elif key_num in (FIVE, NUM_FIVE):
             print(f"Changing maze colors with key: {key_num}")  # debugg
             try:
                 self.change_color()
                 put_maze(self)
             except Exception as err:
                 print(f"Changing wall's colors: {err}")
-        elif key_num == ESC or key_num == FIVE or key_num == NUM_FIVE:
+        elif key_num in (ESC, SIX, NUM_SIX):
             print(f"Quiting in key_handler with key: {key_num}")  # debugg
             self.close_window(None)
         else:  # debuug
