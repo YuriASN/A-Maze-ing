@@ -12,123 +12,190 @@ SOUTH = 4
 WEST = 8
 
 
-def hide_path(win: Window) -> None:
+def first_gap(win: Window, x: int, y: int, direction: int) -> None:
     """
-    Hide the path putting black blocks for each maze coordinate.
+    It puts just the first gap of the path from the entry to the next block
 
     Args:
         win: Class with all the data of the program
+        x: Screen coordinates where entry starts.
+        y: Screen coordinates where entry starts.
+        direction: The first direction the path will go to.
     """
-
-    win.mlx.mlx_sync(win.ptr, 3, win.window)
-    y, x = win.prog.pairs["ENTRY"]
-    moves = [(0, -1), (1, 0), (0, 1), (-1, 0)]
-    path = win.prog.path
-    if path is None or len(path) == 0:
-        raise Exception("Path variable is empty!")
-    moves[path[0]]
-    dx, dy = moves[path[0]]
-    y += dy
-    x += dx
-    x *= win._block_size
-    y *= win._block_size
-    for letter in path[1:]:
-        if letter == 0:  # N
-            col = x + win._margin - win.half_wall
-            win.mlx.mlx_put_image_to_window(
-                win.ptr, win.window, win.images.clear_down.img,
-                col + win._wall_thickness,
-                y + win._margin
-            )
-            y -= win._block_size
-        elif letter == 2:  # S
-            col = x + win._margin - win.half_wall
-            win.mlx.mlx_put_image_to_window(
-                win.ptr, win.window, win.images.clear_down.img,
-                col + win._wall_thickness,
-                y + win._margin + win._wall_thickness
-            )
-            y += win._block_size
-        elif letter == 1:  # E
-            line = y + win._margin
-            win.mlx.mlx_put_image_to_window(
-                win.ptr, win.window, win.images.clear_up.img,
-                x + win._margin + win.half_wall,
-                line + win._wall_thickness
-            )
-            x += win._block_size
-        elif letter == 3:  # W
-            line = y + win._margin
-            win.mlx.mlx_put_image_to_window(
-                win.ptr, win.window, win.images.clear_up.img,
-                x + win._margin - win.half_wall,
-                line + win._wall_thickness
-            )
-            x -= win._block_size
-
-
-def show_path(win: Window) -> None:
-    """
-    Puts or removes the path from Entry to Exit.
-    Displaying line by line with a pause, to show it expanding.
-
-    Args:
-        win: Class with all the data of the program
-    """
-
-    win.mlx.mlx_sync(win.ptr, 3, win.window)
-    y, x = win.prog.pairs["ENTRY"]
-    moves = [(0, -1), (1, 0), (0, 1), (-1, 0)]
-    jump = 1
-    path = win.prog.path
-    if path is None or len(path) == 0:
-        raise Exception("Path variable is empty!")
-    pause = 2 / len(path)
-    moves[path[0]]
-    dx, dy = moves[path[0]]
-    y += dy
-    x += dx
-    x *= win._block_size
-    y *= win._block_size
-    for letter in path[1:]:
-        if letter == 0:  # N
-            for line in range(win._block_size - 1, -1, -jump):
+    try:
+        down = win.images.down_line.img
+        up = win.images.up_line.img
+        if win._show_path is False:
+            down = win.images.clear_down_line.img
+            up = win.images.clear_up_line.img
+        if direction == 0:  # N
+            for line in range(win._wall_thickness - 1, -1, -1):
                 col = x + win._margin - win.half_wall
                 win.mlx.mlx_put_image_to_window(
-                    win.ptr, win.window, win.images.down_line.img,
+                    win.ptr, win.window, down,
                     col + win._wall_thickness,
                     y + win._margin + line
                 )
             y -= win._block_size
-        elif letter == 2:  # S
-            for line in range(0, win._block_size, jump):
+        elif direction == 2:  # S
+            for line in range(win._block_size - win._wall_thickness,
+                              win._block_size, 1):
                 col = x + win._margin - win.half_wall
                 win.mlx.mlx_put_image_to_window(
-                    win.ptr, win.window, win.images.down_line.img,
+                    win.ptr, win.window, down,
                     col + win._wall_thickness,
                     y + win._margin + win._wall_thickness + line
                 )
             y += win._block_size
-        elif letter == 1:  # E
-            for col in range(0, win._block_size, jump):
+        elif direction == 1:  # E
+            for col in range(win._block_size - win._wall_thickness,
+                             win._block_size, 1):
                 line = y + win._margin
                 win.mlx.mlx_put_image_to_window(
-                    win.ptr, win.window, win.images.up_line.img,
+                    win.ptr, win.window, up,
                     x + win._margin + win.half_wall + col,
                     line + win._wall_thickness
                 )
             x += win._block_size
-        elif letter == 3:  # W
-            for col in range(win._block_size - 1, -1, -jump):
+        elif direction == 3:  # W
+            for col in range(win._wall_thickness - 1, -1, -1):
                 line = y + win._margin
                 win.mlx.mlx_put_image_to_window(
-                    win.ptr, win.window, win.images.up_line.img,
+                    win.ptr, win.window, up,
                     x + win._margin - win.half_wall + col,
                     line + win._wall_thickness
                 )
             x -= win._block_size
-        if pause > 0.01:
+    except Exception as err:
+        raise Exception(f"First path gap: {err}")
+
+
+def fast_path(win: Window) -> None:
+    """
+    Show and hide the path putting rectangular blocks for each maze coordinate.
+
+    Args:
+        win: Class with all the data of the program
+    """
+    try:
+        down = win.images.full_down.img
+        up = win.images.full_up.img
+        if win._show_path is False:
+            down = win.images.clear_down.img
+            up = win.images.clear_up.img
+        win.mlx.mlx_sync(win.ptr, 3, win.window)
+        y, x = win.prog.pairs["ENTRY"]
+        moves = [(0, -1), (1, 0), (0, 1), (-1, 0)]
+        path = win.prog.path
+        if path is None or len(path) == 0:
+            raise Exception("Path variable is empty!")
+        first_gap(win, x * win._block_size, y * win._block_size, path[0])
+        moves[path[0]]
+        dx, dy = moves[path[0]]
+        y += dy
+        x += dx
+        x *= win._block_size
+        y *= win._block_size
+        for letter in path[1:]:
+            if letter == 0:  # N
+                col = x + win._margin - win.half_wall
+                win.mlx.mlx_put_image_to_window(
+                    win.ptr, win.window, down,
+                    col + win._wall_thickness,
+                    y + win._margin
+                )
+                y -= win._block_size
+            elif letter == 2:  # S
+                col = x + win._margin - win.half_wall
+                win.mlx.mlx_put_image_to_window(
+                    win.ptr, win.window, down,
+                    col + win._wall_thickness,
+                    y + win._margin + win._wall_thickness
+                )
+                y += win._block_size
+            elif letter == 1:  # E
+                line = y + win._margin
+                win.mlx.mlx_put_image_to_window(
+                    win.ptr, win.window, up,
+                    x + win._margin + win.half_wall,
+                    line + win._wall_thickness
+                )
+                x += win._block_size
+            elif letter == 3:  # W
+                line = y + win._margin
+                win.mlx.mlx_put_image_to_window(
+                    win.ptr, win.window, up,
+                    x + win._margin - win.half_wall,
+                    line + win._wall_thickness
+                )
+                x -= win._block_size
+    except Exception as err:
+        raise Exception(f"fast_path: {err}")
+
+
+def slow_path(win: Window) -> None:
+    """
+    Puts the path from Entry to Exit.
+    Displaying line by line with a pause, to show it flowing.
+
+    Args:
+        win: Class with all the data of the program
+    """
+    try:
+        win.mlx.mlx_sync(win.ptr, 3, win.window)
+        y, x = win.prog.pairs["ENTRY"]
+        moves = [(0, -1), (1, 0), (0, 1), (-1, 0)]
+        path = win.prog.path
+        if path is None or len(path) == 0:
+            raise Exception("Path variable is empty!")
+        first_gap(win, x * win._block_size, y * win._block_size, path[0])
+        pause = 2 / len(path)
+        moves[path[0]]
+        dx, dy = moves[path[0]]
+        y += dy
+        x += dx
+        x *= win._block_size
+        y *= win._block_size
+        for letter in path[1:]:
+            if letter == 0:  # N
+                for line in range(win._block_size - 1, -1, -1):
+                    col = x + win._margin - win.half_wall
+                    win.mlx.mlx_put_image_to_window(
+                        win.ptr, win.window, win.images.down_line.img,
+                        col + win._wall_thickness,
+                        y + win._margin + line
+                    )
+                y -= win._block_size
+            elif letter == 2:  # S
+                for line in range(0, win._block_size, 1):
+                    col = x + win._margin - win.half_wall
+                    win.mlx.mlx_put_image_to_window(
+                        win.ptr, win.window, win.images.down_line.img,
+                        col + win._wall_thickness,
+                        y + win._margin + win._wall_thickness + line
+                    )
+                y += win._block_size
+            elif letter == 1:  # E
+                for col in range(0, win._block_size, 1):
+                    line = y + win._margin
+                    win.mlx.mlx_put_image_to_window(
+                        win.ptr, win.window, win.images.up_line.img,
+                        x + win._margin + win.half_wall + col,
+                        line + win._wall_thickness
+                    )
+                x += win._block_size
+            elif letter == 3:  # W
+                for col in range(win._block_size - 1, -1, -1):
+                    line = y + win._margin
+                    win.mlx.mlx_put_image_to_window(
+                        win.ptr, win.window, win.images.up_line.img,
+                        x + win._margin - win.half_wall + col,
+                        line + win._wall_thickness
+                    )
+                x -= win._block_size
             sleep(pause)
+    except Exception as err:
+        raise Exception(f"slow_path: {err}")
 
 
 def put_north(win: Window, col: int, row: int) -> None:
@@ -262,19 +329,22 @@ def put_entry_exit(win: Window) -> None:
         win: Class with all the data of the program.
     """
 
-    entry_x = win.prog.pairs["ENTRY"][1] * win._block_size
-    entry_y = win.prog.pairs["ENTRY"][0] * win._block_size + win._margin
-    exit_x = win.prog.pairs["EXIT"][1] * win._block_size
-    exit_y = win.prog.pairs["EXIT"][0] * win._block_size + win._margin
-    win.mlx.mlx_sync(win.ptr, 3, win.window)
-    win.mlx.mlx_put_image_to_window(
-        win.ptr, win.window, win.images.entry.img,
-        entry_x + win._margin - win.half_wall, entry_y
-        )
-    win.mlx.mlx_put_image_to_window(
-        win.ptr, win.window, win.images.exit.img,
-        exit_x + win._margin - win.half_wall, exit_y
-        )
+    try:
+        entry_x = win.prog.pairs["ENTRY"][1] * win._block_size
+        entry_y = win.prog.pairs["ENTRY"][0] * win._block_size + win._margin
+        exit_x = win.prog.pairs["EXIT"][1] * win._block_size
+        exit_y = win.prog.pairs["EXIT"][0] * win._block_size + win._margin
+        win.mlx.mlx_sync(win.ptr, 3, win.window)
+        win.mlx.mlx_put_image_to_window(
+            win.ptr, win.window, win.images.entry.img,
+            entry_x + win._margin - win.half_wall, entry_y
+            )
+        win.mlx.mlx_put_image_to_window(
+            win.ptr, win.window, win.images.exit.img,
+            exit_x + win._margin - win.half_wall, exit_y
+            )
+    except Exception as err:
+        raise Exception(f"put_entry_exit: {err}")
 
 
 def put_cell(win: Window, y: int, x: int) -> None:
