@@ -20,6 +20,7 @@ def hide_path(win: Window) -> None:
         win: Class with all the data of the program
     """
 
+    win.mlx.mlx_sync(win.ptr, 3, win.window)
     y, x = win.prog.pairs["ENTRY"]
     moves = [(0, -1), (1, 0), (0, 1), (-1, 0)]
     path = win.prog.path
@@ -31,8 +32,6 @@ def hide_path(win: Window) -> None:
     x += dx
     x *= win._block_size
     y *= win._block_size
-    # Makes sure that image is put before put another
-    win.mlx.mlx_sync(win.ptr, 3, win.window)
     for letter in path[1:]:
         if letter == 0:  # N
             col = x + win._margin - win.half_wall
@@ -77,6 +76,7 @@ def show_path(win: Window) -> None:
         win: Class with all the data of the program
     """
 
+    win.mlx.mlx_sync(win.ptr, 3, win.window)
     y, x = win.prog.pairs["ENTRY"]
     moves = [(0, -1), (1, 0), (0, 1), (-1, 0)]
     jump = 1
@@ -127,9 +127,8 @@ def show_path(win: Window) -> None:
                     line + win._wall_thickness
                 )
             x -= win._block_size
-        # Makes sure that image is put before put another
-        win.mlx.mlx_sync(win.ptr, 3, win.window)
-        sleep(pause)
+        if pause > 0.01:
+            sleep(pause)
 
 
 def put_north(win: Window, col: int, row: int) -> None:
@@ -235,10 +234,9 @@ def put_maze(win: Window) -> None:
     """
 
     put_entry_exit(win)
+    win.mlx.mlx_sync(win.ptr, 3, win.window)
     maze = win.prog.maze.maze
     row = 0
-    # Makes sure that image is put before put another
-    win.mlx.mlx_sync(win.ptr, 3, win.window)
     for line in maze:
         col = 0
         for cell in line:
@@ -268,6 +266,7 @@ def put_entry_exit(win: Window) -> None:
     entry_y = win.prog.pairs["ENTRY"][0] * win._block_size + win._margin
     exit_x = win.prog.pairs["EXIT"][1] * win._block_size
     exit_y = win.prog.pairs["EXIT"][0] * win._block_size + win._margin
+    win.mlx.mlx_sync(win.ptr, 3, win.window)
     win.mlx.mlx_put_image_to_window(
         win.ptr, win.window, win.images.entry.img,
         entry_x + win._margin - win.half_wall, entry_y
@@ -318,6 +317,7 @@ def put_cell(win: Window, y: int, x: int) -> None:
             return True
 
         try:
+            win.mlx.mlx_sync(win.ptr, 3, win.window)
             cell = win.slow_maze[y][x]
             if cell ^ NORTH:
                 if cell ^ WEST and is_on_map(win, x-1, y-1):  # Top left
@@ -366,7 +366,6 @@ def put_cell(win: Window, y: int, x: int) -> None:
             y * win._block_size + win._margin
         )
         put_entry_exit(win)
-        win.mlx.mlx_sync(win.ptr, 3, win.window)
         cell = win.slow_maze[y][x]
         if cell & NORTH:
             put_north(win, x, y)

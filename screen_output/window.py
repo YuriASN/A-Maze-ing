@@ -120,6 +120,7 @@ class Window():
     def put_key_info(self) -> None:
         """Put the keys info (string) on the bottom of the screen,
         accordingly to window size"""
+        self.mlx.mlx_sync(self.ptr, 3, self.window)
         try:
             if self.width >= 510:
                 self.mlx.mlx_string_put(self.ptr, self.window,
@@ -236,7 +237,6 @@ class Window():
                 self.mlx.mlx_clear_window(self.ptr, self.window)
                 self.put_key_info()
                 put_maze(self)
-                self.mlx.mlx_sync(self.ptr, 3, self.window)
                 self.slow_maze = self.prog.maze.maze
                 if self.prog.pairs["ALGORITHM"] == 'both':
                     self.prog.wilson_algorithm(2, self)
