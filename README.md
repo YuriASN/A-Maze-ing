@@ -36,10 +36,6 @@ source ./venv/bin/activate
 
 # Install dependencies
 make install
-
-# Build (if using reusable package) ???
-python3 -m pip install wheel twine
-python3 setup.py sdist bdist_wheel
 ```
 
 If make install says you're missing libraries, follow the [Mlx Installation](#mlx-installation)  
