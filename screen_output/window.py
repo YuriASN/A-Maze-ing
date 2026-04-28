@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-from read_config.valid_output import OutputFile
+from screen_output.make_output import OutputFile
 from screen_output.walls import Walls
 from screen_output.images_creation import Images
 from typing import Any
