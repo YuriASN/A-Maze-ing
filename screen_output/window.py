@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-from read_config.valid_output import OutputFile
+from screen_output.make_output import OutputFile
 from screen_output.walls import Walls
 from screen_output.images_creation import Images
-from typing import Any
+from read_config import MazeGenerator
+from typing import Any, Generator
+from traceback import print_exc
+from time import sleep
 from mlx import Mlx  # type: ignore
 
 # Key codes
@@ -17,6 +20,8 @@ FOUR = 52
 NUM_FOUR = 65430
 FIVE = 53
 NUM_FIVE = 65437
+SIX = 54
+NUM_SIX = 65432
 
 # Colors R, G, B, A
 LIME: int = 0x00ff00ff
@@ -61,21 +66,21 @@ def best_window_size(screen_x: int, screen_y: int,
 
 class Window():
 
-    def __init__(self, name: str, program: Any) -> None:
+    def __init__(self, name: str, generator: MazeGenerator) -> None:
         """
-        Starts the window of the program, carring references of all the data
+        Starts the window of the generator, carring references of all the data
 
         Args:
-            name: The name of the program/Window
-            program: Algorithms to create a maze and the configuration data
+            name: The name of the generator/Window
+            generator: Algorithms to create a maze and the configuration data
         """
 
-        self.prog = program
+        self.gen = generator
         self._name = name
         self._block_size = 36
         try:
-            maze_w = program.pairs["WIDTH"]
-            maze_h = program.pairs["HEIGHT"]
+            maze_w = generator.pairs["WIDTH"]
+            maze_h = generator.pairs["HEIGHT"]
         except KeyError as err:
             print(f"Initializing error on pairs: {err}")
         self._color = WHITE
@@ -95,9 +100,9 @@ class Window():
                 self.half_wall = self._wall_thickness // 2
                 self.width = (maze_w * self._block_size) + (self._margin * 2)
                 self.height = maze_h * self._block_size + 20 + self._margin * 2
-                if self.width < 280:
+                if self.width < 340:
                     self.height += 40
-                elif self.width < 510:
+                elif self.width < 636:
                     self.height += 20
                 if self.height >= screen_y:
                     raise Exception("Screen can't fit the maze with key_info")
@@ -122,24 +127,24 @@ class Window():
         accordingly to window size"""
         self.mlx.mlx_sync(self.ptr, 3, self.window)
         try:
-            if self.width >= 510:
+            if self.width >= 636:
                 self.mlx.mlx_string_put(self.ptr, self.window,
                                         self._margin,
                                         self.height - 20 - (self._margin // 2),
                                         WHITE,
-                                        "1: Regen; 2: Creation; " +
-                                        "3: Path; 4: Color; 5: Quit")
-            elif self.width >= 280:
+                                        "1: Regen; 2: Creation; 3: Path; " +
+                                        "4: Path flow 5: Color; 6: Quit")
+            elif self.width >= 340:
                 self.mlx.mlx_string_put(self.ptr, self.window,
                                         self._margin,
                                         self.height - 40 - (self._margin // 2),
                                         WHITE,
-                                        "1: Regen; 2: Creation;")
+                                        "1: Regen; 2: Creation; 3: Path;")
                 self.mlx.mlx_string_put(self.ptr, self.window,
                                         self._margin,
                                         self.height - 20 - (self._margin // 2),
                                         WHITE,
-                                        "3: Path; 4: Color; 5: Quit")
+                                        "4: Path flow; 5: Color; 6: Quit")
             else:
                 self.mlx.mlx_string_put(self.ptr, self.window,
                                         self._margin,
@@ -150,34 +155,37 @@ class Window():
                                         self._margin,
                                         self.height - 40 - (self._margin // 2),
                                         WHITE,
-                                        "3: Path; 4: Color;")
+                                        "3: Path; 4: Path flow;")
                 self.mlx.mlx_string_put(self.ptr, self.window,
                                         self._margin,
                                         self.height - 20 - (self._margin // 2),
                                         WHITE,
-                                        "5: Quit")
+                                        "5: Color; 6: Quit")
         except Exception as err:
             raise Exception(f"Putting key_info: {err}")
 
-    def path_handler(self) -> None:
+    def path_handler(self, slow: bool = False) -> None:
         """Handles the show/hide path command,
         calling the needed function and changing the show_path flag."""
 
-        from screen_output.put_maze import show_path, hide_path
+        from screen_output.put_maze import fast_path, slow_path
 
         try:
             if self._show_path is True:
                 self._show_path = False
-                hide_path(self)
+                fast_path(self)
             else:
                 self._show_path = True
-                show_path(self)
+                if slow is True:
+                    slow_path(self)
+                else:
+                    fast_path(self)
         except Exception as err:
             raise err
 
     def close_window(self, mule: Any) -> None:
         """
-        Properly close the program, destroying images, window and pointer,
+        Properly close the generator, destroying images, window and pointer,
         to avoid memory leaks.
 
         Args:
@@ -204,9 +212,104 @@ class Window():
         except Exception as err:
             raise err
 
+    def is_empty(self, maze: list[list[int]]) -> bool:
+        """
+        Checks if the maze is empty.
+        If so, already sets slow_maze empty.
+
+        Args:
+            maze: The maze currently being generated.
+
+        Return:
+            Boolean if maze is empty or not
+        """
+        try:
+            for row in range(len(maze)):
+                for col in range(len(maze[0])):
+                    if maze[row][col] != self.gen.maze.maze[row][col]:
+                        return False
+            self.slow_maze = [row[:] for row in self.gen.maze.maze]
+            return True
+        except Exception as err:
+            raise Exception(f"is_empty: {err}")
+
+    def changed_cell(self, maze: list[list[int]]
+                     ) -> Generator[tuple[int], None, None]:
+        """
+        Iterates from last point changed (or entry if first call), finding the
+        cell changed.
+        It then updates the slow_maze and return the cell coordinates.
+
+        Args:
+            maze: The maze currently being generated.
+
+        Return:
+            Tuple with the row and collumn of the coordinate.
+        """
+        try:
+            for y in range(len(maze)):
+                for x in range(len(maze[0])):
+                    if maze[y][x] != self.slow_maze[y][x]:
+                        self.slow_maze[y][x] = maze[y][x]
+                        yield (y, x)
+        except Exception as err:
+            raise Exception(f"changed_cell: {err}")
+
+    def new_maze(self, animation: bool = False) -> None:
+        """
+        Uses the generator to create a new maze, showing or not it's creation.
+
+        Args:
+            animation: Boolean to decide if creation is displayed.
+        """
+
+        from screen_output.put_maze import put_maze, put_cell
+        try:
+            pause: float = 2.5 / (self.gen.maze.width * self.gen.maze.height)
+            if pause <= 0.001:
+                pause = 0
+            print(pause)
+            self.gen.empty_maze()
+            self.slow_maze = [row[:] for row in self.gen.maze.maze]
+            self._show_path = False
+            if animation:
+                self.mlx.mlx_clear_window(self.ptr, self.window)
+                self.put_key_info()
+                put_maze(self)
+            if self.gen.pairs["ALGORITHM"] == 'both':
+                wilson_alg = self.gen.wilson_algorithm(animation)
+                for maze in wilson_alg:
+                    if animation is True:
+                        if not self.is_empty(maze):
+                            changes = self.changed_cell(maze)
+                            for change in changes:
+                                row, col = change
+                                put_cell(self, row, col)
+                                sleep(pause // 2)
+                        else:
+                            self.mlx.mlx_clear_window(self.ptr, self.window)
+                            self.put_key_info()
+                            put_maze(self)
+            recursive_alg = self.gen.recursive_algorithm(animation)
+            for maze in recursive_alg:
+                if animation is True:
+                    changes = self.changed_cell(maze)
+                    for change in changes:
+                        row, col = change
+                        put_cell(self, row, col)
+                        sleep(pause)
+            if not animation:
+                self.mlx.mlx_clear_window(self.ptr, self.window)
+                self.put_key_info()
+                put_maze(self)
+            output = OutputFile(self.gen.pairs)
+            output.open_and_write(self.gen.maze.maze, self.gen.path_str)
+        except Exception as err:
+            print(f"Generating new maze: {err} ({print_exc()})")
+
     def key_handler(self, key_num: int, mule: Any) -> None:
         """
-        Handles the key press done on the program
+        Handles the key press done on the generator
 
         Args:
             key_num: The number of the key pressed.
@@ -215,80 +318,68 @@ class Window():
 
         from screen_output.put_maze import put_maze
 
-        if key_num == ONE or key_num == NUM_ONE:
+        if key_num in (ONE, NUM_ONE):
             print(f"Generating new maze with key: {key_num}")  # debugg
-            try:
-                self.prog.empty_maze()
-                if self.prog.pairs["ALGORITHM"] == 'both':
-                    self.prog.wilson_algorithm()
-                self.prog.recursive_algorithm()
-                self._show_path = False
-                self.mlx.mlx_clear_window(self.ptr, self.window)
-                self.put_key_info()
-                put_maze(self)
-                output = OutputFile(self.prog.pairs)
-                output.open_and_write(self.prog.maze.maze, self.prog.path_str)
-            except Exception as err:
-                print(f"Generating new maze: {err}")
-        elif key_num == TWO or key_num == NUM_TWO:
+            self.new_maze(False)
+        elif key_num in (TWO, NUM_TWO):
             print(f"Show maze creation with key: {key_num}")  # debugg
             try:
-                self.prog.empty_maze()
-                self.mlx.mlx_clear_window(self.ptr, self.window)
-                self.put_key_info()
-                put_maze(self)
-                self.slow_maze = [row[:] for row in self.prog.maze.maze]
-                if self.prog.pairs["ALGORITHM"] == 'both':
-                    self.prog.wilson_algorithm(2, self)
-                self.prog.recursive_algorithm(2, self)
                 self._show_path = False
-                output = OutputFile(self.prog.pairs)
-                output.open_and_write(self.prog.maze.maze, self.prog.path_str)
+                self.new_maze(True)
+                output = OutputFile(self.gen.pairs)
+                output.open_and_write(self.gen.maze.maze, self.gen.path_str)
             except Exception as err:
                 print(f"Generating new creation maze: {err}")
-        elif key_num == THREE or key_num == NUM_THREE:
+        elif key_num in (THREE, NUM_THREE, FOUR, NUM_FOUR):
             print(f"Hiding/Showing path with key: {key_num}")  # debugg
             try:
-                self.path_handler()
+                slow = False
+                if key_num == FOUR or key_num == NUM_FOUR:
+                    slow = True
+                self.path_handler(slow)
             except Exception as err:
                 print(f"Error trying to show/hide path: {err}")
-        elif key_num == FOUR or key_num == NUM_FOUR:
+        elif key_num in (FIVE, NUM_FIVE):
             print(f"Changing maze colors with key: {key_num}")  # debugg
             try:
                 self.change_color()
                 put_maze(self)
             except Exception as err:
                 print(f"Changing wall's colors: {err}")
-        elif key_num == ESC or key_num == FIVE or key_num == NUM_FIVE:
+        elif key_num in (ESC, SIX, NUM_SIX):
             print(f"Quiting in key_handler with key: {key_num}")  # debugg
             self.close_window(None)
         else:  # debuug
             print(f"Key {key_num} has no action attributed")  # debugg
 
 
-def display_mlx(program: Any) -> None:
+def display_mlx(generator: MazeGenerator) -> None:
     """
     Starts the creation of the first maze, creates the window to display it,
     and keeps the loop for key handlers running.
 
     Args:
-        program: Algorithms to create a maze and the configuration data
+        generator: Algorithms to create a maze and the configuration data
     """
 
     from screen_output.put_maze import put_maze
 
     try:
         print("Creating first maze. Please wait...")
-        program.empty_maze()
-        if program.pairs["ALGORITHM"] == 'both':
-            program.wilson_algorithm()
-        program.recursive_algorithm()
+        generator.empty_maze()
+        if generator.pairs["ALGORITHM"] == 'both':
+            wilson_alg = generator.wilson_algorithm()
+            for maze in wilson_alg:
+                continue
+        recursive_alg = generator.recursive_algorithm()
+        for maze in recursive_alg:
+            continue
     except Exception as err:
         print(f"Error creating first maze: {err}")
         exit(2)
     try:
         print("Opening the window...")
-        win = Window("A-Maze-ing", program)
+        win = Window("A-Maze-ing", generator)
         win.mlx.mlx_clear_window(win.ptr, win.window)
         win.put_key_info()
         put_maze(win)
