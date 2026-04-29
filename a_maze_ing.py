@@ -30,6 +30,7 @@ def funcao() -> None:
         if m.pairs['DISPLAY'] == 'mlx':
             display_mlx(m)
 
+
 if __name__ == "__main__":
     try:
         funcao()

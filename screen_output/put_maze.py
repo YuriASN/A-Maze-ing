@@ -84,9 +84,9 @@ def fast_path(win: Window) -> None:
             down = win.images.clear_down.img
             up = win.images.clear_up.img
         win.mlx.mlx_sync(win.ptr, 3, win.window)
-        y, x = win.prog.pairs["ENTRY"]
+        y, x = win.gen.pairs["ENTRY"]
         moves = [(0, -1), (1, 0), (0, 1), (-1, 0)]
-        path = win.prog.path
+        path = win.gen.path
         if path is None or len(path) == 0:
             raise Exception("Path variable is empty!")
         first_gap(win, x * win._block_size, y * win._block_size, path[0])
@@ -143,9 +143,9 @@ def slow_path(win: Window) -> None:
     """
     try:
         win.mlx.mlx_sync(win.ptr, 3, win.window)
-        y, x = win.prog.pairs["ENTRY"]
+        y, x = win.gen.pairs["ENTRY"]
         moves = [(0, -1), (1, 0), (0, 1), (-1, 0)]
-        path = win.prog.path
+        path = win.gen.path
         if path is None or len(path) == 0:
             raise Exception("Path variable is empty!")
         first_gap(win, x * win._block_size, y * win._block_size, path[0])
@@ -302,7 +302,7 @@ def put_maze(win: Window) -> None:
 
     put_entry_exit(win)
     win.mlx.mlx_sync(win.ptr, 3, win.window)
-    maze = win.prog.maze.maze
+    maze = win.gen.maze.maze
     row = 0
     for line in maze:
         col = 0
@@ -330,10 +330,10 @@ def put_entry_exit(win: Window) -> None:
     """
 
     try:
-        entry_x = win.prog.pairs["ENTRY"][1] * win._block_size
-        entry_y = win.prog.pairs["ENTRY"][0] * win._block_size + win._margin
-        exit_x = win.prog.pairs["EXIT"][1] * win._block_size
-        exit_y = win.prog.pairs["EXIT"][0] * win._block_size + win._margin
+        entry_x = win.gen.pairs["ENTRY"][1] * win._block_size
+        entry_y = win.gen.pairs["ENTRY"][0] * win._block_size + win._margin
+        exit_x = win.gen.pairs["EXIT"][1] * win._block_size
+        exit_y = win.gen.pairs["EXIT"][0] * win._block_size + win._margin
         win.mlx.mlx_sync(win.ptr, 3, win.window)
         win.mlx.mlx_put_image_to_window(
             win.ptr, win.window, win.images.entry.img,
@@ -380,9 +380,9 @@ def put_cell(win: Window, y: int, x: int) -> None:
 
             Return: True if is on the map, False if not
             """
-            if row < 0 or row >= win.prog.maze.height:
+            if row < 0 or row >= win.gen.maze.height:
                 return False
-            if col < 0 or col >= win.prog.maze.width:
+            if col < 0 or col >= win.gen.maze.width:
                 return False
             return True
 

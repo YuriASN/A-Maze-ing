@@ -12,8 +12,9 @@ Constants:
     WEST (int): Bit flag for west wall (8).
 """
 
-from typing import List, Type
+from typing import List
 from .make_output import OutputFile
+from read_config import MazeGenerator
 import time
 
 # Wall direction bit flags
@@ -189,7 +190,8 @@ class DisplayAscii:
             for row in self.grid:
                 print(colour .join(row))
 
-def run_ascii(m: Type) -> None:
+
+def run_ascii(m: MazeGenerator) -> None:
     """Run the maze generator with ASCII display in interactive mode.
 
     Displays the maze in ASCII format and provides an interactive menu for:
@@ -217,7 +219,7 @@ def run_ascii(m: Type) -> None:
         for grid in recursive_gen:
             if animation:
                 DisplayAscii(grid, m.pairs['ENTRY'],
-                                m.pairs['EXIT'], '').render()
+                             m.pairs['EXIT'], '').render()
         display = True
         while run and display:
             if path:
