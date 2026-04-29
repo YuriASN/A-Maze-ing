@@ -3,6 +3,7 @@ flake8==7.3.0
 librt==0.9.0
 mccabe==0.7.0
 dependencies/mlx-2.2-py3-none-any.whl
+mypy==1.20.2
 mypy_extensions==1.1.0
 packaging==26.1
 pathspec==1.1.0

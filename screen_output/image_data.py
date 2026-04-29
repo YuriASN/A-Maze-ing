@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-from mlx import Mlx  # type: ignore
+from mlx import Mlx
 from typing import Any
 
 

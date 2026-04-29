@@ -16,4 +16,4 @@ from ._version import __version__ as module_version
 
 __version__ = module_version
 
-__all__ = [MazeGenerator]
+__all__ = ["MazeGenerator"]

@@ -4,9 +4,8 @@ from screen_output.walls import Walls
 from screen_output.images_creation import Images
 from read_config import MazeGenerator
 from typing import Any, Generator
-from traceback import print_exc
 from time import sleep
-from mlx import Mlx  # type: ignore
+from mlx import Mlx
 
 # Key codes
 ESC = 65307
@@ -234,7 +233,7 @@ class Window():
             raise Exception(f"is_empty: {err}")
 
     def changed_cell(self, maze: list[list[int]]
-                     ) -> Generator[tuple[int], None, None]:
+                     ) -> Generator[tuple[int, int], None, None]:
         """
         Iterates from last point changed (or entry if first call), finding the
         cell changed.
@@ -305,7 +304,7 @@ class Window():
             output = OutputFile(self.gen.pairs)
             output.open_and_write(self.gen.maze.maze, self.gen.path_str)
         except Exception as err:
-            print(f"Generating new maze: {err} ({print_exc()})")
+            print(f"Generating new maze: {err}")
 
     def key_handler(self, key_num: int, mule: Any) -> None:
         """
