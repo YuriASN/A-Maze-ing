@@ -82,7 +82,8 @@ class ReadConfig:
         # Verify no extra/invalid keys exist
         if len(pairs) > 8:
             for p in pairs:
-                if p not in keys and p not in ['SEED', 'DISPLAY', 'ALGORITHM']:
+                if p not in keys and p not in ['SEED', 'DISPLAY',
+                                               'ALGORITHM', 'COLORS']:
                     raise Exception("ERROR: to many keys! - "
                                     + f"'{p}' is not a valid key")
         return pairs
@@ -183,6 +184,8 @@ class ReadConfig:
             raise Exception("Display must be 'ascii' or 'mlx'")
         if self.pairs['ALGORITHM'] not in ['both', 'recursive']:
             raise Exception("ALGORITHM must be 'both' or 'recursive'")
+        if self.pairs['COLORS'] not in ['random', 'cicle']:
+            raise Exception("Color must be 'random' or 'cicle'")
         return True
 
     def return_configs(self) -> Dict[str, Any]:

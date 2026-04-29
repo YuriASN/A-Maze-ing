@@ -27,4 +27,4 @@ lint:
 
 lint-strict:
 	python3 -m flake8 . --exclude=venv
-	python3 -m mypy . --exclude 'venv' --strict
+	python3 -m mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs --exclude 'venv' --strict

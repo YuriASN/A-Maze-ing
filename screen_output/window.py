@@ -202,13 +202,20 @@ class Window():
     def change_color(self) -> None:
         """Change in between the colors for the walls images."""
 
-        self._color = int(self._color * 1.1) | 0xff
-
         try:
+            if self.gen.pairs["COLORS"] == 'random':
+                self._color = int(self._color * 1.1) | 0xff
+                self.images.school.fill_center(
+                    int(self._wall_thickness * 1.5),
+                    int(self._color * 2.2) | 0xff, self)
+            else:
+                if self._color == WHITE:
+                    self._color = LIME
+                else:
+                    self._color = WHITE
+                self.images.school.fill_center(
+                    int(self._wall_thickness * 1.5), self._color, self)
             self.walls.color_update(self._color, self)
-            self.images.school.fill_center(
-                int(self._wall_thickness * 1.5),
-                int(self._color * 2.2) | 0xff, self)
         except Exception as err:
             raise err
 
