@@ -273,9 +273,6 @@ class Window():
         from screen_output.put_maze import put_maze, put_cell
         try:
             pause: float = 2.5 / (self.gen.maze.width * self.gen.maze.height)
-            if pause <= 0.001:
-                pause = 0
-            print(pause)
             self.gen.empty_maze()
             self.slow_maze = [row[:] for row in self.gen.maze.maze]
             self._show_path = False
@@ -292,7 +289,8 @@ class Window():
                             for change in changes:
                                 row, col = change
                                 put_cell(self, row, col)
-                                sleep(pause // 2)
+                                if pause >= 0.001:
+                                    sleep(pause // 2)
                         else:
                             self.mlx.mlx_clear_window(self.ptr, self.window)
                             self.put_key_info()
@@ -304,7 +302,8 @@ class Window():
                     for change in changes:
                         row, col = change
                         put_cell(self, row, col)
-                        sleep(pause)
+                        if pause >= 0.001:
+                            sleep(pause)
             if not animation:
                 self.mlx.mlx_clear_window(self.ptr, self.window)
                 self.put_key_info()
