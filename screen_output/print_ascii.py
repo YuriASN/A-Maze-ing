@@ -16,6 +16,7 @@ from typing import List
 from .make_output import OutputFile
 from read_config import MazeGenerator
 import time
+import random
 
 # Wall direction bit flags
 NORTH = 1
@@ -203,8 +204,8 @@ def run_ascii(m: MazeGenerator) -> None:
     """
     run = True
     animation = False
-    colours = ["\033[0m", "\033[32m", "\033[31m"]
-    i = 0
+    colors = ["\033[0m", "\033[32m"]
+    col_i = 0
     while run:
         path = False
         show = False
@@ -222,14 +223,19 @@ def run_ascii(m: MazeGenerator) -> None:
                              m.pairs['EXIT'], '').render()
         display = True
         while run and display:
+            if m.pairs['COLORS'] == 'cicle':
+                color = colors[col_i]
+            else:
+                color = random.choice(["\033[0m", "\033[32m", "\033[31m",
+                                       "\033[34m", "\033[35m", "\033[36m"])
             if path:
                 DisplayAscii(m.maze.maze, m.pairs['ENTRY'],
                              m.pairs['EXIT'],
-                             m.path_str).render(show, colours[i])
+                             m.path_str).render(show, color)
             else:
                 DisplayAscii(m.maze.maze, m.pairs['ENTRY'],
                              m.pairs['EXIT'],
-                             '').render(show, colours[i])
+                             '').render(show, color)
             output = OutputFile(m.pairs)
             output.open_and_write(m.maze.maze, m.path_str)
             show = False
@@ -255,6 +261,6 @@ def run_ascii(m: MazeGenerator) -> None:
             elif choice == "4":
                 show = True
             elif choice == "5":
-                i = (i + 1) % 3
+                col_i = (col_i + 1) % 2
             else:
                 run = False

@@ -62,7 +62,8 @@ class ReadConfig:
                 try:
                     pairs[line[0]] = line[1].rstrip('\n')
                 except IndexError:
-                    raise Exception("The line must be KEY=VALUE")
+                    raise Exception("All lines must be KEY=VALUE or a"
+                                    + " comment started with #")
 
         # Apply default values for optional keys if not provided
         if "SEED" not in pairs:

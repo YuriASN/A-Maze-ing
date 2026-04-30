@@ -13,6 +13,6 @@ PERFECT=True
 ALGORITHM=recursive
 # ALGORITHM = both or recursive
 # Better use recursive for big mazes as it generates faster
-DISPLAY=mlx
+DISPLAY=ascii
 #Display mlx in 'random' colors or 'cicle' between white and lime
-COLORS=random
+COLORS=cicle
