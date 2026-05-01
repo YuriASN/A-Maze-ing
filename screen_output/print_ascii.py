@@ -211,12 +211,12 @@ def run_ascii(m: MazeGenerator) -> None:
         show = False
         m.empty_maze()
         if m.pairs['ALGORITHM'] == 'both':
-            wilson_gen = m.wilson_algorithm(animation)
+            wilson_gen = m.wilson_algorithm()
             for grid in wilson_gen:
                 if animation:
                     DisplayAscii(grid, m.pairs['ENTRY'],
                                  m.pairs['EXIT'], '').render()
-        recursive_gen = m.recursive_algorithm(animation)
+        recursive_gen = m.recursive_algorithm()
         for grid in recursive_gen:
             if animation:
                 DisplayAscii(grid, m.pairs['ENTRY'],

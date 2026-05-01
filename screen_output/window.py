@@ -281,7 +281,7 @@ class Window():
                 self.put_key_info()
                 put_maze(self)
             if self.gen.pairs["ALGORITHM"] == 'both':
-                wilson_alg = self.gen.wilson_algorithm(animation)
+                wilson_alg = self.gen.wilson_algorithm()
                 for maze in wilson_alg:
                     if animation is True:
                         if not self.is_empty(maze):
@@ -295,7 +295,7 @@ class Window():
                             self.mlx.mlx_clear_window(self.ptr, self.window)
                             self.put_key_info()
                             put_maze(self)
-            recursive_alg = self.gen.recursive_algorithm(animation)
+            recursive_alg = self.gen.recursive_algorithm()
             for maze in recursive_alg:
                 if animation is True:
                     changes = self.changed_cell(maze)

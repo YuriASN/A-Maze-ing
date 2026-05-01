@@ -214,8 +214,7 @@ class AlgorithmWilson(Algorithm):
         """
         super().__init__(grid, entry, exit, seed, path)
 
-    def first_path(self, animated: bool = False
-                   ) -> Generator[list[list[int]], None, list[list[int]]]:
+    def first_path(self) -> Generator[list[list[int]], None, list[list[int]]]:
         """Generate path from entry to exit using randomized path finding.
 
         Finds a valid path through maze using a try-and-error approach with
@@ -249,8 +248,7 @@ class AlgorithmWilson(Algorithm):
                 x = self.entry[1]
                 try_grid = [row[:] for row in self.grid]
                 dir = []
-            if animated:
-                yield try_grid
+            yield try_grid
         self.add_remove_walls(try_grid, y, x, dir, last=True)
         try_grid[y][x] += 16
         self.save_path(dir)
@@ -283,8 +281,8 @@ class AlgorithmRecursive(Algorithm):
         """
         super().__init__(grid, entry, exit, seed, path)
 
-    def create_all_maze(self, animated: bool = False
-                        ) -> Generator[list[list[int]], None, list[list[int]]]:
+    def create_all_maze(
+            self) -> Generator[list[list[int]], None, list[list[int]]]:
         """Complete maze by filling all unvisited cells.
 
         Recursively explores and carves passages through all unvisited cells,
@@ -336,8 +334,7 @@ class AlgorithmRecursive(Algorithm):
                 dy, dx = moves[try_path.pop(0)]
                 y += dy
                 x += dx
-            if animated:
-                yield try_grid
+            yield try_grid
         for i in range(len(try_grid)):
             for j in range(len(try_grid[i])):
                 self.grid[i][j] = try_grid[i][j]

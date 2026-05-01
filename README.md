@@ -215,7 +215,7 @@ pip install dist/mazegen-1.0.0-py3-none-any.whl
 ```python
 from mazegen import MazeGenerator
 from mazegen.algoritms import AlgorithmWilson, AlgorithmRecursive
-from mazegen.create_maze import Maze
+from mazegen.mazegen import Maze
 
 # Initialize maze generator
 generator = MazeGenerator() #never used????

@@ -15,8 +15,8 @@ Classes:
 """
 
 from typing import Any, Dict, Generator
-from .read_input import ReadConfig
 from .algoritms import AlgorithmWilson, AlgorithmRecursive
+from .read_input import ReadConfig
 
 
 class Maze:
@@ -121,13 +121,13 @@ class MazeGenerator:
         maze (Maze): The maze object containing the grid.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, pairs: Dict[str, Any] = {}) -> None:
         """Initialize the MazeGenerator with empty state."""
-        self.pairs: Dict[str, Any] = {}
+        self.pairs = pairs
         self.path_str = ""
         self.path: list[int] = []
 
-    def check_pairs(self, file: str) -> bool:
+    def check_pairs(self, pairs: str) -> bool:
         """Validate and load configuration file.
 
         Parses the configuration file provided validates its contents,
@@ -139,9 +139,9 @@ class MazeGenerator:
         Raises:
             Exception: If configuration file cannot be parsed.
         """
-
+        self.pairs == {}
         try:
-            self.pairs = ReadConfig(file).return_configs()
+            self.pairs = ReadConfig(pairs).return_configs()
         except Exception as e:
             print(e)
         return not self.pairs == {}
@@ -163,8 +163,7 @@ class MazeGenerator:
         self.path = []
         self.path_str = ""
 
-    def wilson_algorithm(self, animation: bool = False
-                         ) -> Generator[list[list[int]], None, None]:
+    def wilson_algorithm(self) -> Generator[list[list[int]], None, None]:
         """Generate maze path using Wilson's algorithm.
 
         Runs Wilson's algorithm to find a path from entry to exit.
@@ -179,14 +178,13 @@ class MazeGenerator:
         """
         wilson = AlgorithmWilson(self.maze.maze, self.pairs['ENTRY'],
                                  self.pairs['EXIT'], self.pairs['SEED'])
-        wilson_gen = wilson.first_path(animation)
+        wilson_gen = wilson.first_path()
         for grid in wilson_gen:
             yield grid
         self.path_str = wilson.path_str
         self.path = wilson.path
 
-    def recursive_algorithm(self, animation: bool = False
-                            ) -> Generator[list[list[int]], None, None]:
+    def recursive_algorithm(self) -> Generator[list[list[int]], None, None]:
         """Complete the maze using recursive backtracking algorithm.
 
         Fills the remaining maze cells using recursive backtracking, creating
@@ -199,7 +197,7 @@ class MazeGenerator:
         recursive = AlgorithmRecursive(self.maze.maze, self.pairs['ENTRY'],
                                        self.pairs['EXIT'], self.pairs['SEED'],
                                        self.path)
-        recursive_gen = recursive.create_all_maze(animation)
+        recursive_gen = recursive.create_all_maze()
         for grid in recursive_gen:
             yield grid
         self.path_str = recursive.path_str
