@@ -15,8 +15,8 @@ Classes:
 """
 
 from typing import Any, Dict, Generator
-from algoritms import AlgorithmWilson, AlgorithmRecursive
-from read_input import ReadConfig
+from .algoritms import AlgorithmWilson, AlgorithmRecursive
+from .read_input import ReadConfig
 
 
 class Maze:
@@ -155,12 +155,12 @@ class MazeGenerator:
                 pairs['PERFECT'] = "True"
             if "SEED" not in pairs:
                 pairs['SEED'] = ""
-            if "DISPLAY" not in pairs:      # podemos retirar
-                pairs['DISPLAY'] = "ascii"  # se apagarmos
-            if "ALGORITHM" not in pairs:    # o if que confirma
-                pairs['ALGORITHM'] = 'both'  # generator.check_pairs(pairs)
-            if 'COLORS' not in pairs:       # no read_me do mazegen
-                pairs['COLORS'] = 'random'  # ate aqui
+            if "DISPLAY" not in pairs:      #podemos retirar
+                pairs['DISPLAY'] = "ascii"  #se apagarmos
+            if "ALGORITHM" not in pairs:    #o if que confirma
+                pairs['ALGORITHM'] = 'recursive' #generator.check_pairs(pairs)
+            if 'COLORS' not in pairs:       #no read_me do mazegen
+                pairs['COLORS'] = 'random'  #ate aqui
             try:
                 self.pairs = ReadConfig(pairs).return_configs()
             except Exception as e:

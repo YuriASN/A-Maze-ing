@@ -45,25 +45,20 @@ If make install says you're missing libraries, follow the [Mlx Installation](#ml
 ```bash
 # Standard execution
 python3 a_maze_ing.py <your configuration file>
-```
-```bash
+
 # Using Makefile
 make run
-```
-```bash
+
 # Debug mode
 make debug
-```
-```bash
+
 # Clean temporary files
 make clean
-```
-```bash
+
 # Run linting checks
 make lint    # Basic checks (flake8 + mypy)
 make lint-strict  # Strict checks
-```
-```bash
+
 #Deactivate the enviroment
 deactivate
 ```
@@ -90,6 +85,7 @@ sudo apt install -y libxcb-keysyms1-dev
 sudo apt install -y libbsd-dev
 sudo apt install -y zlib1g-dev
 ```
+The wheel (.whl) provided on this project (/dependencies) is for Ubuntu 24 LTS. In case you use a different OS, follow the (README)[https://github.com/42school/mlx_CLXV/blob/main/README.md] instructions and replace the project's wheel with the one created.
 
 ### Interactive Menu Options
 
@@ -152,6 +148,9 @@ ALGORITHM=recursive
 # Optional: Display mode
 DISPLAY=mlx
 
+#Display in 'random' colors or 'cicle' in between white and lime
+COLORS=random
+
 # Comments start with #
 # This is ignored by the parser
 ```
@@ -203,48 +202,53 @@ The maze generation logic is packaged as a reusable Python module that can be in
 
 ```bash
 # From repository root
-pip install mazegen-1.0.0-py3-none-any.whl
+pip install mazegen-***.whl
 
 # Or build from source
-python3 setup.py sdist bdist_wheel
-pip install dist/mazegen-1.0.0-py3-none-any.whl
+python3 -m build
+pip install dist/mazegen-***.whl
 ```
 
 #### Basic Usage Example
 
 ```python
 from mazegen import MazeGenerator
-from mazegen.algoritms import AlgorithmWilson, AlgorithmRecursive
-from mazegen.mazegen import Maze
 
 # Initialize maze generator
 generator = MazeGenerator() #never used????
 
-# Create empty maze
-maze = Maze(width=20, height=15)
+# Create a empty maze with the 42 pattern on the center
 maze.create_42()
 
-# Generate path using Wilson's algorithm
-wilson = AlgorithmWilson(
-    grid=maze.maze,
-    entry=(0, 0),
-    exit=(19, 14),
-    seed="42"
-)
-path = wilson.first_path(animated=False)
+# Generate path from entry to exit using Wilson's algorithm (optional)
+wilson_gen = generator.wilson_algorithm()
+for grid in wilson_gen:
+   if animation:
+      # your function to display the grid (current maze generated)
+      pass
 
-# Complete maze with recursive backtracking
-recursive = AlgorithmRecursive(
-    grid=maze.maze,
-    entry=(0, 0),
-    exit=(19, 14),
-    seed="42",
-    path=wilson.path
-)
-complete_maze = recursive.create_all_maze(animated=False)
+# Fully create or finish the wilson's maze with recursive backtracking
+recursive_gen = generator.recursive_algorithm()
+for grid in recursive_gen:
+    if animation:
+        # your function to display the grid (current maze generated)
+        pass
 
-# Access solution
-print(f"Solution path: {recursive.path_str}")  # e.g., "EESSWWN..."
+### SOLUTION
+
+# If needed the information given is saved in generator.pairs
+print(f"Configuration information: {generator.pairs}")
+
+# 1 - Receive the path in string format: "NESW"
+print(f"Solution path in string format: {generator.path_str}")
+
+# 2 - Receive the path in list format: "0123"
+print(f"Solution path in list format: {generator.path}")
+
+# The maze it self is saved in the generator.maze.maze
+print("Final complete maze")
+for row in generator.maze.maze:
+    print(row)
 ```
 
 #### Key Classes

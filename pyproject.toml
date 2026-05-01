@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mazegen"
+dynamic = ["version"]
+description = "Random maze generator"
+readme = "read_config/README.md"
+requires-python = ">=3.12.3"
+authors = [
+    { name = "Vasco Alexandre", email = "vaalexan@student.42lisboa.com" },
+    { name = "Yuri Nunes", email = "ysantos-@student.42lisboa.com"}
+]
+dependencies = []
+
+[tool.setuptools.dynamic]
+version = {attr = "read_config._version.__version__"}
+
+[tool.setuptools.packages.find]
+where = ["."]
