@@ -204,38 +204,40 @@ def run_ascii(m: MazeGenerator) -> None:
     """
     run = True
     animation = False
-    colors = ["\033[0m", "\033[32m"]
     col_i = 0
+    if m.pairs['COLORS'] == 'cicle':
+        colors = ["\033[0m", "\033[32m"]
+    else:
+        colors = ["\033[0m", "\033[32m", "\033[31m",
+                  "\033[34m", "\033[35m", "\033[36m"]
     while run:
         path = False
         show = False
         m.empty_maze()
+        m.put_42()
         if m.pairs['ALGORITHM'] == 'both':
             wilson_gen = m.wilson_algorithm()
             for grid in wilson_gen:
                 if animation:
+                    time.sleep(0.05)
                     DisplayAscii(grid, m.pairs['ENTRY'],
                                  m.pairs['EXIT'], '').render()
         recursive_gen = m.recursive_algorithm()
         for grid in recursive_gen:
             if animation:
+                time.sleep(0.05)
                 DisplayAscii(grid, m.pairs['ENTRY'],
                              m.pairs['EXIT'], '').render()
         display = True
         while run and display:
-            if m.pairs['COLORS'] == 'cicle':
-                color = colors[col_i]
-            else:
-                color = random.choice(["\033[0m", "\033[32m", "\033[31m",
-                                       "\033[34m", "\033[35m", "\033[36m"])
             if path:
                 DisplayAscii(m.maze.maze, m.pairs['ENTRY'],
                              m.pairs['EXIT'],
-                             m.path_str).render(show, color)
+                             m.path_str).render(show, colors[col_i])
             else:
                 DisplayAscii(m.maze.maze, m.pairs['ENTRY'],
                              m.pairs['EXIT'],
-                             '').render(show, color)
+                             '').render(show, colors[col_i])
             output = OutputFile(m.pairs)
             output.open_and_write(m.maze.maze, m.path_str)
             show = False
@@ -261,6 +263,9 @@ def run_ascii(m: MazeGenerator) -> None:
             elif choice == "4":
                 show = True
             elif choice == "5":
-                col_i = (col_i + 1) % 2
+                if m.pairs['COLORS'] == 'cicle':
+                    col_i = (col_i + 1) % 2
+                else:
+                    col_i = random.choice([0, 1, 2, 3, 4, 5])
             else:
                 run = False

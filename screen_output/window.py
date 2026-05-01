@@ -274,6 +274,7 @@ class Window():
         try:
             pause: float = 2.5 / (self.gen.maze.width * self.gen.maze.height)
             self.gen.empty_maze()
+            self.gen.put_42()
             self.slow_maze = [row[:] for row in self.gen.maze.maze]
             self._show_path = False
             if animation:
@@ -373,6 +374,7 @@ def display_mlx(generator: MazeGenerator) -> None:
     try:
         print("Creating first maze. Please wait...")
         generator.empty_maze()
+        generator.put_42()
         if generator.pairs["ALGORITHM"] == 'both':
             wilson_alg = generator.wilson_algorithm()
             for maze in wilson_alg:

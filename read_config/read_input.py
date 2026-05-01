@@ -20,23 +20,31 @@ class ReadConfig:
         pairs: Dictionary containing all validated KEY=VALUE pairs.
     """
 
-    def __init__(self, file: str) -> None:
-        """Initialize ReadConfig and load configuration from file.
+    def __init__(self, pairs: Any) -> None:
+        """Initialize ReadConfig and load configurations.
 
         Args:
-            file: Path to the configuration file to read.
+            pairs: Path to the configuration file to read or
+                   Dict with the pairs key=values inside.
 
         Raises:
             Exception: If the file doesn't exists or cannot be read.
+            Exception: If pairs is not a str or a dict.
         """
-        self.pairs = {}
-        try:
-            with open(file) as self.file:
-                self.lines = self.file.readlines()
-                self.pairs = self.key_values()
-        except (FileNotFoundError, OSError):
-            raise Exception("Please provide a file that exists "
-                            + "and can be read!")
+        if isinstance(pairs, str):
+            self.pairs = {}
+            try:
+                with open(pairs) as self.file:
+                    self.lines = self.file.readlines()
+                    self.pairs = self.key_values()
+            except (FileNotFoundError, OSError):
+                raise Exception("Please provide a file that exists "
+                                + "and can be read!")
+        elif isinstance(pairs, dict):
+            self.pairs = pairs
+        else:
+            raise Exception("Please input either a file directory or a "
+                            + "dict with the configurations")
 
     def key_values(self) -> Dict[str, Any]:
         """Parse configuration file and extract key-value pairs.
@@ -72,6 +80,8 @@ class ReadConfig:
             pairs['DISPLAY'] = "ascii"
         if "ALGORITHM" not in pairs:
             pairs['ALGORITHM'] = 'both'
+        if 'COLORS' not in pairs:
+            pairs['COLORS'] = 'random'
 
         # Check that all mandatory keys are present
         keys = ['WIDTH', 'HEIGHT', 'ENTRY', 'EXIT', 'OUTPUT_FILE', 'PERFECT']

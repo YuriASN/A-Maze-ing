@@ -46,8 +46,6 @@ Example: 42(decimal) = 101010 (binary)
 
 ```python
 from mazegen import MazeGenerator
-from mazegen.algoritms import AlgorithmWilson, AlgorithmRecursive
-from mazegen.mazegen import Maze
 
 animation = False
 algorithm = 'both'
@@ -55,22 +53,22 @@ algorithm = 'both'
 ### Initialize maze generator
 generator = MazeGenerator()
 
-### 2 options for input parameters
+### 2 options for input parameters - both will confirm the parameters
 # 1 - pass the configuration file directly on the MazeGenerator class
-# it reads the file checks for the errors and defines the pairs variable
-generator.check_pais(file)
+generator.check_pairs(file)
 
-# 2 - define the pairs directly into the class
-generator.pairs = {
-    "WIDTH": 10,     # min = 8
-    "HEIGHT": 10,    # min = 6
-    "ENTRY": (1, 1), # inside the maze, not in the 42 pattern and diff from exit
-    "EXIT": (9, 1),  # inside the maze, not in the 42 pattern and diff from entry
-    "SEED": "42"     # an int in str format or empty ("")
-}
+# 2 - pass a dict with the configurations
+pairs = {"WIDTH": "10", "HEIGHT": "10", 
+         "ENTRY": "1,1", "EXIT": "9,1",
+         "SEED": "42"} # SEED is optional
+if not generator.check_pairs(pairs):
+    print("Something wrong with the config file")
 
-### Create empty maze with the 42 pattern inside
+### Create empty maze
 generator.empty_maze()
+
+### Create the 42 pattern inside the maze
+generator.put_42()
 
 ### The 2 maze generation algoritms will yield all the steps they make during creation, for animation purposes, we can use them or not. There are also 2 option for maze creation.
 
@@ -84,7 +82,7 @@ if algorithm == 'both':
 
 # 2 - Then we generate the rest, or all, of the maze using recursive's algoritm.
 # The recursive's algorithm will start from the end of Wilson's.
-recursive_gen = generator.recursive_algorithm(animation)
+recursive_gen = generator.recursive_algorithm()
 for grid in recursive_gen:
     if animation:
         # your function to display the maze

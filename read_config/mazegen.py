@@ -15,8 +15,8 @@ Classes:
 """
 
 from typing import Any, Dict, Generator
-from .algoritms import AlgorithmWilson, AlgorithmRecursive
-from .read_input import ReadConfig
+from algoritms import AlgorithmWilson, AlgorithmRecursive
+from read_input import ReadConfig
 
 
 class Maze:
@@ -121,16 +121,17 @@ class MazeGenerator:
         maze (Maze): The maze object containing the grid.
     """
 
-    def __init__(self, pairs: Dict[str, Any] = {}) -> None:
+    def __init__(self) -> None:
         """Initialize the MazeGenerator with empty state."""
-        self.pairs = pairs
+        self.pairs: Dict[str, Any] = {}
         self.path_str = ""
         self.path: list[int] = []
 
-    def check_pairs(self, pairs: str) -> bool:
-        """Validate and load configuration file.
+    def check_pairs(self, pairs: Any) -> bool:
+        """Validate and load pairs.
 
-        Parses the configuration file provided validates its contents,
+        Parses the configuration file or a dict with the pairs keys=values
+        already defined. Then validates its contents,
         and stores the configuration in self.pairs.
 
         Returns:
@@ -138,13 +139,36 @@ class MazeGenerator:
 
         Raises:
             Exception: If configuration file cannot be parsed.
+            Exception: If pairs is not a str or a dict.
         """
-        self.pairs == {}
-        try:
-            self.pairs = ReadConfig(pairs).return_configs()
-        except Exception as e:
-            print(e)
-        return not self.pairs == {}
+        if isinstance(pairs, str):
+            self.pairs == {}
+            try:
+                self.pairs = ReadConfig(pairs).return_configs()
+            except Exception as e:
+                print(e)
+            return not self.pairs == {}
+        elif isinstance(pairs, dict):
+            if 'OUTPUT_FILE' not in pairs:
+                pairs['OUTPUT_FILE'] = 'maze.txt'
+            if 'PERFECT' not in pairs:
+                pairs['PERFECT'] = "True"
+            if "SEED" not in pairs:
+                pairs['SEED'] = ""
+            if "DISPLAY" not in pairs:      # podemos retirar
+                pairs['DISPLAY'] = "ascii"  # se apagarmos
+            if "ALGORITHM" not in pairs:    # o if que confirma
+                pairs['ALGORITHM'] = 'both'  # generator.check_pairs(pairs)
+            if 'COLORS' not in pairs:       # no read_me do mazegen
+                pairs['COLORS'] = 'random'  # ate aqui
+            try:
+                self.pairs = ReadConfig(pairs).return_configs()
+            except Exception as e:
+                print(e)
+            return not self.pairs == {}
+        else:
+            raise Exception("Please input either a file directory or a "
+                            + "dict with the configurations")
 
     def empty_maze(self) -> None:
         """Create an empty maze with exterior walls and 42 pattern.
@@ -159,9 +183,13 @@ class MazeGenerator:
             raise Exception(
                 "Configuration not loaded. Run check_pairs() first!")
         self.maze = Maze(self.pairs['WIDTH'], self.pairs['HEIGHT'])
-        self.maze.create_42()
         self.path = []
         self.path_str = ""
+
+    def put_42(self) -> None:
+        if not self.maze:
+            self.empty_maze()
+        self.maze.create_42()
 
     def wilson_algorithm(self) -> Generator[list[list[int]], None, None]:
         """Generate maze path using Wilson's algorithm.
@@ -176,6 +204,9 @@ class MazeGenerator:
         Returns:
             list[list[int]]: Complete maze grid with solved path.
         """
+        if not self.pairs:
+            raise Exception(
+                "Configuration not loaded. Run check_pairs() first!")
         wilson = AlgorithmWilson(self.maze.maze, self.pairs['ENTRY'],
                                  self.pairs['EXIT'], self.pairs['SEED'])
         wilson_gen = wilson.first_path()
@@ -194,6 +225,9 @@ class MazeGenerator:
             animation (bool): If True, display step-by-step an animation of
             the maze generation.
         """
+        if not self.pairs:
+            raise Exception(
+                "Configuration not loaded. Run check_pairs() first!")
         recursive = AlgorithmRecursive(self.maze.maze, self.pairs['ENTRY'],
                                        self.pairs['EXIT'], self.pairs['SEED'],
                                        self.path)
