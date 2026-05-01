@@ -268,4 +268,5 @@ def run_ascii(m: MazeGenerator) -> None:
                 else:
                     col_i = random.choice([0, 1, 2, 3, 4, 5])
             else:
+                print("\033[0m", end="")
                 run = False
