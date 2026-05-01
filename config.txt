@@ -1,18 +1,21 @@
 #Width starts from 8 and Mac fit maximum of 319
-WIDTH=30
+WIDTH=10
 #Height starts from 6 and Mac fit maximum of 171
 HEIGHT=10
 #WIDTH,HEIGHT
 ENTRY=1,1
 #WIDTH,HEIGHT
-EXIT=20,1
+EXIT=9,9
+#File to output the maze in hex, followed by entry, exit and path
 OUTPUT_FILE=maze.txt
+#Boolean of a perfect maze (has only one path from entry to exit)
 PERFECT=True
-#some nerd renvd
+#Seed for random() is optional
 #SEED=123
-ALGORITHM=recursive
 # ALGORITHM = both or recursive
 # Better use recursive for big mazes as it generates faster
+ALGORITHM=recursive
+#Choose the display of the maze on ASCII (terminal) or MLX (window)
 DISPLAY=ascii
-#Display mlx in 'random' colors or 'cicle' between white and lime
-COLORS=cicle
+#Display in 'random' colors or 'cicle' in between white and lime
+COLORS=random
