@@ -142,7 +142,6 @@ class MazeGenerator:
             Exception: If pairs is not a str or a dict.
         """
         if isinstance(pairs, str):
-            self.pairs == {}
             try:
                 self.pairs = ReadConfig(pairs).return_configs()
             except Exception as e:
@@ -155,12 +154,12 @@ class MazeGenerator:
                 pairs['PERFECT'] = "True"
             if "SEED" not in pairs:
                 pairs['SEED'] = ""
-            if "DISPLAY" not in pairs:      #podemos retirar
-                pairs['DISPLAY'] = "ascii"  #se apagarmos
-            if "ALGORITHM" not in pairs:    #o if que confirma
-                pairs['ALGORITHM'] = 'recursive' #generator.check_pairs(pairs)
-            if 'COLORS' not in pairs:       #no read_me do mazegen
-                pairs['COLORS'] = 'random'  #ate aqui
+            if "DISPLAY" not in pairs:
+                pairs['DISPLAY'] = "ascii"
+            if "ALGORITHM" not in pairs:
+                pairs['ALGORITHM'] = 'recursive'
+            if 'COLORS' not in pairs:
+                pairs['COLORS'] = 'random'
             try:
                 self.pairs = ReadConfig(pairs).return_configs()
             except Exception as e:

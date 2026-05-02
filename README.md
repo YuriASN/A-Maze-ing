@@ -19,7 +19,7 @@
 
 ## Instructions
 
-### Installation & Setup - ---------------------------------------MELHORAR !!!
+### Installation & Setup
 
 Is recommended to make the installation on a python virtual enviroment, as dependencies will be installed. The creation and usage of a virtual enviroment is described below.
 
@@ -192,7 +192,7 @@ COLORS=random
 
 ---
 
-## Code Reusability - ---------------------MELHORAR !!!
+## Code Reusability
 
 ### Reusable Module: `mazegen`
 
@@ -214,58 +214,94 @@ pip install dist/mazegen-***.whl
 ```python
 from mazegen import MazeGenerator
 
-# Initialize maze generator
-generator = MazeGenerator() #never used????
+animation = False
+algorithm = 'both'
+```
+**Instantiate maze generator**
+```python
+generator = MazeGenerator()
+```
+**Configurate**  
+2 options for input parameters - both will confirm the parameters
+1. Pass the configuration file directly on the MazeGenerator class
+```python
+generator.check_pairs(file)
+```
+The configuration file has to have lines with `KEY=VALUE` or comments starting with `#`.  
 
-# Create a empty maze with the 42 pattern on the center
-maze.create_42()
+**Keys:**
+| Key | Description | Example | Type |
+|-----|-------------|---------|------|
+| `WIDTH` | Maze width (cells) | `WIDTH=20` | int (≥8) |
+| `HEIGHT` | Maze height (cells) | `HEIGHT=15` | int (≥6) |
+| `ENTRY` | Entry coordinates (x,y) | `ENTRY=0,0` | tuple |
+| `EXIT` | Exit coordinates (x,y) | `EXIT=19,14` | tuple |
+**optional:**
+| `SEED` | Random seed | "" (random) | integer or empty |
+1. Pass a dict with the configurations
+```python
+pairs = {"WIDTH": "10", "HEIGHT": "10", 
+         "ENTRY": "1,1", "EXIT": "9,1",
+         "SEED": "42"} # SEED is optional
+if not generator.check_pairs(pairs):
+    print("Something wrong with the configs")
+```
+**Create empty maze**
+```python
+generator.empty_maze()
+``` 
+**Create the 42 pattern inside the maze (optional)**
+```python
+generator.put_42()
+```
+**Generate maze**  
 
-# Generate path from entry to exit using Wilson's algorithm (optional)
-wilson_gen = generator.wilson_algorithm()
-for grid in wilson_gen:
-   if animation:
-      # your function to display the grid (current maze generated)
-      pass
+The 2 maze generation algoritms will yield all the steps they make during creation, for animation purposes, we can use them or not. There are also 2 option for maze creation.
 
-# Fully create or finish the wilson's maze with recursive backtracking
+1. If we want to use both algorithms first we generate path from entry to exit using Wilson's algorithm
+```python
+if algorithm == 'both':
+    wilson_gen = generator.wilson_algorithm()
+    for grid in wilson_gen:
+        if animation:
+            # your function to display the grid (current maze generated)
+            pass
+```
+2. Then we generate the rest, or all, of the maze using recursive's algoritm.  
+In case Wilson's was used, the recursive's algorithm will continue on the maze previously created.
+```python
 recursive_gen = generator.recursive_algorithm()
 for grid in recursive_gen:
     if animation:
         # your function to display the grid (current maze generated)
         pass
+```
+**SOLUTION**
 
-### SOLUTION
-
-# If needed the information given is saved in generator.pairs
+Output the information given is saved in generator.pairs
+```python
 print(f"Configuration information: {generator.pairs}")
-
-# 1 - Receive the path in string format: "NESW"
+```
+Output the path in string format: "NESW"
+```python
 print(f"Solution path in string format: {generator.path_str}")
-
-# 2 - Receive the path in list format: "0123"
+```
+Output the path in list format: "0123"
+```python
 print(f"Solution path in list format: {generator.path}")
-
-# The maze it self is saved in the generator.maze.maze
-print("Final complete maze")
+```
+Output the maze it self is saved in the generator.maze.maze
+```python
+print("Final complete maze:")
 for row in generator.maze.maze:
     print(row)
 ```
 
+
 #### Key Classes
 
-- **`Maze`** - Initializes empty maze with exterior walls
-- **`AlgorithmWilson`** - Generates initial path from entry to exit
-- **`AlgorithmRecursive`** - Generates or completes remaining maze structure
-- **`ReadConfig`** - Parses and validates configuration files
-- **`OutputFile`** - Writes maze to hexadecimal format
-
-#### Reusable Components
-
-- ✅ `create_maze.py` - Maze data structure (fully reusable)
-- ✅ `algoritms.py` - Core algorithms (fully reusable)
-- ✅ `read_input.py` - Config parsing (easily adaptable)
-- ⚠️ `print_ascii.py` - Display logic (modular, reusable)
-- ⚠️ `a_maze_ing.py` - Main orchestration (project-specific)
+- **`Maze`** - Initializes empty maze with exterior walls and optionally the 42 pattern
+- **`MazeGenerator`** - Orchestrate all the steps envolving maze creation
 
 ---
 
@@ -275,8 +311,8 @@ for row in generator.maze.maze:
 
 | Name | User | Role | Responsibilities |
 |------|-------|------|------------------|
-| Vasco Jorge Alexandre | vaalexan | Core Developer | Maze algorithms, configuration parsing, refactoring |
-| Yuri Nunes | ysantos- | Lead Developer | Initial architecture, MLX display, path finding |
+| Vasco Jorge Alexandre | vaalexan | Core Developer | Maze algorithms, configuration parsing, path saving, output creation, testing|
+| Yuri Nunes | ysantos- | Lead Developer | Initial architecture, MLX display, reusable module, testing |
 
 ### Development Timeline
 
@@ -304,6 +340,11 @@ for row in generator.maze.maze:
 - Created reusable package structure
 - Added user-facing documentation
 
+#### Phase 5: Testing & Improvement
+- Testing the maze with various inputs
+- Testing errors handlers
+- Improve the program if needed
+
 ### Challenges & Solutions
 
 #### Challenge 1: Valid Maze Generation
@@ -314,10 +355,9 @@ for row in generator.maze.maze:
 - **Problem**: Finding valid path with complex wall configurations, and save in a safe variable
 - **Solution**: Combined Wilson's for initial path + recursive backtracking for completion, ensuring that the path was not overwrite
 
-
 #### Challenge 3: Dependencies and Import
 - **Problem**: Guaranteeing that the program runs in a close enviroment and that it can be imported
-- **Solution**: -----------------------------------------------SOLUTION
+- **Solution**: -----------------------------------------------MELHORAR
 
 ### What Worked Well
 
@@ -343,10 +383,10 @@ for row in generator.maze.maze:
 - **MiniLibX** - Graphics library
 ---
 
-## Resources ------------------------------------  MELHORAR!!!
+## Resources
 
 ### Maze Generation Algorithms
-- [explanatory video](https://youtu.be/4L7BDRmH4cM?t=82) - Youtube
+- [Explanatory video](https://youtu.be/4L7BDRmH4cM?t=82) - Youtube
 
 ### Python Best Practices
 - [PEP 257 - Docstrings](https://peps.python.org/pep-0257/)
@@ -383,6 +423,6 @@ This project is part of the 42 curriculum and follows the school's academic hono
 ---
 
 
-**Last Updated**: April 2026  
+**Last Updated**: May 2026  
 **Version**: 2.1  
 **Status**: ✅ Complete & Production-Ready

@@ -78,7 +78,7 @@ pairs = {"WIDTH": "10", "HEIGHT": "10",
          "ENTRY": "1,1", "EXIT": "9,1",
          "SEED": "42"} # SEED is optional
 if not generator.check_pairs(pairs):
-    print("Something wrong with the config file")
+    print("Something wrong with the configs")
 ```
 **Create empty maze**
 ```python
