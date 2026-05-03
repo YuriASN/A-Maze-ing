@@ -166,7 +166,7 @@ class DisplayAscii:
                 self.grid[y][x - 4] = '←'
                 x -= 4
             if path:
-                time.sleep(0.25)
+                time.sleep(0.15)
                 for row in self.grid:
                     print(''.join(row))
         self.entry_exit()
@@ -219,13 +219,13 @@ def run_ascii(m: MazeGenerator) -> None:
             wilson_gen = m.wilson_algorithm()
             for grid in wilson_gen:
                 if animation:
-                    time.sleep(0.05)
+                    time.sleep(0.15)
                     DisplayAscii(grid, m.pairs['ENTRY'],
                                  m.pairs['EXIT'], '').render()
         recursive_gen = m.recursive_algorithm()
         for grid in recursive_gen:
             if animation:
-                time.sleep(0.05)
+                time.sleep(0.15)
                 DisplayAscii(grid, m.pairs['ENTRY'],
                              m.pairs['EXIT'], '').render()
         display = True
@@ -261,6 +261,8 @@ def run_ascii(m: MazeGenerator) -> None:
                 else:
                     path = True
             elif choice == "4":
+                if not path:
+                    path = True
                 show = True
             elif choice == "5":
                 if m.pairs['COLORS'] == 'cicle':
