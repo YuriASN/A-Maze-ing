@@ -190,7 +190,7 @@ class MazeGenerator:
         self.path_str = ""
 
     def put_42(self) -> None:
-        if hasattr(self, "maze"):
+        if not hasattr(self, "maze"):
             self.empty_maze()
         self.maze.create_42()
 
