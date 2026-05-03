@@ -162,7 +162,8 @@ class ReadConfig:
             except ValueError:
                 raise Exception(f"Please define valid numbers for {k}")
             except IndexError:
-                raise Exception(f"The numbers for {k} must be separated by ','")
+                raise Exception(f"The numbers for {k} must be "
+                                + "separated by ','")
             if not (0 <= self.pairs[k][0] < self.pairs['HEIGHT']):
                 raise Exception(f"Please put valid coordinates for {k}: "
                                 + f"0 <= {self.pairs[k][0]} < HEIGHT!")
