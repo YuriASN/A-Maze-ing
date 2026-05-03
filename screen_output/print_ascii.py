@@ -14,11 +14,10 @@ Constants:
 
 from typing import List
 from .make_output import OutputFile
-from read_config import MazeGenerator
+from mazegen import MazeGenerator
 import time
 import random
 
-# Wall direction bit flags
 NORTH = 1
 EAST = 2
 SOUTH = 4
@@ -30,7 +29,7 @@ class DisplayAscii:
 
     Transforms a maze represented as integers (encoding wall positions)
     into a 2D character grid suitable for terminal display. Handles rendering
-    of walls, paths, entry/exit points, and animated path display.
+    of walls, paths, entry/exit points, and animated path and maze display.
 
     Attributes:
         maze (List[List[int]]): The maze grid with wall configuration bits.
@@ -100,7 +99,7 @@ class DisplayAscii:
                     grid[y][x - 2] = '|'
                 if cell & EAST:
                     grid[y][x + 2] = '|'
-                if cell & 32:
+                if cell == 31:
                     grid[y][x - 1] = "X"
                     grid[y][x] = "X"
                     grid[y][x + 1] = "X"
@@ -128,38 +127,29 @@ class DisplayAscii:
 
         Args:
             path (bool): If True, display path step-by-step with delays.
-                       If False, display entire path at once.
+                         If False, display entire path at once.
 
         Returns:
             List[List[str]]: The grid with path markers added.
         """
         y = 2 * int(self.entry[0]) + 1
         x = 4 * int(self.entry[1]) + 2
-        good = 0
         for move in self.path:
             if move == 'N':
-                if self.grid[y - 1][x] != ' ':
-                    good += 1
                 self.grid[y - 1][x] = '↑'
                 self.grid[y - 2][x] = '↑'
                 y -= 2
             if move == 'S':
-                if self.grid[y + 1][x] != ' ':
-                    good += 1
                 self.grid[y + 1][x] = '↓'
                 self.grid[y + 2][x] = '↓'
                 y += 2
             if move == 'E':
-                if self.grid[y][x + 2] != ' ':
-                    good += 1
                 self.grid[y][x + 1] = '→'
                 self.grid[y][x + 2] = '→'
                 self.grid[y][x + 3] = '→'
                 self.grid[y][x + 4] = '→'
                 x += 4
             if move == 'W':
-                if self.grid[y][x - 2] != ' ':
-                    good += 1
                 self.grid[y][x - 1] = '←'
                 self.grid[y][x - 2] = '←'
                 self.grid[y][x - 3] = '←'
@@ -180,23 +170,21 @@ class DisplayAscii:
 
         Args:
             path (bool): If True, animate path display step-by-step.
-                       If False, display static maze.
+                         If False, display static maze.
             colour (str): ANSI color code to apply to maze output.
-                         Default is reset code (no color).
+                          Default is reset code (no color).
         """
         self.entry_exit()
         for row in self.display_path(path):
             print(colour .join(row))
-        if path:
-            for row in self.grid:
-                print(colour .join(row))
 
 
-def run_ascii(m: MazeGenerator) -> None:
+def display_ascii(m: MazeGenerator) -> None:
     """Run the maze generator with ASCII display in interactive mode.
 
     Displays the maze in ASCII format and provides an interactive menu for:
     - Regenerating mazes
+    - Regenerating mazes step-by-step
     - Showing/hiding solution path
     - Showing path step-by-step
     - Rotating maze colors

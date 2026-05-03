@@ -220,8 +220,6 @@ class AlgorithmWilson(Algorithm):
         Finds a valid path through maze using a try-and-error approach with
         backtracking until a complete path is found.
 
-        Args:
-            animated (bool): If True provides step-by-step maze generation.
         Yields:
             Current state of the maze generation in each iteration.
         Returns:
@@ -289,8 +287,6 @@ class AlgorithmRecursive(Algorithm):
         backtracking when dead-ends are reached. Creates a fully connected
         and valid maze structure.
 
-         Args:
-            animated (bool): If True provides step-by-step maze generation.
         Yields:
             Current state of the maze generation in each iteration.
         Returns:
@@ -300,9 +296,7 @@ class AlgorithmRecursive(Algorithm):
         y = self.entry[0]
         x = self.entry[1]
         try_grid = [row[:] for row in self.grid]
-        try_path = []
-        for p in self.path:
-            try_path.append(p)
+        try_path = self.path.copy()
         dir: list[int] = []
         if self.seed != "":
             random.seed(int(self.seed))
@@ -311,8 +305,7 @@ class AlgorithmRecursive(Algorithm):
                 try_grid[y][x] += 16
             if self.path == []:
                 if tuple((y, x)) == self.exit:
-                    for d in dir:
-                        self.path.append(d)
+                    self.path = dir.copy()
                     self.save_path(dir)
             directions = self.dir_available(y, x, try_grid)
             if directions == []:

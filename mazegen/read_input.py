@@ -8,11 +8,11 @@ class ReadConfig:
     all input values, and returns a dictionary with properly formatted data.
 
     Data type conversions:
-        - HEIGHT, WIDTH: converted to int
+        - HEIGHT, WIDTH: converted to integer
         - ENTRY, EXIT: converted to tuple (x, y)
         - PERFECT: converted to bool
-        - SEED: remains as int or empty string ""
-        - DISPLAY, OUTPUT_FILE: remain as str
+        - SEED: remains as integer or empty ("") in string format
+        - DISPLAY, OUTPUT_FILE: remain as string
 
     Attributes:
         file: File object handle for the configuration file.
@@ -50,9 +50,9 @@ class ReadConfig:
         """Parse configuration file and extract key-value pairs.
 
         Reads all lines from the configuration file, splits them by '='
-        delimiter, and creates a dictionary. Lines starting with '#' are
-        treated as comments and ignored. Also applies default values for
-        optional configuration keys.
+        delimiter, and creates a dictionary.
+        Lines starting with '#' are treated as comments and ignored.
+        Also applies default values for optional configuration keys.
 
         Returns:
             Dictionary with configuration keys mapped to their values.
@@ -161,6 +161,8 @@ class ReadConfig:
                                        int(self.pairs[k][0])])
             except ValueError:
                 raise Exception(f"Please define valid numbers for {k}")
+            except IndexError:
+                raise Exception(f"The numbers for {k} must be separated by ','")
             if not (0 <= self.pairs[k][0] < self.pairs['HEIGHT']):
                 raise Exception(f"Please put valid coordinates for {k}: "
                                 + f"0 <= {self.pairs[k][0]} < HEIGHT!")
@@ -179,7 +181,7 @@ class ReadConfig:
         else:
             raise Exception('PERFECT must be True or False')
         if not self.pairs['OUTPUT_FILE'].endswith(".txt"):
-            raise Exception('Define a valid OUTPUT_FILE')
+            raise Exception("Define a valid OUTPUT_FILE, ending with '.txt'")
         if self.pairs['SEED'] != "":
             try:
                 int(self.pairs['SEED'])
