@@ -119,6 +119,7 @@ class MazeGenerator:
         path_str (str): String representation of the solution path (N/S/E/W).
         path (list[int]): List of directions representing the solution path.
         maze (Maze): The maze object containing the grid.
+        config (ReadConfig): The object for read and check configs.
     """
 
     def __init__(self) -> None:
@@ -163,7 +164,8 @@ class MazeGenerator:
             raise Exception("Please input either a file directory or a "
                             + "dict with the configurations")
         try:
-            self.pairs = ReadConfig(pairs).return_configs()
+            self.config = ReadConfig(pairs) 
+            self.pairs = self.config.return_configs()
         except Exception as e:
             print(e)
         return not self.pairs == {}
@@ -188,9 +190,14 @@ class MazeGenerator:
 
         Creates the 42 pattern inside the maze by putting walls in all
         directions in those cells.
+
+        Raises:
+            Exception: If entry or exit falls inside the 42 pattern.
         """
         if not hasattr(self, "maze"):
             self.empty_maze()
+        if self.config.check_42() != []:
+            raise Exception(f"The {self.config.check_42()} falls inside 42 pattern")
         self.maze.create_42()
 
     def wilson_algorithm(self) -> Generator[list[list[int]], None, None]:

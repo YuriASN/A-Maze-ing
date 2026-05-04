@@ -132,7 +132,6 @@ class ReadConfig:
         - Converts ENTRY and EXIT from string format to tuple coordinates
         - Validates coordinates are within maze bounds
         - Ensures entry and exit are different
-        - Checks entry/exit don't fall in 42 pattern
         - Converts PERFECT boolean value
         - Validates OUTPUT_FILE ends with .txt
         - Validates SEED is integer if provided
@@ -172,8 +171,6 @@ class ReadConfig:
                                 + f"0 <= {self.pairs[k][1]} < WIDTH!")
         if self.pairs['ENTRY'] == self.pairs['EXIT']:
             raise Exception("The entry and exit must not be the same!")
-        if self.check_42() != []:
-            raise Exception(f"The {self.check_42()} falls inside 42 pattern")
         if self.pairs['PERFECT'] in ['True', 'False']:
             if self.pairs['PERFECT'] == 'True':
                 self.pairs['PERFECT'] = True

@@ -179,7 +179,7 @@ class DisplayAscii:
             print(colour .join(row))
 
 
-def display_ascii(m: MazeGenerator) -> None:
+def display_ascii(generator: MazeGenerator) -> None:
     """Run the maze generator with ASCII display in interactive mode.
 
     Displays the maze in ASCII format and provides an interactive menu for:
@@ -193,7 +193,7 @@ def display_ascii(m: MazeGenerator) -> None:
     run = True
     animation = False
     col_i = 0
-    if m.pairs['COLORS'] == 'cicle':
+    if generator.pairs['COLORS'] == 'cicle':
         colors = ["\033[0m", "\033[32m"]
     else:
         colors = ["\033[0m", "\033[32m", "\033[31m",
@@ -201,33 +201,33 @@ def display_ascii(m: MazeGenerator) -> None:
     while run:
         path = False
         show = False
-        m.empty_maze()
-        m.put_42()
-        if m.pairs['ALGORITHM'] == 'both':
-            wilson_gen = m.wilson_algorithm()
+        generator.empty_maze()
+        generator.put_42()
+        if generator.pairs['ALGORITHM'] == 'both':
+            wilson_gen = generator.wilson_algorithm()
             for grid in wilson_gen:
                 if animation:
                     time.sleep(0.15)
-                    DisplayAscii(grid, m.pairs['ENTRY'],
-                                 m.pairs['EXIT'], '').render()
-        recursive_gen = m.recursive_algorithm()
+                    DisplayAscii(grid, generator.pairs['ENTRY'],
+                                 generator.pairs['EXIT'], '').render()
+        recursive_gen = generator.recursive_algorithm()
         for grid in recursive_gen:
             if animation:
                 time.sleep(0.15)
-                DisplayAscii(grid, m.pairs['ENTRY'],
-                             m.pairs['EXIT'], '').render()
+                DisplayAscii(grid, generator.pairs['ENTRY'],
+                             generator.pairs['EXIT'], '').render()
         display = True
         while run and display:
             if path:
-                DisplayAscii(m.maze.maze, m.pairs['ENTRY'],
-                             m.pairs['EXIT'],
-                             m.path_str).render(show, colors[col_i])
+                DisplayAscii(generator.maze.maze, generator.pairs['ENTRY'],
+                             generator.pairs['EXIT'],
+                             generator.path_str).render(show, colors[col_i])
             else:
-                DisplayAscii(m.maze.maze, m.pairs['ENTRY'],
-                             m.pairs['EXIT'],
+                DisplayAscii(generator.maze.maze, generator.pairs['ENTRY'],
+                             generator.pairs['EXIT'],
                              '').render(show, colors[col_i])
-            output = OutputFile(m.pairs)
-            output.open_and_write(m.maze.maze, m.path_str)
+            output = OutputFile(generator.pairs)
+            output.open_and_write(generator.maze.maze, generator.path_str)
             show = False
             animation = False
             print("\n=== A-Maze-ing ===")
@@ -253,7 +253,7 @@ def display_ascii(m: MazeGenerator) -> None:
                     path = True
                 show = True
             elif choice == "5":
-                if m.pairs['COLORS'] == 'cicle':
+                if generator.pairs['COLORS'] == 'cicle':
                     col_i = (col_i + 1) % 2
                 else:
                     col_i = random.choice([0, 1, 2, 3, 4, 5])
