@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-from screen_output.make_output import OutputFile
-from screen_output.walls import Walls
-from screen_output.images_creation import Images
+from .make_output import OutputFile
+from .walls import Walls
+from .images_creation import Images
 from mazegen import MazeGenerator
 from typing import Any, Generator
 from time import sleep
 from mlx import Mlx
+import random
 
 # Key codes
 ESC = 65307
@@ -212,10 +213,10 @@ class Window():
 
         try:
             if self.gen.pairs["COLORS"] == 'random':
-                self._color = int(self._color * 1.1) | 0xff
+                self._color = random.randint(0x000001ff, 0xffffffff) | 0xff
                 self.images.school.fill_center(
                     int(self._wall_thickness * 1.5),
-                    int(self._color * 2.2) | 0xff, self)
+                    random.randint(0x000001ff, 0xffffffff) | 0xff, self)
             else:
                 if self._color == WHITE:
                     self._color = LIME
