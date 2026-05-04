@@ -54,7 +54,7 @@ class ImgData:
         Returns the RGBA values of the color, on the received endian order.
 
         Args:
-            color: The color to ttransform the values.
+            color: The color to transform the values.
             endian: The endian of the image you want to set the color to.
 
         Return:
