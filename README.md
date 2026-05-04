@@ -101,7 +101,8 @@ Once the program starts, you can:
 
 ## Configuration File Format
 
-The configuration file must be in `KEY=VALUE` format, one pair per line.
+The configuration file has to have lines with `KEY=VALUE` or comments starting with `#`.  
+If there are duplicate keys, the program chooses the second one.
 
 ### Mandatory Keys
 
@@ -228,6 +229,7 @@ generator = MazeGenerator()
 generator.check_pairs(file)
 ```
 The configuration file has to have lines with `KEY=VALUE` or comments starting with `#`.  
+If there are duplicate keys, the program chooses the second one.
 
 **Keys:**
 | Key | Description | Example | Type |

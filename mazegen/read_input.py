@@ -8,11 +8,11 @@ class ReadConfig:
     all input values, and returns a dictionary with properly formatted data.
 
     Data type conversions:
-        - HEIGHT, WIDTH: converted to int
+        - HEIGHT, WIDTH: converted to integer
         - ENTRY, EXIT: converted to tuple (x, y)
         - PERFECT: converted to bool
-        - SEED: remains as int or empty string ""
-        - DISPLAY, OUTPUT_FILE: remain as str
+        - SEED: remains as integer or empty ("") in string format
+        - DISPLAY, OUTPUT_FILE: remain as string
 
     Attributes:
         file: File object handle for the configuration file.
@@ -50,9 +50,9 @@ class ReadConfig:
         """Parse configuration file and extract key-value pairs.
 
         Reads all lines from the configuration file, splits them by '='
-        delimiter, and creates a dictionary. Lines starting with '#' are
-        treated as comments and ignored. Also applies default values for
-        optional configuration keys.
+        delimiter, and creates a dictionary.
+        Lines starting with '#' are treated as comments and ignored.
+        Also applies default values for optional configuration keys.
 
         Returns:
             Dictionary with configuration keys mapped to their values.
@@ -132,7 +132,6 @@ class ReadConfig:
         - Converts ENTRY and EXIT from string format to tuple coordinates
         - Validates coordinates are within maze bounds
         - Ensures entry and exit are different
-        - Checks entry/exit don't fall in 42 pattern
         - Converts PERFECT boolean value
         - Validates OUTPUT_FILE ends with .txt
         - Validates SEED is integer if provided
@@ -161,6 +160,9 @@ class ReadConfig:
                                        int(self.pairs[k][0])])
             except ValueError:
                 raise Exception(f"Please define valid numbers for {k}")
+            except IndexError:
+                raise Exception(f"The numbers for {k} must be "
+                                + "separated by ','")
             if not (0 <= self.pairs[k][0] < self.pairs['HEIGHT']):
                 raise Exception(f"Please put valid coordinates for {k}: "
                                 + f"0 <= {self.pairs[k][0]} < HEIGHT!")
@@ -169,8 +171,6 @@ class ReadConfig:
                                 + f"0 <= {self.pairs[k][1]} < WIDTH!")
         if self.pairs['ENTRY'] == self.pairs['EXIT']:
             raise Exception("The entry and exit must not be the same!")
-        if self.check_42() != []:
-            raise Exception(f"The {self.check_42()} falls inside 42 pattern")
         if self.pairs['PERFECT'] in ['True', 'False']:
             if self.pairs['PERFECT'] == 'True':
                 self.pairs['PERFECT'] = True
@@ -179,7 +179,7 @@ class ReadConfig:
         else:
             raise Exception('PERFECT must be True or False')
         if not self.pairs['OUTPUT_FILE'].endswith(".txt"):
-            raise Exception('Define a valid OUTPUT_FILE')
+            raise Exception("Define a valid OUTPUT_FILE, ending with '.txt'")
         if self.pairs['SEED'] != "":
             try:
                 int(self.pairs['SEED'])

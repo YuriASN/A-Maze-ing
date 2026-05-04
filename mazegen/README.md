@@ -27,17 +27,16 @@ This classe creates perfect mazes using advanced algorithms (Wilson's algorithm 
 - The integers came with some rules in terms of bits.
 
 #### Rules and meaning of bits
- - 42 | Visited | West | South | East | North
+ - Visited | West | South | East | North
 
 1. The least significant digit (LSD) (last bit on the right) represents the **North wall**.
 2. The penultimate bit represents the **East wall**.
 3. The third bit represents the **South wall**.
 4. The fourth bit represents the **West wall**.
 5. The 5th bit indicate whether the cell has been "visited" or passed through during maze generation.
-6. The 6th bit indicate wheter this cell bellongs to the 42 pattern.
 
-Example: 42(decimal) = 101010 (binary)
-- This cell has walls only in the east and west directions, has not been visited yet and bellongs to the 42 pattern
+Example: 27 (decimal) = 11011 (binary)
+- This cell has walls in the north, east and west directions and has already been visited
 
 </br>
 
@@ -62,6 +61,7 @@ generator = MazeGenerator()
 generator.check_pairs(file)
 ```
 The configuration file has to have lines with `KEY=VALUE` or comments starting with `#`.  
+If there are duplicate keys, the program chooses the second one.
 
 **Keys:**
 | Key | Description | Example | Type |

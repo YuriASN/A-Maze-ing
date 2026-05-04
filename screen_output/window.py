@@ -2,7 +2,7 @@
 from screen_output.make_output import OutputFile
 from screen_output.walls import Walls
 from screen_output.images_creation import Images
-from read_config import MazeGenerator
+from mazegen import MazeGenerator
 from typing import Any, Generator
 from time import sleep
 from mlx import Mlx

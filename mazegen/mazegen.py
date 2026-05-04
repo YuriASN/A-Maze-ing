@@ -9,8 +9,8 @@ Modules imported:
     - AlgorithmRecursive: Recursive backtracking maze generation algorithm
 
 Classes:
-    Maze: Initializes an empty maze with the 42 pattern inside.
-    MazeGenerator: MAKES THE MAZE.
+    Maze: Initializes an empty maze with optional 42 pattern inside.
+    MazeGenerator: Main controller class for maze generation.
 
 """
 
@@ -20,10 +20,10 @@ from .read_input import ReadConfig
 
 
 class Maze:
-    """Initialize an empty maze with exterior walls and 42 pattern.
+    """Initialize an empty maze with exterior walls optionally 42 pattern.
 
-    This class creates the base maze structure with all exterior walls set
-    and the special 42 pattern drawn inside using fully closed cells.
+    This class creates the base maze structure with all exterior walls set and
+    optionally the special 42 pattern drawn inside using fully closed cells.
 
     Attributes:
         width (int): Width of the maze in cells.
@@ -60,7 +60,7 @@ class Maze:
         Sets all four walls (north, east, south, west) to a given cell,
         and updates the corresponding wall bits in neighboring cells to
         maintain grid coherence.
-        Also marks cell with visited flag (bit 4), and 42 flag (bit 5).
+        Also marks cell with visited flag (bit 4).
 
         Args:
             y (int): Y-coordinate of the cell to wall.
@@ -75,7 +75,7 @@ class Maze:
             self.maze[y + 1][x] |= 1
         if walls & 8 and x > 0:
             self.maze[y][x - 1] |= 2
-        self.maze[y][x] = walls + 16 + 32
+        self.maze[y][x] = walls + 16
 
     def create_42(self) -> None:
         """Draw the special 42 pattern in the center of the maze.
@@ -119,6 +119,7 @@ class MazeGenerator:
         path_str (str): String representation of the solution path (N/S/E/W).
         path (list[int]): List of directions representing the solution path.
         maze (Maze): The maze object containing the grid.
+        config (ReadConfig): The object for read and check configs.
     """
 
     def __init__(self) -> None:
@@ -138,16 +139,15 @@ class MazeGenerator:
             bool: True if configuration is valid, False otherwise.
 
         Raises:
-            Exception: If configuration file cannot be parsed.
+            Exception: If mandatory keys are missing in the dict input.
             Exception: If pairs is not a str or a dict.
         """
-        if isinstance(pairs, str):
-            try:
-                self.pairs = ReadConfig(pairs).return_configs()
-            except Exception as e:
-                print(e)
-            return not self.pairs == {}
-        elif isinstance(pairs, dict):
+        if isinstance(pairs, dict):
+            keys = ['WIDTH', 'HEIGHT', 'ENTRY', 'EXIT']
+            for k in keys:
+                if k not in pairs:
+                    raise Exception(f"ERROR: {k} is mandatory! "
+                                    + "- try in capitalize")
             if 'OUTPUT_FILE' not in pairs:
                 pairs['OUTPUT_FILE'] = 'maze.txt'
             if 'PERFECT' not in pairs:
@@ -160,25 +160,25 @@ class MazeGenerator:
                 pairs['ALGORITHM'] = 'recursive'
             if 'COLORS' not in pairs:
                 pairs['COLORS'] = 'random'
-            try:
-                self.pairs = ReadConfig(pairs).return_configs()
-            except Exception as e:
-                print(e)
-            return not self.pairs == {}
-        else:
+        elif not isinstance(pairs, str):
             raise Exception("Please input either a file directory or a "
                             + "dict with the configurations")
+        try:
+            self.config = ReadConfig(pairs) 
+            self.pairs = self.config.return_configs()
+        except Exception as e:
+            print(e)
+        return not self.pairs == {}
 
     def empty_maze(self) -> None:
-        """Create an empty maze with exterior walls and 42 pattern.
+        """Create an empty maze with exterior walls.
 
-        Initializes a new Maze instance with dimensions from configuration
-        and adds the 42 pattern to the maze.
+        Initializes a new Maze instance with dimensions from configuration.
 
         Raises:
             Exception: If configuration has not been loaded.
         """
-        if not self.pairs:
+        if self.pairs == {}:
             raise Exception(
                 "Configuration not loaded. Run check_pairs() first!")
         self.maze = Maze(self.pairs['WIDTH'], self.pairs['HEIGHT'])
@@ -186,8 +186,18 @@ class MazeGenerator:
         self.path_str = ""
 
     def put_42(self) -> None:
-        if not self.maze:
+        """Create the 42 pattern inside the maze.
+
+        Creates the 42 pattern inside the maze by putting walls in all
+        directions in those cells.
+
+        Raises:
+            Exception: If entry or exit falls inside the 42 pattern.
+        """
+        if not hasattr(self, "maze"):
             self.empty_maze()
+        if self.config.check_42() != []:
+            raise Exception(f"The {self.config.check_42()} falls inside 42 pattern")
         self.maze.create_42()
 
     def wilson_algorithm(self) -> Generator[list[list[int]], None, None]:
@@ -196,16 +206,11 @@ class MazeGenerator:
         Runs Wilson's algorithm to find a path from entry to exit.
         Can optionally display animation of the generation process.
 
-        Args:
-            animated (bool): If True provides step-by-step maze generation.
         Yields:
             Current state of the maze generation in each iteration.
-        Returns:
-            list[list[int]]: Complete maze grid with solved path.
         """
-        if not self.pairs:
-            raise Exception(
-                "Configuration not loaded. Run check_pairs() first!")
+        if not hasattr(self, "maze"):
+            self.empty_maze()
         wilson = AlgorithmWilson(self.maze.maze, self.pairs['ENTRY'],
                                  self.pairs['EXIT'], self.pairs['SEED'])
         wilson_gen = wilson.first_path()
@@ -220,13 +225,11 @@ class MazeGenerator:
         Fills the remaining maze cells using recursive backtracking, creating
         a complete and valid maze. Stores the solution path.
 
-        Args:
-            animation (bool): If True, display step-by-step an animation of
-            the maze generation.
+        Yields:
+            Current state of the maze generation in each iteration.
         """
-        if not self.pairs:
-            raise Exception(
-                "Configuration not loaded. Run check_pairs() first!")
+        if not hasattr(self, "maze"):
+            self.empty_maze()
         recursive = AlgorithmRecursive(self.maze.maze, self.pairs['ENTRY'],
                                        self.pairs['EXIT'], self.pairs['SEED'],
                                        self.path)

@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "mazegen"
 dynamic = ["version"]
 description = "Random maze generator"
-readme = "read_config/README.md"
+readme = "mazegen/README.md"
 requires-python = ">=3.12.3"
 authors = [
     { name = "Vasco Alexandre", email = "vaalexan@student.42lisboa.com" },
@@ -15,7 +15,7 @@ authors = [
 dependencies = []
 
 [tool.setuptools.dynamic]
-version = {attr = "read_config._version.__version__"}
+version = {attr = "mazegen._version.__version__"}
 
 [tool.setuptools.packages.find]
 where = ["."]

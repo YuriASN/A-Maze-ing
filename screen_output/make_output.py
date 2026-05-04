@@ -24,7 +24,7 @@ class OutputFile:
         """Initialize OutputFile with configuration parameters.
 
         Args:
-            pairs (Dict[str, Any]): Configuration dictionary OUTPUT_FILE path.
+            pairs (Dict[str, Any]): Configuration dict with all the keys.
         """
         self.pairs = pairs
         self.file_name = pairs['OUTPUT_FILE']
@@ -47,8 +47,6 @@ class OutputFile:
             hexa = '0123456789ABCDEF'
             for row in maze:
                 for cell in row:
-                    if cell > 31:
-                        cell -= 32
                     self.file.write(str(hexa[cell - 16]))
                 self.file.write("\n")
             self.file.write("\n")
