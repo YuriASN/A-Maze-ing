@@ -297,7 +297,7 @@ class Window():
                             changes = self.changed_cell(maze)
                             for change in changes:
                                 row, col = change
-                                put_cell(self, row, col)
+                                put_cell(self, row, col, False)
                                 if pause >= 0.001:
                                     sleep(pause // 2)
                         else:

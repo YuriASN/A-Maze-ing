@@ -347,16 +347,19 @@ def put_entry_exit(win: Window) -> None:
         raise Exception(f"put_entry_exit: {err}")
 
 
-def put_cell(win: Window, y: int, x: int) -> None:
+def put_cell(win: Window, y: int, x: int, clear: bool = True) -> None:
     """
-    If cell is on map puts the walls from the position y,x at screen,
-    first clearing the location with a black background.
+    If cell is on map puts the walls from the position y,x at screen.
+    It clears the location with a black background before putting new walls.
+    This is needed for the recursive algorithm as it overrites the same cell,
+    but Wilson's only modify the location once, so it isn't needed.
     Then check the cells around that might have it's wall chipped to put too.
 
     Args:
         win: Class with all the data of the program.
         y: The line of the coordinate.
         x: The collum of the corrdinate.
+        clear: Boolean telling to clear the cell locations before putting walls
     """
 
     def check_cells_around(win: Window, x: int, y: int) -> None:
@@ -429,12 +432,16 @@ def put_cell(win: Window, y: int, x: int) -> None:
         clear_img.full_fill(BLACK, win)
     except Exception as err:
         print(f"Couldn't create clear image: {err}")
+    if clear:
+        try:
+            win.mlx.mlx_put_image_to_window(
+                win.ptr, win.window, clear_img.img,
+                x * win._block_size + win._margin - win.half_wall,
+                y * win._block_size + win._margin
+            )
+        except Exception as err:
+            print(f"Error clearing cell: {err}")
     try:
-        win.mlx.mlx_put_image_to_window(
-            win.ptr, win.window, clear_img.img,
-            x * win._block_size + win._margin - win.half_wall,
-            y * win._block_size + win._margin
-        )
         put_entry_exit(win)
         cell = win.slow_maze[y][x]
         if cell & NORTH:
@@ -445,6 +452,7 @@ def put_cell(win: Window, y: int, x: int) -> None:
             put_east(win, x, y)
         if cell & WEST:
             put_west(win, x, y)
-        check_cells_around(win, x, y)
+        if clear:
+            check_cells_around(win, x, y)
     except Exception as err:
         print(f"Error putting cell: {err}")
