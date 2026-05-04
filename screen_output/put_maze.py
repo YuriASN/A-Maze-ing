@@ -2,9 +2,6 @@
 
 from screen_output.window import Window
 from time import sleep
-from screen_output.image_data import ImgData
-
-BLACK = 0x000000ff
 
 NORTH = 1
 EAST = 2
@@ -198,77 +195,93 @@ def slow_path(win: Window) -> None:
         raise Exception(f"slow_path: {err}")
 
 
-def put_north(win: Window, col: int, row: int) -> None:
+def put_north(win: Window, col: int, row: int, clear: bool = False) -> None:
     """
-    Put the north wall on the map coordinates.
+    Put tor clear he north wall on the map coordinates.
 
     Args:
         win: Class with all the data from the program.
         col: Maze collum to put the wall.
         row: Maze row to put the wall.
+        clear: Boolean to tell to clear the wall
     """
 
+    image = win.walls.north.img
+    if clear:
+        image = win.walls.north_clear.img
     win.mlx.mlx_put_image_to_window(
         win.ptr,
         win.window,
-        win.walls.north.img,
+        image,
         col * win._block_size + win._margin - win.half_wall,
         row * win._block_size + win._margin
     )
 
 
-def put_south(win: Window, col: int, row: int) -> None:
+def put_south(win: Window, col: int, row: int, clear: bool = False) -> None:
     """
-    Put the south wall on the map coordinates.
+    Put tor clear he south wall on the map coordinates.
 
     Args:
         win: Class with all the data from the program.
         col: Maze collum to put the wall.
         row: Maze row to put the wall.
+        clear: Boolean to tell to clear the wall
     """
 
+    image = win.walls.south.img
+    if clear:
+        image = win.walls.south_clear.img
     win.mlx.mlx_put_image_to_window(
         win.ptr,
         win.window,
-        win.walls.south.img,
+        image,
         col * win._block_size + win._margin - win.half_wall,
         row * win._block_size + win._margin
     )
 
 
-def put_east(win: Window, col: int, row: int) -> None:
+def put_east(win: Window, col: int, row: int, clear: bool = False) -> None:
     """
-    Put the east wall on the map coordinates.
+    Put or clear the east wall on the map coordinates.
 
     Args:
         win: Class with all the data from the program.
         col: Maze collum to put the wall.
         row: Maze row to put the wall.
+        clear: Boolean to tell to clear the wall
     """
 
+    image = win.walls.east.img
+    if clear:
+        image = win.walls.east_clear.img
     win.mlx.mlx_put_image_to_window(
         win.ptr,
         win.window,
-        win.walls.east.img,
+        image,
         col * win._block_size + win._margin - win.half_wall,
         row * win._block_size + win._margin
     )
 
 
-def put_west(win: Window, col: int, row: int) -> None:
+def put_west(win: Window, col: int, row: int, clear: bool = False) -> None:
     """
-    Put the west wall on the map coordinates.
+    Put or clear the west wall on the map coordinates.
 
     Args:
         win: Class with all the data from the program.
         col: Maze collum to put the wall.
         row: Maze row to put the wall.
+        clear: Boolean to tell to clear the wall
     """
 
+    image = win.walls.west.img
+    if clear:
+        image = win.walls.west_clear.img
     win.mlx.mlx_put_image_to_window(
         win.ptr,
         win.window,
-        win.walls.west.img,
+        image,
         col * win._block_size + win._margin - win.half_wall,
         row * win._block_size + win._margin
     )
@@ -349,110 +362,36 @@ def put_entry_exit(win: Window) -> None:
 
 def put_cell(win: Window, y: int, x: int, clear: bool = True) -> None:
     """
-    If cell is on map puts the walls from the position y,x at screen.
-    It clears the location with a black background before putting new walls.
-    This is needed for the recursive algorithm as it overrites the same cell,
-    but Wilson's only modify the location once, so it isn't needed.
-    Then check the cells around that might have it's wall chipped to put too.
+    Puts the walls from the position y,x at screen.
+    If 'clear' flag if true, clears the path where there's no wall.
+    This is needed for the recursive algorithm  to clear as it overrites the
+    same cell, but Wilson's only modify the same cell once, so it isn't needed.
 
     Args:
         win: Class with all the data of the program.
         y: The line of the coordinate.
         x: The collum of the corrdinate.
-        clear: Boolean telling to clear the cell locations before putting walls
+        clear: Boolean telling to clear the places where there's no wall.
     """
 
-    def check_cells_around(win: Window, x: int, y: int) -> None:
-        """
-        Check the 4 cells on the edges around, accordingly to the walls that
-        the current cell has, in order to fix a wall that might be chipped
-
-        Args:
-            win: Class with all the data of the program.
-            y: The line of the coordinate.
-            x: The collum of the corrdinate.
-        """
-        def is_on_map(win: Window, col: int, row: int) -> bool:
-            """
-            Checks if given coordinates are inside of the map.
-
-            Args:
-                win: Class with all the data of the program.
-                y: The line of the coordinate.
-                x: The collum of the corrdinate.
-
-            Return: True if is on the map, False if not
-            """
-            if row < 0 or row >= win.gen.maze.height:
-                return False
-            if col < 0 or col >= win.gen.maze.width:
-                return False
-            return True
-
-        try:
-            win.mlx.mlx_sync(win.ptr, 3, win.window)
-            cell = win.slow_maze[y][x]
-            if cell ^ NORTH:
-                if cell ^ WEST and is_on_map(win, x-1, y-1):  # Top left
-                    check = win.slow_maze[y-1][x-1]
-                    if check & EAST:
-                        put_east(win, x-1, y-1)
-                    elif check & SOUTH:
-                        put_south(win, x-1, y-1)
-                if cell ^ EAST and is_on_map(win, x+1, y-1):  # Top right
-                    check = win.slow_maze[y-1][x+1]
-                    if check & WEST:
-                        put_west(win, x+1, y-1)
-                    elif check & SOUTH:
-                        put_south(win, x+1, y-1)
-            if cell ^ SOUTH:
-                if cell ^ WEST and is_on_map(win, x-1, y+1):  # Bottom left
-                    check = win.slow_maze[y+1][x-1]
-                    if check & EAST:
-                        put_east(win, x-1, y+1)
-                    elif check & NORTH:
-                        put_north(win, x-1, y+1)
-                if cell ^ EAST and is_on_map(win, x+1, y+1):  # Bottom right
-                    check = win.slow_maze[y+1][x+1]
-                    if check & WEST:
-                        put_west(win, x+1, y+1)
-                    elif check & NORTH:
-                        put_north(win, x+1, y+1)
-        except Exception as err:
-            raise Exception(f"checking cells around {y, x}: {err}")
-
-    try:
-        clear_img = ImgData(
-            win.mlx.mlx_new_image(win.ptr,
-                                  win._block_size + win._wall_thickness,
-                                  win._block_size + win._wall_thickness),
-            win.mlx,
-            win._block_size + win._wall_thickness,
-            win._block_size + win._wall_thickness)
-        clear_img.full_fill(BLACK, win)
-    except Exception as err:
-        print(f"Couldn't create clear image: {err}")
-    if clear:
-        try:
-            win.mlx.mlx_put_image_to_window(
-                win.ptr, win.window, clear_img.img,
-                x * win._block_size + win._margin - win.half_wall,
-                y * win._block_size + win._margin
-            )
-        except Exception as err:
-            print(f"Error clearing cell: {err}")
     try:
         put_entry_exit(win)
         cell = win.slow_maze[y][x]
         if cell & NORTH:
             put_north(win, x, y)
+        elif clear:
+            put_north(win, x, y, True)
         if cell & SOUTH:
             put_south(win, x, y)
+        elif clear:
+            put_south(win, x, y, True)
         if cell & EAST:
             put_east(win, x, y)
+        elif clear:
+            put_east(win, x, y, True)
         if cell & WEST:
             put_west(win, x, y)
-        if clear:
-            check_cells_around(win, x, y)
+        elif clear:
+            put_west(win, x, y, True)
     except Exception as err:
         print(f"Error putting cell: {err}")

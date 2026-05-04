@@ -3,6 +3,8 @@
 from screen_output.image_data import ImgData
 from typing import Any
 
+BLACK = 0x000000ff
+
 
 def set_color(image: ImgData, wall_thickness: int,
               color: int, wall: str) -> None:
@@ -17,11 +19,14 @@ def set_color(image: ImgData, wall_thickness: int,
         wall: The placement of the wall on that maze position.
     """
 
+    gap = 0
+    if color is BLACK:
+        gap = wall_thickness
     try:
         r, g, b, a = image.get_color_data(color, image.endian)
         if wall == "N":
             for y in range(wall_thickness):
-                for x in range(image.width):
+                for x in range(gap, image.width - gap, 1):
                     i = y * image.sl + x * 4
                     image.data[i + 0] = r
                     image.data[i + 1] = g
@@ -29,14 +34,14 @@ def set_color(image: ImgData, wall_thickness: int,
                     image.data[i + 3] = a
         elif wall == "S":
             for y in range(image.height - wall_thickness, image.height):
-                for x in range(image.width):
+                for x in range(gap, image.width - gap, 1):
                     i = y * image.sl + x * 4
                     image.data[i + 0] = r
                     image.data[i + 1] = g
                     image.data[i + 2] = b
                     image.data[i + 3] = a
         elif wall == "E":
-            for y in range(image.height):
+            for y in range(gap, image.height - gap, 1):
                 for x in range(image.width - wall_thickness, image.width):
                     i = y * image.sl + x * 4
                     image.data[i + 0] = r
@@ -44,7 +49,7 @@ def set_color(image: ImgData, wall_thickness: int,
                     image.data[i + 2] = b
                     image.data[i + 3] = a
         elif wall == "W":
-            for y in range(image.height):
+            for y in range(gap, image.height - gap, 1):
                 for x in range(wall_thickness):
                     i = y * image.sl + x * 4
                     image.data[i + 0] = r
@@ -59,7 +64,9 @@ class Walls():
 
     def __init__(self, img_size: int, color: int, win: Any) -> None:
         """
-        Create the images for the 4 walls, accordingly to the block size.
+        Create the images for the 4 walls and it respective clear,
+        accordingly to the block size. The clears clean only the path,
+        leaving the tip of the wall behind as it's over put.
 
         Args:
             img_size: The block size + wall width
@@ -70,12 +77,20 @@ class Walls():
         try:
             self.north = ImgData(win.mlx.mlx_new_image(win.ptr, img_size,
                                  img_size), win.mlx, img_size, img_size)
+            self.north_clear = ImgData(win.mlx.mlx_new_image(win.ptr, img_size,
+                                       img_size), win.mlx, img_size, img_size)
             self.south = ImgData(win.mlx.mlx_new_image(win.ptr, img_size,
                                  img_size), win.mlx, img_size, img_size)
+            self.south_clear = ImgData(win.mlx.mlx_new_image(win.ptr, img_size,
+                                       img_size), win.mlx, img_size, img_size)
             self.east = ImgData(win.mlx.mlx_new_image(win.ptr, img_size,
                                 img_size), win.mlx, img_size, img_size)
+            self.east_clear = ImgData(win.mlx.mlx_new_image(win.ptr, img_size,
+                                      img_size), win.mlx, img_size, img_size)
             self.west = ImgData(win.mlx.mlx_new_image(win.ptr, img_size,
                                 img_size), win.mlx, img_size, img_size)
+            self.west_clear = ImgData(win.mlx.mlx_new_image(win.ptr, img_size,
+                                      img_size), win.mlx, img_size, img_size)
         except Exception as err:
             print(f"Couldn't initiate walls's data: {err}")
         try:
@@ -83,6 +98,10 @@ class Walls():
             set_color(self.south, win._wall_thickness, color, "S")
             set_color(self.east, win._wall_thickness, color, "E")
             set_color(self.west, win._wall_thickness, color, "W")
+            set_color(self.north_clear, win._wall_thickness, BLACK, "N")
+            set_color(self.south_clear, win._wall_thickness, BLACK, "S")
+            set_color(self.east_clear, win._wall_thickness, BLACK, "E")
+            set_color(self.west_clear, win._wall_thickness, BLACK, "W")
         except Exception as err:
             print(f"Coloring wall's images: {err}")
 
@@ -115,13 +134,13 @@ class Walls():
             win: The window class with the mlx data needed to create images.
         """
         try:
-            if self.north is not None and self.north.img is not None:
-                win.mlx.mlx_destroy_image(win.ptr, self.north.img)
-            if self.south is not None and self.south.img is not None:
-                win.mlx.mlx_destroy_image(win.ptr, self.south.img)
-            if self.east is not None and self.east.img is not None:
-                win.mlx.mlx_destroy_image(win.ptr, self.east.img)
-            if self.west is not None and self.west.img is not None:
-                win.mlx.mlx_destroy_image(win.ptr, self.west.img)
+            win.mlx.mlx_destroy_image(win.ptr, self.north.img)
+            win.mlx.mlx_destroy_image(win.ptr, self.south.img)
+            win.mlx.mlx_destroy_image(win.ptr, self.east.img)
+            win.mlx.mlx_destroy_image(win.ptr, self.west.img)
+            win.mlx.mlx_destroy_image(win.ptr, self.north_clear.img)
+            win.mlx.mlx_destroy_image(win.ptr, self.south_clear.img)
+            win.mlx.mlx_destroy_image(win.ptr, self.east_clear.img)
+            win.mlx.mlx_destroy_image(win.ptr, self.west_clear.img)
         except Exception as err:
             raise Exception(f"Destroying images: {err}")
