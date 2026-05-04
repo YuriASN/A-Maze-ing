@@ -35,7 +35,7 @@ WEST = 8
 
 
 def best_window_size(screen_x: int, screen_y: int,
-                     maze_x: int, maze_y: int) -> int:
+                     maze_x: int, maze_y: int, foot: int) -> int:
     """
     Chooses the bigger size for the block size that can fit in the window,
     returning it's value
@@ -45,6 +45,7 @@ def best_window_size(screen_x: int, screen_y: int,
         screen_y: Height of the screen in pixels
         maze_x: Width of the maze in blocks
         maze_y: Height of the maze in blocks
+        foot: Height of the footnote
 
     Return:
         int: Best block size (from 36 to 12) to fit the maze on the screen.
@@ -53,7 +54,7 @@ def best_window_size(screen_x: int, screen_y: int,
     for sz in range(36, 0, -12):
         if maze_x * sz + (sz // 3 * 2) > screen_x:
             continue
-        elif maze_y * sz + (sz // 3 * 2) + 20 > screen_y:
+        elif maze_y * sz + (sz // 3 * 2) + foot > screen_y:
             continue
         else:
             return sz
@@ -64,6 +65,10 @@ def best_window_size(screen_x: int, screen_y: int,
 
 
 class Window():
+    """
+    Class that handles the creation of the window, seeing wich is the best
+    size for the maze block so that the window can fit the screen.
+    """
 
     def __init__(self, name: str, generator: MazeGenerator) -> None:
         """
@@ -90,19 +95,22 @@ class Window():
             self._margin = self._block_size // 3
             mule, screen_x, screen_y = self.mlx.mlx_get_screen_size(self.ptr)
             self.width = maze_w * self._block_size + (self._margin * 2)
-            self.height = maze_h * self._block_size + (self._margin * 2) + 20
+            self.foot = 20  # Footnote with the key info
+            if self.width < 340:
+                self.foot = 60
+            elif self.width < 636:
+                self.foot = 40
+            self.height = (maze_h * self._block_size +
+                           self._margin * 2 + self.foot)
             try:
                 self._block_size = best_window_size(screen_x, screen_y,
-                                                    maze_w, maze_h)
+                                                    maze_w, maze_h, self.foot)
                 self._margin = self._block_size // 3
                 self._wall_thickness = self._block_size // 6
                 self.half_wall = self._wall_thickness // 2
                 self.width = (maze_w * self._block_size) + (self._margin * 2)
-                self.height = maze_h * self._block_size + 20 + self._margin * 2
-                if self.width < 340:
-                    self.height += 40
-                elif self.width < 636:
-                    self.height += 20
+                self.height = (maze_h * self._block_size +
+                               self.foot + self._margin * 2)
                 if self.height >= screen_y:
                     raise Exception("Screen can't fit the maze with key_info")
             except Exception as err:
@@ -126,14 +134,14 @@ class Window():
         accordingly to window size"""
         self.mlx.mlx_sync(self.ptr, 3, self.window)
         try:
-            if self.width >= 636:
+            if self.foot == 20:
                 self.mlx.mlx_string_put(self.ptr, self.window,
                                         self._margin,
                                         self.height - 20 - (self._margin // 2),
                                         WHITE,
                                         "1: Regen; 2: Creation; 3: Path; " +
                                         "4: Path flow 5: Color; 6: Quit")
-            elif self.width >= 340:
+            elif self.foot == 40:
                 self.mlx.mlx_string_put(self.ptr, self.window,
                                         self._margin,
                                         self.height - 40 - (self._margin // 2),
