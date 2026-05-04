@@ -164,7 +164,7 @@ class MazeGenerator:
             raise Exception("Please input either a file directory or a "
                             + "dict with the configurations")
         try:
-            self.config = ReadConfig(pairs) 
+            self.config = ReadConfig(pairs)
             self.pairs = self.config.return_configs()
         except Exception as e:
             print(e)
@@ -197,7 +197,8 @@ class MazeGenerator:
         if not hasattr(self, "maze"):
             self.empty_maze()
         if self.config.check_42() != []:
-            raise Exception(f"The {self.config.check_42()} falls inside 42 pattern")
+            raise Exception(f"The {self.config.check_42()} "
+                            "falls inside 42 pattern")
         self.maze.create_42()
 
     def wilson_algorithm(self) -> Generator[list[list[int]], None, None]:
