@@ -405,11 +405,8 @@ for row in generator.maze.maze:
    - Generated docstrings (reviewed and validated by team)
    - Made README sections more comprehensive
 
-2. **Instalactiom** (x%) ------------------------------------------MELHORAR!!!!!
-   - some 
-
-3. **Clarify doubts**
-   - Bit operations and manipulation
+2. **Clarify doubts**
+   - Bit operations and manipulation - walls
    - Instalation of dependencies
    - Import class
    - RGBA and endian comprehension
