@@ -115,7 +115,7 @@ class Algorithm:
         Returns:
             bool: True if all cells visited, False otherwise.
         """
-        count = 0!= 0
+        count = 0
         y = len(grid)
         x = len(grid[0])
         for i in range(y):

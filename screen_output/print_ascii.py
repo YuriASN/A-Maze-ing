@@ -207,7 +207,7 @@ def display_ascii(generator: MazeGenerator) -> None:
                     DisplayAscii(grid, generator.pairs['ENTRY'],
                                  generator.pairs['EXIT'], '').render()
         recursive_gen = generator.recursive_algorithm()
-        prev = []
+        prev: list[list[int]] = [[]]
         for grid in recursive_gen:
             if animation and grid != prev:
                 time.sleep(0.15)
