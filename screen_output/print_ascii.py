@@ -4,12 +4,6 @@ This module provides functionality to convert maze cell data (represented as
 integers encoding wall configurations) into ASCII art representation for
 terminal display. It supports displaying entry, exit, solution paths,
 and animated rendering.
-
-Constants:
-    NORTH (int): Bit flag for north wall (1).
-    EAST (int): Bit flag for east wall (2).
-    SOUTH (int): Bit flag for south wall (4).
-    WEST (int): Bit flag for west wall (8).
 """
 
 from typing import List
@@ -17,11 +11,6 @@ from .make_output import OutputFile
 from mazegen import MazeGenerator
 import time
 import random
-
-NORTH = 1
-EAST = 2
-SOUTH = 4
-WEST = 8
 
 
 class DisplayAscii:
@@ -40,7 +29,7 @@ class DisplayAscii:
     """
 
     def __init__(self, maze: List[List[int]], entry: tuple[int, int],
-                 exit: tuple[int, int], path: str) -> None:
+                 exit: tuple[int, int], path_str: str) -> None:
         """Initialize Display with maze data and metadata.
 
         Args:
@@ -54,7 +43,7 @@ class DisplayAscii:
         self.grid = self.build_grid()
         self.entry = entry
         self.exit = exit
-        self.path = path
+        self.path_str = path_str
 
     def build_grid(self) -> List[List[str]]:
         """Convert maze integer representation to ASCII character grid.
@@ -70,7 +59,7 @@ class DisplayAscii:
             List[List[str]]: 2D grid of ASCII characters representing the maze.
         """
         height = len(self.maze)
-        width = len(self.maze[0]) if height > 0 else 0
+        width = len(self.maze[0])
         h = 2 * height + 1
         w = 4 * width + 1
 
@@ -87,17 +76,17 @@ class DisplayAscii:
                 y = 2 * i + 1
                 x = 4 * j + 2
 
-                if cell & NORTH:
+                if cell & 1:
                     grid[y - 1][x - 1] = '-'
                     grid[y - 1][x] = '-'
                     grid[y - 1][x + 1] = '-'
-                if cell & SOUTH:
+                if cell & 4:
                     grid[y + 1][x - 1] = '-'
                     grid[y + 1][x] = '-'
                     grid[y + 1][x + 1] = '-'
-                if cell & WEST:
+                if cell & 8:
                     grid[y][x - 2] = '|'
-                if cell & EAST:
+                if cell & 2:
                     grid[y][x + 2] = '|'
                 if cell == 31:
                     grid[y][x - 1] = "X"
@@ -119,7 +108,7 @@ class DisplayAscii:
         x = 4 * int(self.exit[1]) + 2
         self.grid[y][x] = 'S'
 
-    def display_path(self, path: bool = False) -> List[List[str]]:
+    def display_path(self, show: bool = False) -> List[List[str]]:
         """Add solution path markers to the ASCII grid.
 
         Places directional arrow markers along the path from entry to exit.
@@ -132,51 +121,58 @@ class DisplayAscii:
         Returns:
             List[List[str]]: The grid with path markers added.
         """
+        path_grid = [row[:] for row in self.grid]
         y = 2 * int(self.entry[0]) + 1
         x = 4 * int(self.entry[1]) + 2
-        for move in self.path:
+        for move in self.path_str:
             if move == 'N':
-                self.grid[y - 1][x] = '↑'
-                self.grid[y - 2][x] = '↑'
+                path_grid[y - 1][x] = '↑'
+                path_grid[y - 2][x] = '↑'
                 y -= 2
             if move == 'S':
-                self.grid[y + 1][x] = '↓'
-                self.grid[y + 2][x] = '↓'
+                path_grid[y + 1][x] = '↓'
+                path_grid[y + 2][x] = '↓'
                 y += 2
             if move == 'E':
-                self.grid[y][x + 1] = '→'
-                self.grid[y][x + 2] = '→'
-                self.grid[y][x + 3] = '→'
-                self.grid[y][x + 4] = '→'
+                path_grid[y][x + 1] = '→'
+                path_grid[y][x + 2] = '→'
+                path_grid[y][x + 3] = '→'
+                path_grid[y][x + 4] = '→'
                 x += 4
             if move == 'W':
-                self.grid[y][x - 1] = '←'
-                self.grid[y][x - 2] = '←'
-                self.grid[y][x - 3] = '←'
-                self.grid[y][x - 4] = '←'
+                path_grid[y][x - 1] = '←'
+                path_grid[y][x - 2] = '←'
+                path_grid[y][x - 3] = '←'
+                path_grid[y][x - 4] = '←'
                 x -= 4
-            if path:
+            if show:
                 time.sleep(0.15)
-                for row in self.grid:
+                for row in path_grid:
                     print(''.join(row))
-        self.entry_exit()
-        return self.grid
+        path_grid[y][x] = 'S'
+        return path_grid
 
-    def render(self, path: bool = False, colour: str = "\033[0m") -> None:
+    def render(self, path: bool = False, show: bool = False,
+               colour: str = "\033[0m") -> None:
         """Render complete maze to terminal with all visual elements.
 
         Displays the complete maze in the terminal including walls, entry/exit,
         solution path, and optional color formatting.
 
         Args:
-            path (bool): If True, animate path display step-by-step.
-                         If False, display static maze.
+            path (bool): If True, display the path.
+            show (bool): If True, animate path display step-by-step.
             colour (str): ANSI color code to apply to maze output.
                           Default is reset code (no color).
         """
-        self.entry_exit()
-        for row in self.display_path(path):
-            print(colour .join(row))
+        print(colour, end='')
+        if path:
+            for row in self.display_path(show):
+                print(''.join(row))
+        else:
+            self.entry_exit()
+            for row in self.grid:
+                print(''.join(row))
 
 
 def display_ascii(generator: MazeGenerator) -> None:
@@ -198,7 +194,6 @@ def display_ascii(generator: MazeGenerator) -> None:
     else:
         colors = ["\033[0m", "\033[32m", "\033[31m",
                   "\033[34m", "\033[35m", "\033[36m"]
-    pause: float = 20 / (generator.pairs['WIDTH'] * generator.pairs['HEIGHT'])
     while run:
         path = False
         show = False
@@ -208,27 +203,24 @@ def display_ascii(generator: MazeGenerator) -> None:
             wilson_gen = generator.wilson_algorithm()
             for grid in wilson_gen:
                 if animation:
-                    time.sleep(pause)
+                    time.sleep(0.15)
                     DisplayAscii(grid, generator.pairs['ENTRY'],
                                  generator.pairs['EXIT'], '').render()
         recursive_gen = generator.recursive_algorithm()
+        prev = []
         for grid in recursive_gen:
-            if animation:
-                time.sleep(pause)
+            if animation and grid != prev:
+                time.sleep(0.15)
                 DisplayAscii(grid, generator.pairs['ENTRY'],
                              generator.pairs['EXIT'], '').render()
-        display = True
-        while run and display:
-            if path:
-                DisplayAscii(generator.maze.maze, generator.pairs['ENTRY'],
-                             generator.pairs['EXIT'],
-                             generator.path_str).render(show, colors[col_i])
-            else:
-                DisplayAscii(generator.maze.maze, generator.pairs['ENTRY'],
-                             generator.pairs['EXIT'],
-                             '').render(show, colors[col_i])
-            output = OutputFile(generator.pairs)
-            output.open_and_write(generator.maze.maze, generator.path_str)
+                prev = [row[:] for row in grid]
+        same_maze = True
+        output = OutputFile(generator.pairs)
+        output.open_and_write(generator.maze.maze, generator.path_str)
+        display = DisplayAscii(generator.maze.maze, generator.pairs['ENTRY'],
+                               generator.pairs['EXIT'], generator.path_str)
+        while run and same_maze:
+            display.render(path, show, colors[col_i])
             show = False
             animation = False
             print("\n=== A-Maze-ing ===")
@@ -240,10 +232,10 @@ def display_ascii(generator: MazeGenerator) -> None:
             print("6 or else - Quit")
             choice = input("Choice? (1-6): ")
             if choice == "1":
-                display = False
+                same_maze = False
             elif choice == "2":
                 animation = True
-                display = False
+                same_maze = False
             elif choice == "3":
                 if path:
                     path = False

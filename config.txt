@@ -16,6 +16,6 @@ PERFECT=True
 # Better use recursive for big mazes as it generates faster
 ALGORITHM=recursive
 #Choose the display of the maze on ASCII (terminal) or MLX (window)
-DISPLAY=mlx
+DISPLAY=ascii
 #Display in 'random' colors or 'cicle' in between white and lime
 COLORS=cicle
