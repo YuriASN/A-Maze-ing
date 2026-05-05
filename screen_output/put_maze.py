@@ -375,7 +375,6 @@ def put_cell(win: Window, y: int, x: int, clear: bool = True) -> None:
     """
 
     try:
-        put_entry_exit(win)
         cell = win.slow_maze[y][x]
         if cell & NORTH:
             put_north(win, x, y)
