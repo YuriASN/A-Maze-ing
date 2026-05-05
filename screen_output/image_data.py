@@ -24,7 +24,6 @@ class ImgData:
             self.img = image
             self.data, self.bpp, self.sl, self.endian = \
                 mlx.mlx_get_data_addr(image)
-            self.total_bytes = len(self.data)
             self.width = width
             self.height = height
             self.set_transparency()
