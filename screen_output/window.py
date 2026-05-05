@@ -300,7 +300,7 @@ class Window():
                                 row, col = change
                                 put_cell(self, row, col, False)
                                 if pause >= 0.001:
-                                    sleep(pause // 2)
+                                    sleep(pause / 2)
                         else:
                             self.mlx.mlx_clear_window(self.ptr, self.window)
                             self.put_key_info()
