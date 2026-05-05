@@ -213,10 +213,10 @@ class Window():
 
         try:
             if self.gen.pairs["COLORS"] == 'random':
-                self._color = random.randint(0x000001ff, 0xffffffff) | 0xff
+                self._color = random.randint(0x000020ff, 0xffffffff) | 0xff
                 self.images.school.fill_center(
                     int(self._wall_thickness * 1.5),
-                    random.randint(0x000001ff, 0xffffffff) | 0xff, self)
+                    random.randint(0x000020ff, 0xffffffff) | 0xff, self)
             else:
                 if self._color == WHITE:
                     self._color = LIME
@@ -340,10 +340,7 @@ class Window():
         elif key_num in (TWO, NUM_TWO):
             print(f"Show maze creation with key: {key_num}")  # debugg
             try:
-                self._show_path = False
                 self.new_maze(True)
-                output = OutputFile(self.gen.pairs)
-                output.open_and_write(self.gen.maze.maze, self.gen.path_str)
             except Exception as err:
                 print(f"Generating new creation maze: {err}")
         elif key_num in (THREE, NUM_THREE, FOUR, NUM_FOUR):
@@ -400,6 +397,8 @@ def display_mlx(generator: MazeGenerator) -> None:
         win.mlx.mlx_clear_window(win.ptr, win.window)
         win.put_key_info()
         put_maze(win)
+        output = OutputFile(win.gen.pairs)
+        output.open_and_write(win.gen.maze.maze, win.gen.path_str)
     except Exception as err:
         print(f"Error displaying first maze: {err}")
         exit(3)
