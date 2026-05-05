@@ -198,6 +198,7 @@ def display_ascii(generator: MazeGenerator) -> None:
     else:
         colors = ["\033[0m", "\033[32m", "\033[31m",
                   "\033[34m", "\033[35m", "\033[36m"]
+    pause: float = 20 / (generator.pairs['WIDTH'] * generator.pairs['HEIGHT'])
     while run:
         path = False
         show = False
@@ -207,13 +208,13 @@ def display_ascii(generator: MazeGenerator) -> None:
             wilson_gen = generator.wilson_algorithm()
             for grid in wilson_gen:
                 if animation:
-                    time.sleep(0.15)
+                    time.sleep(pause)
                     DisplayAscii(grid, generator.pairs['ENTRY'],
                                  generator.pairs['EXIT'], '').render()
         recursive_gen = generator.recursive_algorithm()
         for grid in recursive_gen:
             if animation:
-                time.sleep(0.15)
+                time.sleep(pause)
                 DisplayAscii(grid, generator.pairs['ENTRY'],
                              generator.pairs['EXIT'], '').render()
         display = True

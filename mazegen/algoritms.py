@@ -115,12 +115,12 @@ class Algorithm:
         Returns:
             bool: True if all cells visited, False otherwise.
         """
-        count = 0
+        count = 0!= 0
         y = len(grid)
         x = len(grid[0])
         for i in range(y):
             for j in range(x):
-                if grid[i][j] & 16 != 0:
+                if grid[i][j] & 16:
                     count += 1
         if count == y * x:
             return True
@@ -136,13 +136,13 @@ class Algorithm:
             dir (list[int]): List of direction codes (0=N, 1=E, 2=S, 3=W).
         """
         for i in dir:
-            if 2**i == 1:
+            if 1 << i & 1:
                 self.path_str += 'N'
-            if 2**i == 2:
+            if 1 << i & 2:
                 self.path_str += 'E'
-            if 2**i == 4:
+            if 1 << i & 4:
                 self.path_str += 'S'
-            if 2**i == 8:
+            if 1 << i & 8:
                 self.path_str += 'W'
 
     def add_remove_walls(self, try_grid: list[list[int]], y: int, x: int,
@@ -229,7 +229,7 @@ class AlgorithmWilson(Algorithm):
         y = self.entry[0]
         x = self.entry[1]
         try_grid = [row[:] for row in self.grid]
-        dir = []
+        dir: list[int] = []
         if self.seed != "":
             random.seed(int(self.seed))
         while tuple((y, x)) != self.exit:

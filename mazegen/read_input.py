@@ -177,9 +177,12 @@ class ReadConfig:
             else:
                 self.pairs['PERFECT'] = False
         else:
-            raise Exception('PERFECT must be True or False')
-        if not self.pairs['OUTPUT_FILE'].endswith(".txt"):
-            raise Exception("Define a valid OUTPUT_FILE, ending with '.txt'")
+            raise Exception("PERFECT must be 'True' or 'False'")
+        try:
+            with open(self.pairs['OUTPUT_FILE'], 'w'):
+                pass
+        except OSError:
+            raise Exception("Please provide a file that can be written!")
         if self.pairs['SEED'] != "":
             try:
                 int(self.pairs['SEED'])

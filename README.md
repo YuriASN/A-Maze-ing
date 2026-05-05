@@ -357,9 +357,9 @@ for row in generator.maze.maze:
 - **Problem**: Finding valid path with complex wall configurations, and save in a safe variable
 - **Solution**: Combined Wilson's for initial path + recursive backtracking for completion, ensuring that the path was not overwrite
 
-#### Challenge 3: Dependencies and Import
-- **Problem**: Guaranteeing that the program runs in a close enviroment and that it can be imported
-- **Solution**: -----------------------------------------------MELHORAR
+#### Challenge 3: Walls alligment (mlx)
+- **Problem**: The neighbors wall was at first side by side with the current cell, making it harder to remove/change.  
+- **Solution**: Overlaping walls solved it. For that every cell puts the wall half wall thickness out, to make the overlapping.
 
 ### What Worked Well
 

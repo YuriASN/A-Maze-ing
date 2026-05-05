@@ -20,12 +20,12 @@ def maze() -> None:
         print("Please input a valid format: "
               + "python3 a_maze_ing.py config_file")
         return
-    m = MazeGenerator()
-    if m.check_pairs(sys.argv[1]):
-        if m.pairs['DISPLAY'] == 'ascii':
-            display_ascii(m)
-        if m.pairs['DISPLAY'] == 'mlx':
-            display_mlx(m)
+    generator = MazeGenerator()
+    if generator.check_pairs(sys.argv[1]):
+        if generator.pairs['DISPLAY'] == 'ascii':
+            display_ascii(generator)
+        if generator.pairs['DISPLAY'] == 'mlx':
+            display_mlx(generator)
 
 
 if __name__ == "__main__":

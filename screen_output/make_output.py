@@ -29,7 +29,7 @@ class OutputFile:
         self.pairs = pairs
         self.file_name = pairs['OUTPUT_FILE']
 
-    def open_and_write(self, maze: list[list[int]], path: str) -> None:
+    def open_and_write(self, maze: list[list[int]], path_str: str) -> None:
         """Write complete maze data to output file.
 
         Outputs the maze in required format:
@@ -43,18 +43,18 @@ class OutputFile:
             maze (list[list[int]]): 2D maze grid with cell wall configurations.
             path (str): Solution path as string of directions (N/S/E/W).
         """
-        with open(self.file_name, "w") as self.file:
+        with open(self.file_name, "w") as file:
             hexa = '0123456789ABCDEF'
             for row in maze:
                 for cell in row:
-                    self.file.write(str(hexa[cell - 16]))
-                self.file.write("\n")
-            self.file.write("\n")
+                    file.write(hexa[cell - 16])
+                file.write("\n")
+            file.write("\n")
             entry_0 = str(self.pairs['ENTRY'][0])
             entry_1 = str(self.pairs['ENTRY'][1])
-            self.file.write(entry_0 + ',' + entry_1 + "\n")
+            file.write(entry_0 + ',' + entry_1 + "\n")
             exit_0 = str(self.pairs['EXIT'][0])
             exit_1 = str(self.pairs['EXIT'][1])
-            self.file.write(exit_0 + ',' + exit_1 + "\n")
-            self.file.write(path)
-            self.file.write("\n")
+            file.write(exit_0 + ',' + exit_1 + "\n")
+            file.write(path_str)
+            file.write("\n")
