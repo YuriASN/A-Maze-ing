@@ -36,7 +36,7 @@ WEST = 8
 
 
 def best_window_size(screen_x: int, screen_y: int,
-                     maze_x: int, maze_y: int, foot: int) -> int:
+                     maze_x: int, maze_y: int) -> list[int]:
     """
     Chooses the bigger size for the block size that can fit in the window,
     returning it's value
@@ -46,19 +46,26 @@ def best_window_size(screen_x: int, screen_y: int,
         screen_y: Height of the screen in pixels
         maze_x: Width of the maze in blocks
         maze_y: Height of the maze in blocks
-        foot: Height of the footnote
 
     Return:
         int: Best block size (from 36 to 12) to fit the maze on the screen.
     """
 
     for sz in range(36, 0, -12):
+        foot = 20
+        if maze_x * sz + (sz // 3 * 2) < 224:
+            foot = 120
+        elif maze_x * sz + (sz // 3 * 2) < 340:
+            foot = 60
+        elif maze_x * sz + (sz // 3 * 2) < 636:
+            foot = 40
+
         if maze_x * sz + (sz // 3 * 2) > screen_x:
             continue
         elif maze_y * sz + (sz // 3 * 2) + foot > screen_y:
             continue
         else:
-            return sz
+            return [sz, foot]
     if maze_x * 12 + (sz // 3 * 2) > screen_x:
         raise Exception(f"Width of {maze_x} is too wide for this screen")
     else:
@@ -93,25 +100,25 @@ class Window():
         try:
             self.mlx = Mlx()
             self.ptr = self.mlx.mlx_init()
-            self._margin = self._block_size // 3
+            self.top_margin = self._block_size // 3
+            self.side_margin = self._block_size // 3
             mule, screen_x, screen_y = self.mlx.mlx_get_screen_size(self.ptr)
-            self.width = maze_w * self._block_size + (self._margin * 2)
-            self.foot = 20  # Footnote with the key info
-            if self.width < 340:
-                self.foot = 60
-            elif self.width < 636:
-                self.foot = 40
+            self.width = maze_w * self._block_size + (self.side_margin * 2)
             self.height = (maze_h * self._block_size +
-                           self._margin * 2 + self.foot)
+                           self.top_margin * 2)
             try:
-                self._block_size = best_window_size(screen_x, screen_y,
-                                                    maze_w, maze_h, self.foot)
-                self._margin = self._block_size // 3
+                self._block_size, self.foot = best_window_size(screen_x,
+                                                               screen_y,
+                                                               maze_w, maze_h)
+                self.top_margin = self._block_size // 3
+                self.side_margin = self._block_size // 3
+                if maze_w * self._block_size + self.top_margin * 2 < 132:
+                    self.side_margin = (132 - maze_w * self._block_size) // 2
                 self._wall_thickness = self._block_size // 6
                 self.half_wall = self._wall_thickness // 2
-                self.width = (maze_w * self._block_size) + (self._margin * 2)
+                self.width = maze_w * self._block_size + self.side_margin * 2
                 self.height = (maze_h * self._block_size +
-                               self.foot + self._margin * 2)
+                               self.foot + self.top_margin * 2)
                 if self.height >= screen_y:
                     raise Exception("Screen can't fit the maze with key_info")
             except Exception as err:
@@ -134,41 +141,29 @@ class Window():
         """Put the keys info (string) on the bottom of the screen,
         accordingly to window size"""
         self.mlx.mlx_sync(self.ptr, 3, self.window)
+        key_values = ["1: Regen;", "2: Creation;", "3: Path;",
+                      "4: Path flow;", "5: Color;", "6: Quit;"]
         try:
             if self.foot == 20:
-                self.mlx.mlx_string_put(self.ptr, self.window,
-                                        self._margin,
-                                        self.height - 20 - (self._margin // 2),
-                                        WHITE,
-                                        "1: Regen; 2: Creation; 3: Path; " +
-                                        "4: Path flow 5: Color; 6: Quit")
+                lines = [" ".join(key_values)]
             elif self.foot == 40:
-                self.mlx.mlx_string_put(self.ptr, self.window,
-                                        self._margin,
-                                        self.height - 40 - (self._margin // 2),
-                                        WHITE,
-                                        "1: Regen; 2: Creation; 3: Path;")
-                self.mlx.mlx_string_put(self.ptr, self.window,
-                                        self._margin,
-                                        self.height - 20 - (self._margin // 2),
-                                        WHITE,
-                                        "4: Path flow; 5: Color; 6: Quit")
+                lines = [" ".join(key_values[:3]), " ".join(key_values[3:])]
+            elif self.foot == 60:
+                lines = [" ".join(key_values[:2]),
+                         " ".join(key_values[2:4]),
+                         " ".join(key_values[4:])]
             else:
-                self.mlx.mlx_string_put(self.ptr, self.window,
-                                        self._margin,
-                                        self.height - 60 - (self._margin // 2),
-                                        WHITE,
-                                        "1: Regen; 2: Creation;")
-                self.mlx.mlx_string_put(self.ptr, self.window,
-                                        self._margin,
-                                        self.height - 40 - (self._margin // 2),
-                                        WHITE,
-                                        "3: Path; 4: Path flow;")
-                self.mlx.mlx_string_put(self.ptr, self.window,
-                                        self._margin,
-                                        self.height - 20 - (self._margin // 2),
-                                        WHITE,
-                                        "5: Color; 6: Quit")
+                lines = key_values
+
+            for i, line in enumerate(lines):
+                y = (self.height -
+                     (20 * (len(lines) - i)) -
+                     (self.top_margin // 2))
+                self.mlx.mlx_string_put(
+                    self.ptr, self.window,
+                    2, y,
+                    WHITE, line
+                )
         except Exception as err:
             raise Exception(f"Putting key_info: {err}")
 
