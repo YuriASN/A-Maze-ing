@@ -22,15 +22,15 @@ class ImgData:
             raise Exception("Can't create image class: No image found")
         try:
             self.img = image
-            self.data, self.bpp, self.sl, self.endian = \
+            self.data, self._bpp, self.sl, self.endian = \
                 mlx.mlx_get_data_addr(image)
             self.width = width
             self.height = height
-            self.set_transparency()
+            self.set_transparent()
         except Exception as err:
             raise err
 
-    def set_transparency(self) -> None:
+    def set_transparent(self) -> None:
         """
         Sets the alpha data of the pixel (tranparency) to zero,
         leaving transparency at 100%.
