@@ -104,12 +104,11 @@ class Window():
             self.side_margin = self.block_size // 3
             mule, _screen_x, _screen_y = self.mlx.mlx_get_screen_size(self.ptr)
             self._width = maze_w * self.block_size + (self.side_margin * 2)
-            self._height = (maze_h * self.block_size +
-                           self.top_margin * 2)
+            self._height = (maze_h * self.block_size + self.top_margin * 2)
             try:
                 self.block_size, self._foot = best_window_size(_screen_x,
-                                                              _screen_y,
-                                                              maze_w, maze_h)
+                                                               _screen_y,
+                                                               maze_w, maze_h)
                 self.top_margin = self.block_size // 3
                 self.side_margin = self.block_size // 3
                 if maze_w * self.block_size + self.top_margin * 2 < 132:
@@ -118,7 +117,7 @@ class Window():
                 self.half_wall = self.wall_thickness // 2
                 self._width = maze_w * self.block_size + self.side_margin * 2
                 self._height = (maze_h * self.block_size +
-                               self._foot + self.top_margin * 2)
+                                self._foot + self.top_margin * 2)
                 if self._height >= _screen_y:
                     raise Exception("Screen can't fit the maze with key_info")
             except Exception as err:
