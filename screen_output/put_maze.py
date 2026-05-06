@@ -22,47 +22,47 @@ def first_gap(win: Window, x: int, y: int, direction: int) -> None:
     try:
         down = win.images.down_line.img
         up = win.images.up_line.img
-        if win._show_path is False:
+        if win.show_path is False:
             down = win.images.clear_down_line.img
             up = win.images.clear_up_line.img
         if direction == 0:  # N
-            for line in range(win._wall_thickness - 1, -1, -1):
+            for line in range(win.wall_thickness - 1, -1, -1):
                 col = x + win.side_margin - win.half_wall
                 win.mlx.mlx_put_image_to_window(
                     win.ptr, win.window, down,
-                    col + win._wall_thickness,
+                    col + win.wall_thickness,
                     y + win.top_margin + line
                 )
-            y -= win._block_size
+            y -= win.block_size
         elif direction == 2:  # S
-            for line in range(win._block_size - win._wall_thickness,
-                              win._block_size, 1):
+            for line in range(win.block_size - win.wall_thickness,
+                              win.block_size, 1):
                 col = x + win.side_margin - win.half_wall
                 win.mlx.mlx_put_image_to_window(
                     win.ptr, win.window, down,
-                    col + win._wall_thickness,
-                    y + win.top_margin + win._wall_thickness + line
+                    col + win.wall_thickness,
+                    y + win.top_margin + win.wall_thickness + line
                 )
-            y += win._block_size
+            y += win.block_size
         elif direction == 1:  # E
-            for col in range(win._block_size - win._wall_thickness,
-                             win._block_size, 1):
+            for col in range(win.block_size - win.wall_thickness,
+                             win.block_size, 1):
                 line = y + win.top_margin
                 win.mlx.mlx_put_image_to_window(
                     win.ptr, win.window, up,
                     x + win.side_margin + win.half_wall + col,
-                    line + win._wall_thickness
+                    line + win.wall_thickness
                 )
-            x += win._block_size
+            x += win.block_size
         elif direction == 3:  # W
-            for col in range(win._wall_thickness - 1, -1, -1):
+            for col in range(win.wall_thickness - 1, -1, -1):
                 line = y + win.top_margin
                 win.mlx.mlx_put_image_to_window(
                     win.ptr, win.window, up,
                     x + win.side_margin - win.half_wall + col,
-                    line + win._wall_thickness
+                    line + win.wall_thickness
                 )
-            x -= win._block_size
+            x -= win.block_size
     except Exception as err:
         raise Exception(f"First path gap: {err}")
 
@@ -77,7 +77,7 @@ def fast_path(win: Window) -> None:
     try:
         down = win.images.full_down.img
         up = win.images.full_up.img
-        if win._show_path is False:
+        if win.show_path is False:
             down = win.images.clear_down.img
             up = win.images.clear_up.img
         win.mlx.mlx_sync(win.ptr, 3, win.window)
@@ -86,46 +86,46 @@ def fast_path(win: Window) -> None:
         path = win.gen.path
         if path is None or len(path) == 0:
             raise Exception("Path variable is empty!")
-        first_gap(win, x * win._block_size, y * win._block_size, path[0])
+        first_gap(win, x * win.block_size, y * win.block_size, path[0])
         moves[path[0]]
         dx, dy = moves[path[0]]
         y += dy
         x += dx
-        x *= win._block_size
-        y *= win._block_size
+        x *= win.block_size
+        y *= win.block_size
         for letter in path[1:]:
             if letter == 0:  # N
                 col = x + win.side_margin - win.half_wall
                 win.mlx.mlx_put_image_to_window(
                     win.ptr, win.window, down,
-                    col + win._wall_thickness,
+                    col + win.wall_thickness,
                     y + win.top_margin
                 )
-                y -= win._block_size
+                y -= win.block_size
             elif letter == 2:  # S
                 col = x + win.side_margin - win.half_wall
                 win.mlx.mlx_put_image_to_window(
                     win.ptr, win.window, down,
-                    col + win._wall_thickness,
-                    y + win.top_margin + win._wall_thickness
+                    col + win.wall_thickness,
+                    y + win.top_margin + win.wall_thickness
                 )
-                y += win._block_size
+                y += win.block_size
             elif letter == 1:  # E
                 line = y + win.top_margin
                 win.mlx.mlx_put_image_to_window(
                     win.ptr, win.window, up,
                     x + win.side_margin + win.half_wall,
-                    line + win._wall_thickness
+                    line + win.wall_thickness
                 )
-                x += win._block_size
+                x += win.block_size
             elif letter == 3:  # W
                 line = y + win.top_margin
                 win.mlx.mlx_put_image_to_window(
                     win.ptr, win.window, up,
                     x + win.side_margin - win.half_wall,
-                    line + win._wall_thickness
+                    line + win.wall_thickness
                 )
-                x -= win._block_size
+                x -= win.block_size
     except Exception as err:
         raise Exception(f"fast_path: {err}")
 
@@ -145,51 +145,51 @@ def slow_path(win: Window) -> None:
         path = win.gen.path
         if path is None or len(path) == 0:
             raise Exception("Path variable is empty!")
-        first_gap(win, x * win._block_size, y * win._block_size, path[0])
+        first_gap(win, x * win.block_size, y * win.block_size, path[0])
         pause = 2 / len(path)
         moves[path[0]]
         dx, dy = moves[path[0]]
         y += dy
         x += dx
-        x *= win._block_size
-        y *= win._block_size
+        x *= win.block_size
+        y *= win.block_size
         for letter in path[1:]:
             if letter == 0:  # N
-                for line in range(win._block_size - 1, -1, -1):
+                for line in range(win.block_size - 1, -1, -1):
                     col = x + win.side_margin - win.half_wall
                     win.mlx.mlx_put_image_to_window(
                         win.ptr, win.window, win.images.down_line.img,
-                        col + win._wall_thickness,
+                        col + win.wall_thickness,
                         y + win.top_margin + line
                     )
-                y -= win._block_size
+                y -= win.block_size
             elif letter == 2:  # S
-                for line in range(0, win._block_size, 1):
+                for line in range(0, win.block_size, 1):
                     col = x + win.side_margin - win.half_wall
                     win.mlx.mlx_put_image_to_window(
                         win.ptr, win.window, win.images.down_line.img,
-                        col + win._wall_thickness,
-                        y + win.top_margin + win._wall_thickness + line
+                        col + win.wall_thickness,
+                        y + win.top_margin + win.wall_thickness + line
                     )
-                y += win._block_size
+                y += win.block_size
             elif letter == 1:  # E
-                for col in range(0, win._block_size, 1):
+                for col in range(0, win.block_size, 1):
                     line = y + win.top_margin
                     win.mlx.mlx_put_image_to_window(
                         win.ptr, win.window, win.images.up_line.img,
                         x + win.side_margin + win.half_wall + col,
-                        line + win._wall_thickness
+                        line + win.wall_thickness
                     )
-                x += win._block_size
+                x += win.block_size
             elif letter == 3:  # W
-                for col in range(win._block_size - 1, -1, -1):
+                for col in range(win.block_size - 1, -1, -1):
                     line = y + win.top_margin
                     win.mlx.mlx_put_image_to_window(
                         win.ptr, win.window, win.images.up_line.img,
                         x + win.side_margin - win.half_wall + col,
-                        line + win._wall_thickness
+                        line + win.wall_thickness
                     )
-                x -= win._block_size
+                x -= win.block_size
             sleep(pause)
     except Exception as err:
         raise Exception(f"slow_path: {err}")
@@ -213,8 +213,8 @@ def put_north(win: Window, col: int, row: int, clear: bool = False) -> None:
         win.ptr,
         win.window,
         image,
-        col * win._block_size + win.side_margin - win.half_wall,
-        row * win._block_size + win.top_margin
+        col * win.block_size + win.side_margin - win.half_wall,
+        row * win.block_size + win.top_margin
     )
 
 
@@ -236,8 +236,8 @@ def put_south(win: Window, col: int, row: int, clear: bool = False) -> None:
         win.ptr,
         win.window,
         image,
-        col * win._block_size + win.side_margin - win.half_wall,
-        row * win._block_size + win.top_margin
+        col * win.block_size + win.side_margin - win.half_wall,
+        row * win.block_size + win.top_margin
     )
 
 
@@ -259,8 +259,8 @@ def put_east(win: Window, col: int, row: int, clear: bool = False) -> None:
         win.ptr,
         win.window,
         image,
-        col * win._block_size + win.side_margin - win.half_wall,
-        row * win._block_size + win.top_margin
+        col * win.block_size + win.side_margin - win.half_wall,
+        row * win.block_size + win.top_margin
     )
 
 
@@ -282,8 +282,8 @@ def put_west(win: Window, col: int, row: int, clear: bool = False) -> None:
         win.ptr,
         win.window,
         image,
-        col * win._block_size + win.side_margin - win.half_wall,
-        row * win._block_size + win.top_margin
+        col * win.block_size + win.side_margin - win.half_wall,
+        row * win.block_size + win.top_margin
     )
 
 
@@ -301,8 +301,8 @@ def put_42_cell(win: Window, col: int, row: int) -> None:
         win.ptr,
         win.window,
         win.images.school.img,
-        col * win._block_size + win.side_margin - win.half_wall,
-        row * win._block_size + win.top_margin
+        col * win.block_size + win.side_margin - win.half_wall,
+        row * win.block_size + win.top_margin
     )
 
 
@@ -343,10 +343,10 @@ def put_entry_exit(win: Window) -> None:
     """
 
     try:
-        entry_x = win.gen.pairs["ENTRY"][1] * win._block_size + win.side_margin
-        entry_y = win.gen.pairs["ENTRY"][0] * win._block_size + win.top_margin
-        exit_x = win.gen.pairs["EXIT"][1] * win._block_size + win.side_margin
-        exit_y = win.gen.pairs["EXIT"][0] * win._block_size + win.top_margin
+        entry_x = win.gen.pairs["ENTRY"][1] * win.block_size + win.side_margin
+        entry_y = win.gen.pairs["ENTRY"][0] * win.block_size + win.top_margin
+        exit_x = win.gen.pairs["EXIT"][1] * win.block_size + win.side_margin
+        exit_y = win.gen.pairs["EXIT"][0] * win.block_size + win.top_margin
         win.mlx.mlx_sync(win.ptr, 3, win.window)
         win.mlx.mlx_put_image_to_window(
             win.ptr, win.window, win.images.entry.img,

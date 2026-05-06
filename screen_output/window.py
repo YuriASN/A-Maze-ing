@@ -89,51 +89,51 @@ class Window():
 
         self.gen = generator
         self._name = name
-        self._block_size = 36
+        self.block_size = 36
         try:
             maze_w = generator.pairs["WIDTH"]
             maze_h = generator.pairs["HEIGHT"]
         except KeyError as err:
             print(f"Initializing error on pairs: {err}")
         self._color = WHITE
-        self._show_path = False
+        self.show_path = False
         try:
             self.mlx = Mlx()
             self.ptr = self.mlx.mlx_init()
-            self.top_margin = self._block_size // 3
-            self.side_margin = self._block_size // 3
-            mule, screen_x, screen_y = self.mlx.mlx_get_screen_size(self.ptr)
-            self.width = maze_w * self._block_size + (self.side_margin * 2)
-            self.height = (maze_h * self._block_size +
+            self.top_margin = self.block_size // 3
+            self.side_margin = self.block_size // 3
+            mule, _screen_x, _screen_y = self.mlx.mlx_get_screen_size(self.ptr)
+            self._width = maze_w * self.block_size + (self.side_margin * 2)
+            self._height = (maze_h * self.block_size +
                            self.top_margin * 2)
             try:
-                self._block_size, self.foot = best_window_size(screen_x,
-                                                               screen_y,
-                                                               maze_w, maze_h)
-                self.top_margin = self._block_size // 3
-                self.side_margin = self._block_size // 3
-                if maze_w * self._block_size + self.top_margin * 2 < 132:
-                    self.side_margin = (132 - maze_w * self._block_size) // 2
-                self._wall_thickness = self._block_size // 6
-                self.half_wall = self._wall_thickness // 2
-                self.width = maze_w * self._block_size + self.side_margin * 2
-                self.height = (maze_h * self._block_size +
-                               self.foot + self.top_margin * 2)
-                if self.height >= screen_y:
+                self.block_size, self._foot = best_window_size(_screen_x,
+                                                              _screen_y,
+                                                              maze_w, maze_h)
+                self.top_margin = self.block_size // 3
+                self.side_margin = self.block_size // 3
+                if maze_w * self.block_size + self.top_margin * 2 < 132:
+                    self.side_margin = (132 - maze_w * self.block_size) // 2
+                self.wall_thickness = self.block_size // 6
+                self.half_wall = self.wall_thickness // 2
+                self._width = maze_w * self.block_size + self.side_margin * 2
+                self._height = (maze_h * self.block_size +
+                               self._foot + self.top_margin * 2)
+                if self._height >= _screen_y:
                     raise Exception("Screen can't fit the maze with key_info")
             except Exception as err:
                 raise err
             self.window = self.mlx.mlx_new_window(
                 self.ptr,
-                self.width,
-                self.height,
+                self._width,
+                self._height,
                 self._name
             )
             self.mlx.mlx_clear_window(self.ptr, self.window)
-            self.walls = Walls(self._block_size + self._wall_thickness,
+            self.walls = Walls(self.block_size + self.wall_thickness,
                                self._color, self)
-            self.images = Images(self, self._block_size + self._wall_thickness,
-                                 self._wall_thickness)
+            self.images = Images(self, self.block_size + self.wall_thickness,
+                                 self.wall_thickness)
         except Exception as err:
             raise Exception(f"Initializing window: {err}")
 
@@ -144,11 +144,11 @@ class Window():
         key_values = ["1: Regen;", "2: Creation;", "3: Path;",
                       "4: Path flow;", "5: Color;", "6: Quit;"]
         try:
-            if self.foot == 20:
+            if self._foot == 20:
                 lines = [" ".join(key_values)]
-            elif self.foot == 40:
+            elif self._foot == 40:
                 lines = [" ".join(key_values[:3]), " ".join(key_values[3:])]
-            elif self.foot == 60:
+            elif self._foot == 60:
                 lines = [" ".join(key_values[:2]),
                          " ".join(key_values[2:4]),
                          " ".join(key_values[4:])]
@@ -156,7 +156,7 @@ class Window():
                 lines = key_values
 
             for i, line in enumerate(lines):
-                y = (self.height -
+                y = (self._height -
                      (20 * (len(lines) - i)) -
                      (self.top_margin // 2))
                 self.mlx.mlx_string_put(
@@ -174,11 +174,11 @@ class Window():
         from screen_output.put_maze import fast_path, slow_path
 
         try:
-            if self._show_path is True:
-                self._show_path = False
+            if self.show_path is True:
+                self.show_path = False
                 fast_path(self)
             else:
-                self._show_path = True
+                self.show_path = True
                 if slow is True:
                     slow_path(self)
                 else:
@@ -210,7 +210,7 @@ class Window():
             if self.gen.pairs["COLORS"] == 'random':
                 self._color = random.randint(0x000020ff, 0xffffffff) | 0xff
                 self.images.school.fill_center(
-                    int(self._wall_thickness * 1.5),
+                    int(self.wall_thickness * 1.5),
                     random.randint(0x000020ff, 0xffffffff) | 0xff, self)
             else:
                 if self._color == WHITE:
@@ -218,7 +218,7 @@ class Window():
                 else:
                     self._color = WHITE
                 self.images.school.fill_center(
-                    int(self._wall_thickness * 1.5), self._color, self)
+                    int(self.wall_thickness * 1.5), self._color, self)
             self.walls.color_update(self._color, self)
         except Exception as err:
             raise err
@@ -280,7 +280,7 @@ class Window():
             self.gen.empty_maze()
             self.gen.put_42()
             self.slow_maze = [row[:] for row in self.gen.maze.maze]
-            self._show_path = False
+            self.show_path = False
             if animation:
                 self.mlx.mlx_clear_window(self.ptr, self.window)
                 self.put_key_info()

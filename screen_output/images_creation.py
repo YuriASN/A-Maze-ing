@@ -42,17 +42,17 @@ class Images():
                 win.ptr, line_lenght, 1), win.mlx, line_lenght, 1)
 
             self.full_up = ImgData(win.mlx.mlx_new_image(
-                win.ptr, win._block_size, line_lenght),
-                win.mlx, win._block_size, line_lenght)
+                win.ptr, win.block_size, line_lenght),
+                win.mlx, win.block_size, line_lenght)
             self.full_down = ImgData(win.mlx.mlx_new_image(
-                win.ptr, line_lenght, win._block_size),
-                win.mlx, line_lenght, win._block_size)
+                win.ptr, line_lenght, win.block_size),
+                win.mlx, line_lenght, win.block_size)
             self.clear_up = ImgData(win.mlx.mlx_new_image(
-                win.ptr, win._block_size, line_lenght),
-                win.mlx, win._block_size, line_lenght)
+                win.ptr, win.block_size, line_lenght),
+                win.mlx, win.block_size, line_lenght)
             self.clear_down = ImgData(win.mlx.mlx_new_image(
-                win.ptr, line_lenght, win._block_size),
-                win.mlx, line_lenght, win._block_size)
+                win.ptr, line_lenght, win.block_size),
+                win.mlx, line_lenght, win.block_size)
 
             self.school = ImgData(win.mlx.mlx_new_image(
                 win.ptr, width, width), win.mlx, width, width)

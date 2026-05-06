@@ -94,14 +94,14 @@ class Walls():
         except Exception as err:
             print(f"Couldn't initiate walls's data: {err}")
         try:
-            set_color(self.north, win._wall_thickness, color, "N")
-            set_color(self.south, win._wall_thickness, color, "S")
-            set_color(self.east, win._wall_thickness, color, "E")
-            set_color(self.west, win._wall_thickness, color, "W")
-            set_color(self.north_clear, win._wall_thickness, BLACK, "N")
-            set_color(self.south_clear, win._wall_thickness, BLACK, "S")
-            set_color(self.east_clear, win._wall_thickness, BLACK, "E")
-            set_color(self.west_clear, win._wall_thickness, BLACK, "W")
+            set_color(self.north, win.wall_thickness, color, "N")
+            set_color(self.south, win.wall_thickness, color, "S")
+            set_color(self.east, win.wall_thickness, color, "E")
+            set_color(self.west, win.wall_thickness, color, "W")
+            set_color(self.north_clear, win.wall_thickness, BLACK, "N")
+            set_color(self.south_clear, win.wall_thickness, BLACK, "S")
+            set_color(self.east_clear, win.wall_thickness, BLACK, "E")
+            set_color(self.west_clear, win.wall_thickness, BLACK, "W")
         except Exception as err:
             print(f"Coloring wall's images: {err}")
 
@@ -114,14 +114,14 @@ class Walls():
             win: The window class with the mlx data needed to create images.
         """
         try:
-            set_color(self.north, win._wall_thickness, color, "N")
+            set_color(self.north, win.wall_thickness, color, "N")
             # Makes sure that image is ready for use before mlx touch it again
             win.mlx.mlx_sync(win.ptr, 1, self.north.img)
-            set_color(self.south, win._wall_thickness, color, "S")
+            set_color(self.south, win.wall_thickness, color, "S")
             win.mlx.mlx_sync(win.ptr, 1, self.south.img)
-            set_color(self.east, win._wall_thickness, color, "E")
+            set_color(self.east, win.wall_thickness, color, "E")
             win.mlx.mlx_sync(win.ptr, 1, self.east.img)
-            set_color(self.west, win._wall_thickness, color, "W")
+            set_color(self.west, win.wall_thickness, color, "W")
             win.mlx.mlx_sync(win.ptr, 1, self.west.img)
         except Exception as err:
             print(f"Couldn't update wall's color: {err}")
