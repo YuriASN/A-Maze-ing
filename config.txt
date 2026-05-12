@@ -1,7 +1,7 @@
-#Width starts from 8 and Mac fit maximum of 319
-WIDTH=8
-#Height starts from 6 and Mac fit maximum of 171
-HEIGHT=30
+#Minimum width: 8
+WIDTH=50
+#Minimum height: 6
+HEIGHT=50
 #WIDTH,HEIGHT
 ENTRY=5,1
 #WIDTH,HEIGHT
