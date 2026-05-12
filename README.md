@@ -1,4 +1,4 @@
-*This project has been created as part of the 42 curriculum by vaalexan, ysantos-.*
+*This project has been created as part of the 42 curriculum by [vaalexan](https://github.com/vaalexan), [ysantos-](https://github.com/YuriASN).*
 
 ## Description
 

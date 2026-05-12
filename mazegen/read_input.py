@@ -1,4 +1,6 @@
 from typing import Any, Dict
+from pathlib import Path
+import os
 
 
 class ReadConfig:
@@ -178,11 +180,19 @@ class ReadConfig:
                 self.pairs['PERFECT'] = False
         else:
             raise Exception("PERFECT must be 'True' or 'False'")
-        try:
-            with open(self.pairs['OUTPUT_FILE'], 'w'):
-                pass
-        except OSError:
-            raise Exception("Please provide a file that can be written!")
+        # Output file permissions
+        path = Path(self.pairs['OUTPUT_FILE'])
+        if path.exists():
+            if not path.is_file():
+                raise ValueError("OUTPUT_FILE must be a file.")
+            if not os.access(path, os.W_OK):
+                raise PermissionError("File is not writable.")
+        else:
+            parent = path.parent or Path(".")
+            if not parent.exists():
+                raise FileNotFoundError("Parent directory does not exist.")
+            if not os.access(parent, os.W_OK):
+                raise PermissionError("Cannot write in parent directory.")
         if self.pairs['SEED'] != "":
             try:
                 int(self.pairs['SEED'])

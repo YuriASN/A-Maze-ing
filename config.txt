@@ -10,12 +10,13 @@ EXIT=7,4
 OUTPUT_FILE=maze.txt
 #Boolean of a perfect maze (has only one path from entry to exit)
 PERFECT=True
-#Seed for random() is optional
+#The next keys are optional
+#Seed for random()
 #SEED=123
 # ALGORITHM = both or recursive
 # Better use recursive for big mazes as it generates faster
 ALGORITHM=recursive
 #Choose the display of the maze on ASCII (terminal) or MLX (window)
-DISPLAY=ascii
+DISPLAY=mlx
 #Display in 'random' colors or 'cicle' in between white and lime
-COLORS=cicle
+COLORS=random
