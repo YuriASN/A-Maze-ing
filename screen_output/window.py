@@ -51,6 +51,9 @@ def best_window_size(screen_x: int, screen_y: int,
         int: Best block size (from 36 to 12) to fit the maze on the screen.
     """
 
+    print("Maximum maze size for this screen: "
+          f"{(screen_x - (12 // 3 * 2)) // 12}x"
+          f"{(screen_y - (12 // 3 * 2) - 20 - 60) // 12}")
     for sz in range(36, 0, -12):
         foot = 20
         if maze_x * sz + (sz // 3 * 2) < 224:
@@ -62,7 +65,7 @@ def best_window_size(screen_x: int, screen_y: int,
 
         if maze_x * sz + (sz // 3 * 2) > screen_x:
             continue
-        elif maze_y * sz + (sz // 3 * 2) + foot > screen_y:
+        elif maze_y * sz + (sz // 3 * 2) + foot + 60 > screen_y:
             continue
         else:
             return [sz, foot]
@@ -74,16 +77,16 @@ def best_window_size(screen_x: int, screen_y: int,
 
 class Window():
     """
-    Class that handles the creation of the window, seeing wich is the best
+    Class that handles the mlx initiation, seeing wich is the best
     size for the maze block so that the window can fit the screen.
     """
 
     def __init__(self, name: str, generator: MazeGenerator) -> None:
         """
-        Starts the window of the generator, carring references of all the data
+        Starts the window class, carring references of all the data
 
         Args:
-            name: The name of the generator/Window
+            name: The name of the Window
             generator: Algorithms to create a maze and the configuration data
         """
 
@@ -122,6 +125,15 @@ class Window():
                     raise Exception("Screen can't fit the maze with key_info")
             except Exception as err:
                 raise err
+        except Exception as err:
+            raise Exception(f"Initializing mlx: {err}")
+
+    def create_window(self) -> None:
+        """
+        Creates the window to put for the display,
+        using the data of the Window class
+        """
+        try:
             self.window = self.mlx.mlx_new_window(
                 self.ptr,
                 self._width,
@@ -134,7 +146,7 @@ class Window():
             self.images = Images(self, self.block_size + self.wall_thickness,
                                  self.wall_thickness)
         except Exception as err:
-            raise Exception(f"Initializing window: {err}")
+            raise Exception(f"Creating window: {err}")
 
     def put_key_info(self) -> None:
         """Put the keys info (string) on the bottom of the screen,
@@ -372,6 +384,11 @@ def display_mlx(generator: MazeGenerator) -> None:
     from screen_output.put_maze import put_maze
 
     try:
+        win = Window("A-Maze-ing", generator)
+    except Exception as err:
+        print(f"Starting program: {err}")
+        exit(3)
+    try:
         print("Creating first maze. Please wait...")
         generator.empty_maze()
         generator.put_42()
@@ -387,7 +404,7 @@ def display_mlx(generator: MazeGenerator) -> None:
         exit(2)
     try:
         print("Opening the window...")
-        win = Window("A-Maze-ing", generator)
+        win.create_window()
         win.mlx.mlx_clear_window(win.ptr, win.window)
         win.put_key_info()
         put_maze(win)
